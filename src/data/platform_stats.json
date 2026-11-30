@@ -1,67 +1,52 @@
 {
-  "updated_at": "2026-11-23T17:12:26.004Z",
+  "updated_at": "2026-11-30T18:10:03.206Z",
   "period": "Últimos 30 días",
   "target_url": "https://cadensa-web.pages.dev/",
   "summary": {
-    "weekly_active_users": 292,
-    "total_page_views": 486,
-    "search_impressions": 0,
+    "weekly_active_users": 264,
+    "total_page_views": 409,
+    "search_impressions": 1,
     "search_clicks": 0,
-    "avg_session_duration_sec": 81,
-    "bounce_rate": 81.4,
-    "engagement_rate": 18.6
+    "avg_session_duration_sec": 43,
+    "bounce_rate": 86.1,
+    "engagement_rate": 13.9
   },
   "sources": {
     "google_analytics": {
-      "active_users": 292,
-      "sessions": 398,
-      "page_views": 486,
-      "avg_session_duration_sec": 81,
-      "bounce_rate": 81.4,
-      "engagement_rate": 18.6,
+      "active_users": 264,
+      "sessions": 360,
+      "page_views": 409,
+      "avg_session_duration_sec": 43,
+      "bounce_rate": 86.1,
+      "engagement_rate": 13.9,
       "countries": [
         {
           "country": "United States",
-          "users": 215,
-          "views": 230
+          "users": 213,
+          "views": 228
         },
         {
           "country": "Mexico",
-          "users": 47,
-          "views": 179
+          "users": 33,
+          "views": 144
         },
         {
           "country": "Peru",
-          "users": 9,
-          "views": 47
+          "users": 7,
+          "views": 21
         },
         {
           "country": "Spain",
-          "users": 4,
-          "views": 5
+          "users": 3,
+          "views": 4
         },
         {
           "country": "Argentina",
-          "users": 3,
-          "views": 9
-        },
-        {
-          "country": "Ecuador",
           "users": 2,
-          "views": 3
-        },
-        {
-          "country": "France",
-          "users": 2,
-          "views": 2
+          "views": 5
         },
         {
           "country": "Germany",
-          "users": 2,
-          "views": 2
-        },
-        {
-          "country": "Sweden",
           "users": 2,
           "views": 2
         },
@@ -84,25 +69,22 @@
           "country": "India",
           "users": 1,
           "views": 1
-        },
-        {
-          "country": "Ireland",
-          "users": 1,
-          "views": 1
-        },
-        {
-          "country": "United Kingdom",
-          "users": 1,
-          "views": 1
         }
       ]
     },
     "google_search_console": {
       "clicks": 0,
-      "impressions": 0,
+      "impressions": 1,
       "ctr": 0,
-      "avg_position": 0,
-      "top_countries": [],
+      "avg_position": 9,
+      "top_countries": [
+        {
+          "country": "ESP",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0
+        }
+      ],
       "home_index_status": "Enviada e indexada"
     },
     "bing_webmaster": {
@@ -121,46 +103,31 @@
     "top_countries": [
       {
         "country": "United States",
-        "users": 215,
-        "views": 230
+        "users": 213,
+        "views": 228
       },
       {
         "country": "Mexico",
-        "users": 47,
-        "views": 179
+        "users": 33,
+        "views": 144
       },
       {
         "country": "Peru",
-        "users": 9,
-        "views": 47
+        "users": 7,
+        "views": 21
       },
       {
         "country": "Spain",
-        "users": 4,
-        "views": 5
+        "users": 3,
+        "views": 4
       },
       {
         "country": "Argentina",
-        "users": 3,
-        "views": 9
-      },
-      {
-        "country": "Ecuador",
         "users": 2,
-        "views": 3
-      },
-      {
-        "country": "France",
-        "users": 2,
-        "views": 2
+        "views": 5
       },
       {
         "country": "Germany",
-        "users": 2,
-        "views": 2
-      },
-      {
-        "country": "Sweden",
         "users": 2,
         "views": 2
       },
@@ -181,16 +148,6 @@
       },
       {
         "country": "India",
-        "users": 1,
-        "views": 1
-      },
-      {
-        "country": "Ireland",
-        "users": 1,
-        "views": 1
-      },
-      {
-        "country": "United Kingdom",
         "users": 1,
         "views": 1
       }

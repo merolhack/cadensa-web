@@ -29,7 +29,7 @@ Cada actividad debe cumplir rigurosamente:
 2. **Pruebas BDD Obligatorias:** Especificaciones en Gherkin (`features/*.feature`) con Step Definitions en TypeScript (`features/step_definitions/*.ts`).
 3. **Mantenimiento del LLM Wiki:** Actualizar las páginas afectadas en `wiki/` y registrar el progreso en `wiki/log.md`.
 4. **Codebase Memory:** Validar rutas y contratos mediante `codebase-memory` (`home-merolhack-fl-cadensa-web`).
-5. **Delegación a `ollama-local`:** Delegar tareas mecánicas a `consultar_modelo_local` (`gemma4:cloud` → `qwen3:8b-8k`).
+5. **Delegación vía `ai-router`:** Usar `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (`groq-cloud` sin secretos, `nvidia-nim` para arquitectura/P0–P3/visión, `ollama-local` con `qwen3:8b-agent` fail-closed para secretos u offline ≤ 1.5 KB).
 
 ---
 

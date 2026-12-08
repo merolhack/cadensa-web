@@ -77,3 +77,6 @@ __pycache__/
 # Operations reports
 reports/*.csv
 
+# AI telemetry & local metrics
+.metrics/
+

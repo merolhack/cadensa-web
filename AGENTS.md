@@ -21,12 +21,13 @@ Este proyecto está indexado y gestionado a través de **codebase-memory**:
 - **Regla de Prioridad:** SIEMPRE prefiere las herramientas de grafo (`search_graph`, `trace_path`, `get_code_snippet`, `query_graph`, `get_architecture`) antes de recurrir a búsquedas ciegas de texto con `grep` o `glob`.
 - Si se modifican archivos clave o la estructura de la aplicación, reindexa el proyecto mediante `index_repository(name="home-merolhack-fl-cadensa-web", repo_path="/home/merolhack/fl/cadensa-web")`.
 
-### 2. Delegación a Modelos Secundarios (`ollama-local`)
-Para optimizar el contexto y los recursos, delega cualquier tarea mecánica, repetitiva o de bajo riesgo (generación de fixtures, docstrings, boilerplate, formateos simples) a la herramienta `consultar_modelo_local`:
-- **Jerarquía Obligatoria:**
-  1. **`gemma4:cloud`:** Modelo prioritario cloud si hay cuota semanal disponible (< 90%).
-  2. **`qwen3:8b-8k`:** Fallback automático local si la nube falla o excede cuota.
-- **No delegar:** Decisiones de arquitectura, cambios multi-archivo o lógica crítica clínica y de seguridad.
+### 2. Delegación a Modelos Secundarios (`ai-router`)
+Para optimizar el contexto y los recursos, usa **`ai-router` → `delegar_ia(prompt, task_type, sensitive)`** como punto de entrada único (o el MCP directo correspondiente):
+- **Sin secretos** (copy, docs, wiki, resúmenes, diffs, boilerplate): **`groq-cloud`** (`openai/gpt-oss-120b`, o `gpt-oss-20b` para formato simple), fallback **`nvidia-nim`** (`lightning`).
+- **Arquitectura / priorización P0–P3 / visión:** **`nvidia-nim`** (`nvidia/nemotron-3.5-lightning-30b` / `nvidia/nemotron-3.5-super-vl-120b`).
+- **Secretos** (`.env`, tokens, llaves SSH, PII) **u offline (≤ 1.5 KB):** **`ollama-local`** (`qwen3:8b-agent`, `offline_only=True`, fail-closed vía `/api/chat` con guard > 1.5 KB).
+- *Nota:* `gemma4:cloud` y `qwen3:8b-8k` están retirados y no deben usarse.
+- **No delegar:** Decisiones de arquitectura con contexto multi-archivo, cambios que toquen más de un archivo o lógica crítica clínica y de seguridad.
 
 ### 3. LLM Wiki Persistente y Modular (`wiki/`)
 El repositorio utiliza una base de conocimiento persistente en `wiki/` basada en el patrón de Andrej Karpathy:
@@ -121,6 +122,13 @@ Siempre que se genere, descubra, reciba o modifique información relevante del p
    - Si el conteo alcanza el umbral de alerta (**≥ 270 fuentes**) o se aproxima a **300**, es obligatorio ejecutar una limpieza de fuentes fallidas (`npm run notebook:purge`), duplicadas o de bajo valor antes de subir nuevas fuentes. Queda **PROHIBIDO** superar las 300 fuentes o acumular snapshots duplicados de la Wiki.
 4. **Prohibición de Contaminación por Omisión de `type: "text"`:**
    Nunca invocar `add_source` sin `"type": "text"` (o `"type": "file"` para archivos `.md`) al subir documentación, evitando la tokenización accidental en cientos de URLs fallidas. Ver [`wiki/operations/gemini_notebook_integration.md`](wiki/operations/gemini_notebook_integration.md).
+
+### 12. Eficiencia de Contexto, Control de Historial y Protocolo PowerShell 5.1 → WSL
+1. **Control de Historial:** Mantener 1 sola fase por conversación (no mezclar auditoría, Docker, OAuth, CI/CD y SEO en un solo hilo). Al cambiar de fase, generar un handoff ≤ 2 KB y usar `/compact` o abrir conversación nueva.
+2. **PowerShell 5.1 → WSL:** Queda prohibido pasar comillas dobles anidadas o pipes `|` inline dentro de `wsl.exe -- bash -c`. Usar scripts `.py` o `.sh` dedicados con `timeout <N>s ... < /dev/null`.
+3. **Scripts Operativos del Proyecto:**
+   - `npm run ops:ledger` (`python3 scripts/mcp_budget_ledger.py --summary-md`): reporte de consumo, `Fallo %`, `P95`, cuota (≤ 20%) y alertas de estabilidad/routing.
+   - `npm run ops:clean-ntfs` (`python3 scripts/clean_ntfs_zones.py`, admite `--dry-run`): limpieza segura de archivos `*:Zone.Identifier` sin `find` inline.
 
 ---
 

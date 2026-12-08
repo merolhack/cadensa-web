@@ -213,8 +213,8 @@ Para prevenir costos innecesarios y proteger los recursos locales de procesamien
 1. **Guardrail 1: Comprobación de Existencia Local (Cache Check):**
    Antes de iniciar la síntesis de audio o la transcodificación con FFmpeg, el script comprueba si el archivo objetivo en `public/media/techniques/` existe y supera el umbral mínimo de peso (500 KB). Si el activo es válido, la ejecución se omite reportando un *Cache Hit*.
    Para forzar la re-generación cuando se modifica el guion o el código, se requiere el argumento explícito `--force`.
-2. **Guardrail 2: Prioridad Absoluta a Modelos y Herramientas Locales:**
-   Toda redacción de guiones, generación de prompts y validaciones lógicas se resuelve mediante el servidor de Ollama local (`ollama-local` / `consultar_modelo_local`). Las herramientas de transcodificación (FFmpeg) y análisis de imagen (OpenCV / NumPy) se ejecutan localmente sin incurrir en consumo de créditos.
+2. **Guardrail 2: Delegación Eficiente vía `ai-router` y Herramientas Locales:**
+   La redacción de guiones, generación de prompts y tareas mecánicas se canaliza vía `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (`groq-cloud` para tareas sin secretos, `nvidia-nim` para arquitectura/visión y `ollama-local` con `qwen3:8b-agent` fail-closed para secretos u offline ≤ 1.5 KB). Las herramientas de transcodificación (FFmpeg) y análisis de imagen (OpenCV / NumPy) se ejecutan localmente sin incurrir en consumo de créditos.
 3. **Guardrail 3: Auditoría y Verificación Posterior Inmediata:**
    Tras concluir el renderizado, el script invoca la herramienta `get_file_info` del servidor MCP `filesystem-cadensa` para constatar que el tamaño en bytes, la duración y la disponibilidad web sean conformes.
 

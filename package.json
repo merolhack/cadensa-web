@@ -19,7 +19,9 @@
     "supabase:gen-types": "npx supabase gen types typescript --local > src/types/supabase.ts",
     "wiki:sync-notebook": "node scripts/sync-wiki-to-notebook.mjs",
     "wiki:sync-notebook:if-changed": "node scripts/sync-wiki-to-notebook.mjs --if-changed",
-    "notebook:purge": "node scripts/purge-failed-notebook-sources.mjs"
+    "notebook:purge": "node scripts/purge-failed-notebook-sources.mjs",
+    "ops:ledger": "python3 scripts/mcp_budget_ledger.py --summary-md",
+    "ops:clean-ntfs": "python3 scripts/clean_ntfs_zones.py"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.106.2",

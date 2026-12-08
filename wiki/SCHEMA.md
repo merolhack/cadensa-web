@@ -148,8 +148,11 @@ grep "^## \[" wiki/log.md | tail -5
    - **Proyecto:** `home-merolhack-fl-cadensa-web`
    - **Ruta:** `/home/merolhack/fl/cadensa-web`
    - **Protocolo:** Utilizar siempre las herramientas de grafo (`search_graph`, `trace_path`, `get_code_snippet`, `query_graph`, `get_architecture`) para navegar y comprender el código antes de realizar búsquedas textuales ciegas.
-2. **Modelos Secundarios (`ollama-local`):**
-   - Delegar tareas mecánicas o repetitivas (generación de fixtures, docstrings, formateo de datos) a `consultar_modelo_local` (1. `gemma4:cloud`, 2. `qwen3:8b-8k`).
+2. **Modelos Secundarios (`ai-router`):**
+   - Punto de entrada único: `ai-router` → `delegar_ia(prompt, task_type, sensitive)`.
+   - Sin secretos (copy, docs, wiki, resúmenes, diffs, boilerplate): `groq-cloud` (`openai/gpt-oss-120b` / `gpt-oss-20b`), fallback `nvidia-nim` (`lightning`).
+   - Arquitectura / P0–P3 / visión: `nvidia-nim` (`lightning` / `super_vl`).
+   - Secretos (`.env`, tokens, llaves SSH, PII) u offline (≤ 1.5 KB): `ollama-local` (`qwen3:8b-agent`, `offline_only=True`, fail-closed). (`gemma4:cloud` y `qwen3:8b-8k` están retirados).
 3. **Validación Continua de Calidad (Unitarias + BDD):**
    - Cualquier componente, módulo o función desarrollada debe tener cobertura de pruebas unitarias (`*.test.ts`, `*.test.tsx`) y escenarios BDD en Gherkin (`features/*.feature` con sus step definitions en TypeScript). Ver [wiki/architecture/testing.md](architecture/testing.md).
 4. **Sincronización Mandatoria de la Página 'Acerca de' (`/about`):**

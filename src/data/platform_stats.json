@@ -1,39 +1,39 @@
 {
-  "updated_at": "2026-12-07T18:16:52.922Z",
+  "updated_at": "2026-12-15T00:18:14.909Z",
   "period": "Últimos 30 días",
   "target_url": "https://cadensa-web.pages.dev/",
   "summary": {
-    "weekly_active_users": 188,
-    "total_page_views": 321,
-    "search_impressions": 6,
+    "weekly_active_users": 192,
+    "total_page_views": 332,
+    "search_impressions": 9,
     "search_clicks": 0,
-    "avg_session_duration_sec": 25,
-    "bounce_rate": 88.1,
-    "engagement_rate": 11.9
+    "avg_session_duration_sec": 23,
+    "bounce_rate": 88.5,
+    "engagement_rate": 11.5
   },
   "sources": {
     "google_analytics": {
-      "active_users": 188,
-      "sessions": 294,
-      "page_views": 321,
-      "avg_session_duration_sec": 25,
-      "bounce_rate": 88.1,
-      "engagement_rate": 11.9,
+      "active_users": 192,
+      "sessions": 304,
+      "page_views": 332,
+      "avg_session_duration_sec": 23,
+      "bounce_rate": 88.5,
+      "engagement_rate": 11.5,
       "countries": [
         {
           "country": "United States",
-          "users": 170,
-          "views": 181
+          "users": 175,
+          "views": 187
         },
         {
           "country": "Mexico",
           "users": 5,
-          "views": 103
+          "views": 112
         },
         {
           "country": "Peru",
-          "users": 5,
-          "views": 24
+          "users": 4,
+          "views": 20
         },
         {
           "country": "Spain",
@@ -64,10 +64,16 @@
     },
     "google_search_console": {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 9,
       "ctr": 0,
-      "avg_position": 5.7,
+      "avg_position": 6,
       "top_countries": [
+        {
+          "country": "ARG",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0
+        },
         {
           "country": "BHR",
           "clicks": 0,
@@ -83,7 +89,7 @@
         {
           "country": "MEX",
           "clicks": 0,
-          "impressions": 1,
+          "impressions": 3,
           "ctr": 0
         },
         {
@@ -111,18 +117,18 @@
     "top_countries": [
       {
         "country": "United States",
-        "users": 170,
-        "views": 181
+        "users": 175,
+        "views": 187
       },
       {
         "country": "Mexico",
         "users": 5,
-        "views": 103
+        "views": 112
       },
       {
         "country": "Peru",
-        "users": 5,
-        "views": 24
+        "users": 4,
+        "views": 20
       },
       {
         "country": "Spain",

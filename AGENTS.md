@@ -145,3 +145,16 @@ Siempre que se genere, descubra, reciba o modifique información relevante del p
 - **Backend:** Supabase PostgreSQL con **Zero Trust RLS**. Jamás expongas `service_role` en el frontend; toda seguridad se valida con políticas RLS a través de `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Ver [`wiki/concepts/zero_trust_rls.md`](wiki/concepts/zero_trust_rls.md).
 - **Contenedores:** Dockerfile multi-stage (`node:20-slim` para build + `nginx:alpine` para runtime SPA estático). Ver [`wiki/architecture/containerization.md`](wiki/architecture/containerization.md).
 - **Estilos:** Tailwind CSS v4 con dark mode profundo (`bg-zinc-950`) y acentos en esmeralda/cian (`from-emerald-400 to-cyan-400`).
+
+---
+
+## 🧩 Gestión Automática de Perfiles MCP (Windows / Antigravity IDE)
+> **Nota de plataforma:** Esta regla aplica **exclusivamente en Windows usando Antigravity IDE**; en otros sistemas operativos o IDEs el proceso de gestión de servidores MCP cambia.
+
+Para ahorrar tokens y memoria RAM cargando solo los servidores MCP necesarios para este stack (`nextjs`), ejecuta al iniciar sesión o cambiar de proyecto:
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\Users\lenin\.gemini\config\mcp_profile.ps1" -Profile auto -Workspace "\\wsl$\Ubuntu-20.04\home\merolhack\fl\cadensa-web"
+```
+1. **Si reporta `OK`:** continuar normalmente sin recargar la ventana.
+2. **Si reporta `CHANGED`:** indicar en una línea qué servidores se activaron/desactivaron para ejecutar `Ctrl + Shift + P` → `Developer: Reload Window`.
+3. **Ajuste puntual y retorno:** usar `-Add <nombre>` / `-Remove <nombre>` si se requiere un servidor temporal (por ejemplo `notebooklm-mcp`) y regresar a `-Profile core` al cerrar tareas web/media/research.

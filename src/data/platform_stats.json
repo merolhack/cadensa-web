@@ -1,72 +1,52 @@
 {
-  "updated_at": "2026-12-15T00:18:14.909Z",
+  "updated_at": "2026-12-21T14:02:46.948Z",
   "period": "Últimos 30 días",
   "target_url": "https://cadensa-web.pages.dev/",
   "summary": {
-    "weekly_active_users": 192,
-    "total_page_views": 332,
-    "search_impressions": 9,
+    "weekly_active_users": 63,
+    "total_page_views": 187,
+    "search_impressions": 11,
     "search_clicks": 0,
-    "avg_session_duration_sec": 23,
-    "bounce_rate": 88.5,
-    "engagement_rate": 11.5
+    "avg_session_duration_sec": 28,
+    "bounce_rate": 91.9,
+    "engagement_rate": 8.1
   },
   "sources": {
     "google_analytics": {
-      "active_users": 192,
-      "sessions": 304,
-      "page_views": 332,
-      "avg_session_duration_sec": 23,
-      "bounce_rate": 88.5,
-      "engagement_rate": 11.5,
+      "active_users": 63,
+      "sessions": 172,
+      "page_views": 187,
+      "avg_session_duration_sec": 28,
+      "bounce_rate": 91.9,
+      "engagement_rate": 8.1,
       "countries": [
         {
           "country": "United States",
-          "users": 175,
-          "views": 187
+          "users": 57,
+          "views": 61
         },
         {
           "country": "Mexico",
-          "users": 5,
-          "views": 112
+          "users": 4,
+          "views": 108
         },
         {
           "country": "Peru",
-          "users": 4,
-          "views": 20
-        },
-        {
-          "country": "Spain",
-          "users": 3,
-          "views": 4
+          "users": 2,
+          "views": 16
         },
         {
           "country": "Argentina",
-          "users": 2,
-          "views": 5
-        },
-        {
-          "country": "Chile",
-          "users": 1,
+          "users": 0,
           "views": 2
-        },
-        {
-          "country": "Colombia",
-          "users": 1,
-          "views": 1
-        },
-        {
-          "country": "Germany",
-          "users": 1,
-          "views": 1
         }
       ]
     },
     "google_search_console": {
       "clicks": 0,
-      "impressions": 9,
+      "impressions": 11,
       "ctr": 0,
-      "avg_position": 6,
+      "avg_position": 6.5,
       "top_countries": [
         {
           "country": "ARG",
@@ -81,9 +61,15 @@
           "ctr": 0
         },
         {
+          "country": "ECU",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr": 0
+        },
+        {
           "country": "ESP",
           "clicks": 0,
-          "impressions": 3,
+          "impressions": 4,
           "ctr": 0
         },
         {
@@ -117,43 +103,23 @@
     "top_countries": [
       {
         "country": "United States",
-        "users": 175,
-        "views": 187
+        "users": 57,
+        "views": 61
       },
       {
         "country": "Mexico",
-        "users": 5,
-        "views": 112
+        "users": 4,
+        "views": 108
       },
       {
         "country": "Peru",
-        "users": 4,
-        "views": 20
-      },
-      {
-        "country": "Spain",
-        "users": 3,
-        "views": 4
+        "users": 2,
+        "views": 16
       },
       {
         "country": "Argentina",
-        "users": 2,
-        "views": 5
-      },
-      {
-        "country": "Chile",
-        "users": 1,
+        "users": 0,
         "views": 2
-      },
-      {
-        "country": "Colombia",
-        "users": 1,
-        "views": 1
-      },
-      {
-        "country": "Germany",
-        "users": 1,
-        "views": 1
       }
     ]
   }

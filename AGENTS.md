@@ -27,6 +27,7 @@ Para optimizar el contexto y los recursos, usa **`ai-router` → `delegar_ia(pro
 - **Arquitectura / priorización P0–P3 / visión:** **`nvidia-nim`** (`nvidia/nemotron-3.5-lightning-30b` / `nvidia/nemotron-3.5-super-vl-120b`).
 - **Secretos** (`.env`, tokens, llaves SSH, PII) **u offline (≤ 1.5 KB):** **`ollama-local`** (`qwen3:8b-agent`, `offline_only=True`, fail-closed vía `/api/chat` con guard > 1.5 KB).
 - *Nota:* `gemma4:cloud` y `qwen3:8b-8k` están retirados y no deben usarse.
+- *Nota MCP:* `ollama-local` directo (`consultar_modelo_local`) está `disabled: true` por defecto en `mcp_profile.ps1`; usa **`ai-router` → `delegar_ia(prompt, task_type="offline", sensitive=True)`** (solo bajo demanda con `-Add ollama-local`). Endpoint de verificación: `http://127.0.0.1:11434`.
 - **No delegar:** Decisiones de arquitectura con contexto multi-archivo, cambios que toquen más de un archivo o lógica crítica clínica y de seguridad.
 
 ### 3. LLM Wiki Persistente y Modular (`wiki/`)

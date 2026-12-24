@@ -12,19 +12,110 @@
 import { DialectId } from './phoneticPresets';
 
 export type PhoneticTargetGroup =
-  | 'bilabial_stops'   // /p/, /b/, /m/
-  | 'dental_stops'     // /t/, /d/
-  | 'velar_stops'      // /k/, /g/
-  | 'fricatives'       // /f/, /s/, /j/
-  | 'liquids'          // /l/, /r/, /rr/
-  | 'vowel_onsets'     // /a/, /e/, /i/, /o/, /u/
-  | 'balanced';        // Distribución equilibrada
+  | 'bilabial_stops'     // /p/, /b/, /m/
+  | 'dental_stops'       // /t/, /d/
+  | 'velar_stops'        // /k/, /g/
+  | 'fricatives'         // /f/, /s/, /j/
+  | 'liquids'            // /l/, /r/, /rr/
+  | 'consonant_clusters' // /pl, pr, bl, br, tr, dr, kl, kr, gl, gr, fl, fr/
+  | 'vowel_onsets'       // /a/, /e/, /i/, /o/, /u/
+  | 'balanced';          // Distribución equilibrada
+
+export type CanonicalDialectId =
+  | 'mx_central'
+  | 'cono_sur'
+  | 'andino'
+  | 'caribeno'
+  | 'iberico';
+
+export const SUPPORTED_DIALECTS: ReadonlyArray<CanonicalDialectId> = [
+  'mx_central',
+  'cono_sur',
+  'andino',
+  'caribeno',
+  'iberico',
+];
+
+export const DIALECT_LABELS: Record<CanonicalDialectId, { name: string; flag: string }> = {
+  mx_central: { name: 'México Central', flag: '🇲🇽' },
+  cono_sur: { name: 'Cono Sur', flag: '🇦🇷' },
+  andino: { name: 'Andino', flag: '🇵🇪' },
+  caribeno: { name: 'Caribeño', flag: '🇨🇺' },
+  iberico: { name: 'Peninsular', flag: '🇪🇸' },
+};
+
+export function normalizeDialectId(id: string): CanonicalDialectId {
+  if (id === 'mexico_central' || id === 'mx_central') return 'mx_central';
+  if (id === 'caribe' || id === 'caribeno') return 'caribeno';
+  if (id === 'cono_sur' || id === 'andino' || id === 'iberico') return id;
+  return 'mx_central';
+}
 
 export type ExerciseLevel =
   | 'isolated'    // Sílabas aisladas
   | 'bisyllables' // Palabras bisílabas
   | 'sentences'   // Oraciones de longitud controlada
   | 'prose';      // Párrafos en prosa fluida
+
+export const EXERCISE_LEVEL_ORDER: ReadonlyArray<ExerciseLevel> = [
+  'isolated',
+  'bisyllables',
+  'sentences',
+  'prose',
+];
+
+export const EXERCISE_LEVEL_META: Record<ExerciseLevel, { label: string; shortLabel: string }> = {
+  isolated: { label: '1. Sílabas aisladas', shortLabel: 'Sílabas' },
+  bisyllables: { label: '2. Bisílabas', shortLabel: 'Bisílabas' },
+  sentences: { label: '3. Oraciones', shortLabel: 'Oraciones' },
+  prose: { label: '4. Prosa fluida', shortLabel: 'Prosa' },
+};
+
+export const PHONETIC_TARGET_META: Record<
+  PhoneticTargetGroup,
+  { label: string; ipa: string; description: string }
+> = {
+  bilabial_stops: {
+    label: 'Oclusivas Bilabiales',
+    ipa: '/p, b, m/',
+    description: 'Contacto labial ligero sin presión muscular.',
+  },
+  dental_stops: {
+    label: 'Oclusivas Dentales',
+    ipa: '/t, d/',
+    description: 'Toque lingual suave en incisivos superiores.',
+  },
+  velar_stops: {
+    label: 'Oclusivas Velares',
+    ipa: '/k, g/',
+    description: 'Relajación de base lingual con inicio suave.',
+  },
+  fricatives: {
+    label: 'Fricativas',
+    ipa: '/f, s, j/',
+    description: 'Flujo de aire continuo sin cierre glótico.',
+  },
+  liquids: {
+    label: 'Líquidas y Vibrantes',
+    ipa: '/l, r, rr/',
+    description: 'Transiciones fluidas y ligadura intersilábica.',
+  },
+  consonant_clusters: {
+    label: 'Sinfones Consonánticos',
+    ipa: '/pl, pr, bl, tr, kr, fl/',
+    description: 'Grupos trabados de dos consonantes con ataque ligero.',
+  },
+  vowel_onsets: {
+    label: 'Inicios Vocálicos',
+    ipa: '/a, e, i, o, u/',
+    description: 'Ataque vocal suave tras exhalación breve.',
+  },
+  balanced: {
+    label: 'Balanceado General',
+    ipa: 'Mixto',
+    description: 'Distribución fonética equilibrada para fluidez general.',
+  },
+};
 
 export interface PhoneticAnalysisResult {
   text: string;
@@ -208,6 +299,35 @@ const PHONETIC_CORPUS: Record<PhoneticTargetGroup, Record<ExerciseLevel, CorpusI
     ],
   },
 
+  consonant_clusters: {
+    isolated: [
+      { text: 'pla pra bla bra' },
+      { text: 'tra dra kla kra' },
+      { text: 'gla gra fla fra' },
+    ],
+    bisyllables: [
+      { text: 'plaza prado blusa brazo trigo drama' },
+      { text: 'claro crema globo grito flaco fruta' },
+      { text: 'pluma brote trenza droga clave grano' },
+    ],
+    sentences: [
+      { text: 'Pronto cruzarán la plaza principal con gran tranquilidad.', dialects: ['mx_central'] },
+      { text: 'Bruno practica frases claras frente a la brisa fresca.', dialects: ['cono_sur'] },
+      { text: 'Clara traza planos propios sobre la gran piedra.', dialects: ['andino'] },
+      { text: 'Francisco prueba frutas tropicales en la playa blanca.', dialects: ['caribeno'] },
+      { text: 'Cristina brinda por los logros del grupo en el prado.', dialects: ['iberico'] },
+      { text: 'La práctica progresiva logra palabras claras y fluidas.' },
+    ],
+    prose: [
+      {
+        text: 'Al abrir la ventana de la plaza principal, Bruno respiró la brisa fresca de la primavera. Cada frase brotaba con claridad, practicando transiciones suaves entre grupos consonánticos complejos.',
+      },
+      {
+        text: 'Clara preparó un programa breve de lectura frente al grupo. Con pulso tranquilo y contacto ligero, logró pronunciar cada trabada sin prisa ni tensión en los labios.',
+      },
+    ],
+  },
+
   vowel_onsets: {
     isolated: [
       { text: 'ah eh ih oh uh' },
@@ -331,6 +451,11 @@ export function analyzePhoneticComplexity(
       recommendedTechnique = 'Habla Rítmica Silábica (STS)';
       recommendedBpm = 80;
       break;
+    case 'consonant_clusters':
+      targetMatches = (clean.match(/[pbtdkgcf][lr]/g) || []).length * 2;
+      recommendedTechnique = 'Contacto Articulador Ligero';
+      recommendedBpm = 72;
+      break;
     case 'vowel_onsets':
       targetMatches = (clean.match(/\b[aeiouáéíóú]/g) || []).length * 2;
       recommendedTechnique = 'Inicio Suave (Easy Onset)';
@@ -376,12 +501,15 @@ export function generatePhoneticExercises({
   dialectId?: DialectId;
   count?: number;
 }): GeneratedExercise[] {
+  const canonicalDialect = normalizeDialectId(dialectId);
   const corpus = PHONETIC_CORPUS[targetGroup]?.[level] || PHONETIC_CORPUS.balanced.sentences;
 
-  // Filtrar según compatibilidad dialectal (o universal si no declara dialects)
-  const compatible = corpus.filter(
-    (item) => !item.dialects || item.dialects.includes(dialectId)
+  // Priorizar ítems específicos del dialecto seleccionado antes que universales
+  const dialectSpecific = corpus.filter(
+    (item) => item.dialects && item.dialects.includes(canonicalDialect)
   );
+  const universal = corpus.filter((item) => !item.dialects);
+  const compatible = [...dialectSpecific, ...universal];
 
   const pool = compatible.length > 0 ? compatible : corpus;
   const results: GeneratedExercise[] = [];
@@ -393,23 +521,49 @@ export function generatePhoneticExercises({
     let tips = 'Pronuncia cada sílaba sincronizada con el pulso sin apresurar la salida.';
     if (targetGroup === 'vowel_onsets') {
       tips = 'Comienza con una exhalación suave y permite que la vocal surja sin golpe glótico.';
-    } else if (targetGroup === 'bilabial_stops' || targetGroup === 'dental_stops') {
+    } else if (
+      targetGroup === 'bilabial_stops' ||
+      targetGroup === 'dental_stops' ||
+      targetGroup === 'consonant_clusters'
+    ) {
       tips = 'Apenas roza los labios o los dientes, evitando apretar con sobretensión muscular.';
     } else if (targetGroup === 'velar_stops') {
       tips = 'Mantén la base de la lengua relajada y relaja el cuello antes de emitir la consonante.';
     }
 
     results.push({
-      id: `gen-${targetGroup}-${level}-${dialectId}-${i}`,
+      id: `gen-${targetGroup}-${level}-${canonicalDialect}-${i}`,
       text: item.text,
       level,
       targetGroup,
-      dialectId,
+      dialectId: canonicalDialect,
       phoneticAnalysis: analysis,
       tips,
     });
   }
 
   return results;
+}
+
+/**
+ * Genera una progresión graduada completa (isolated -> bisyllables -> sentences -> prose)
+ * para el fonema objetivo y dialecto seleccionados, 100% client-side.
+ */
+export function generateGraduatedProgression({
+  targetGroup = 'balanced',
+  dialectId = 'mx_central',
+}: {
+  targetGroup?: PhoneticTargetGroup;
+  dialectId?: DialectId;
+}): GeneratedExercise[] {
+  const canonicalDialect = normalizeDialectId(dialectId);
+  return EXERCISE_LEVEL_ORDER.flatMap((level) =>
+    generatePhoneticExercises({
+      level,
+      targetGroup,
+      dialectId: canonicalDialect,
+      count: 1,
+    })
+  );
 }
 

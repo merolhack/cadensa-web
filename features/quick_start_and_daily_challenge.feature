@@ -22,3 +22,9 @@ Característica: Práctica Rápida en 1 Toque y Retos Diarios con Gamificación 
     Entonces se muestra su racha activa de días consecutivos y puntos XP
     Y se listan las insignias y logros desbloqueables del sistema
     Y dispone de un botón directo para iniciar el reto fonoaudiológico de hoy
+
+  Escenario: Mecánicas no punitivas con Streak Freeze, meta adaptativa y recordatorio local
+    Dado que el usuario abre el modal del reto diario con protectores de racha
+    Entonces se visualiza el "Protector de Racha (Streak Freeze)" sin penalizaciones
+    Y se muestra una meta adaptativa según su historial de práctica
+    Y se incluye un interruptor de "Recordatorio Local Suave" en el dispositivo

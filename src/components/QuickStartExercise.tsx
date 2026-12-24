@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { triggerHapticFeedback } from '@/lib/voiceDetection';
 
 interface QuickStartExerciseProps {
   isOpen: boolean;
@@ -8,6 +9,9 @@ interface QuickStartExerciseProps {
   onComplete?: (earnedXp: number, durationSeconds?: number) => void;
   onCompleteSession?: (earnedXp: number, durationSeconds: number) => void;
   onGoToFullPractice?: () => void;
+  hapticEnabled?: boolean;
+  onToggleHaptic?: (enabled: boolean) => void;
+  onOpenEmotionalCheckin?: () => void;
 }
 
 const QUICK_PHRASE_SYLLABLES = [
@@ -31,6 +35,9 @@ export const QuickStartExercise: React.FC<QuickStartExerciseProps> = ({
   onComplete,
   onCompleteSession,
   onGoToFullPractice,
+  hapticEnabled = true,
+  onToggleHaptic,
+  onOpenEmotionalCheckin,
 }) => {
   const [phase, setPhase] = useState<'prep' | 'active' | 'finished'>('prep');
   const [prepSeconds, setPrepSeconds] = useState(3);
@@ -38,6 +45,12 @@ export const QuickStartExercise: React.FC<QuickStartExerciseProps> = ({
   const [activeSyllableIndex, setActiveSyllableIndex] = useState(0);
   const [isPulsing, setIsPulsing] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [localHaptic, setLocalHaptic] = useState(hapticEnabled);
+  const hapticActive = onToggleHaptic ? hapticEnabled : localHaptic;
+  const hapticActiveRef = useRef(hapticActive);
+  useEffect(() => {
+    hapticActiveRef.current = hapticActive;
+  }, [hapticActive]);
 
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   if (isOpen !== prevIsOpen) {
@@ -54,6 +67,9 @@ export const QuickStartExercise: React.FC<QuickStartExerciseProps> = ({
   const audioCtxRef = useRef<AudioContext | null>(null);
 
   const notifyComplete = useCallback((xp: number, duration: number) => {
+    if (hapticActiveRef.current) {
+      triggerHapticFeedback([35, 50, 35]);
+    }
     if (onComplete) onComplete(xp, duration);
     if (onCompleteSession) onCompleteSession(xp, duration);
   }, [onComplete, onCompleteSession]);
@@ -133,13 +149,9 @@ export const QuickStartExercise: React.FC<QuickStartExerciseProps> = ({
         // Audio ignorado silenciosamente si no hay permisos
       }
 
-      // Vibración háptica en móviles si está soportada
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        try {
-          navigator.vibrate(35);
-        } catch {
-          // Ignorar
-        }
+      // Vibración háptica en móviles si está habilitada
+      if (hapticActiveRef.current) {
+        triggerHapticFeedback(35);
       }
     }, intervalMs);
 
@@ -161,7 +173,7 @@ export const QuickStartExercise: React.FC<QuickStartExerciseProps> = ({
         {/* Botón Cerrar */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-100 flex items-center justify-center text-sm transition-colors cursor-pointer"
+          className="absolute top-4 right-4 w-11 h-11 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-100 flex items-center justify-center text-sm transition-colors cursor-pointer"
           aria-label="Cerrar Práctica Rápida"
         >
           ✕
@@ -261,24 +273,48 @@ export const QuickStartExercise: React.FC<QuickStartExerciseProps> = ({
               </div>
             </div>
 
-            {/* Controles de Pausa / Reanudar / Terminar */}
-            <div className="pt-2 flex items-center justify-center gap-3">
+            {/* Controles de Pausa / Háptico / Terminar */}
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
               <button
                 onClick={() => setIsPaused(!isPaused)}
-                className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <span>{isPaused ? '▶️ Reanudar' : '⏸️ Pausar'}</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={hapticActive}
+                onClick={() => {
+                  const next = !hapticActive;
+                  if (onToggleHaptic) {
+                    onToggleHaptic(next);
+                  } else {
+                    setLocalHaptic(next);
+                  }
+                  if (next) triggerHapticFeedback(25);
+                }}
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  hapticActive
+                    ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-300'
+                    : 'bg-zinc-800/70 border-zinc-700 text-zinc-400'
+                }`}
+              >
+                <span>📳</span>
+                <span>{hapticActive ? 'Háptico Activo' : 'Háptico Desactivado'}</span>
               </button>
               <button
                 onClick={() => {
                   setPhase('finished');
                   notifyComplete(25, 60 - remainingSeconds);
                 }}
-                className="px-4 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <span>✓ Terminar sesión</span>
               </button>
             </div>
+            <p className="text-[11px] text-zinc-400">
+              Sin penalizaciones por pausas ni bloqueos — cada respiro cuenta.
+            </p>
           </div>
         )}
 
@@ -325,6 +361,20 @@ export const QuickStartExercise: React.FC<QuickStartExerciseProps> = ({
                 Listo por hoy ✓
               </button>
             </div>
+            {onOpenEmotionalCheckin && (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenEmotionalCheckin();
+                  }}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 border border-cyan-500/30 text-cyan-300 text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  🧠 Registrar cómo me sentí (ACT/CBT)
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

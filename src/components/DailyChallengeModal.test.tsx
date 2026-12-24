@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { DailyChallengeModal } from './DailyChallengeModal';
 
 describe('DailyChallengeModal Component - Unit Tests', () => {
@@ -77,5 +77,33 @@ describe('DailyChallengeModal Component - Unit Tests', () => {
     expect(screen.getByText(/Insignias y Logros Clínicos/i)).toBeInTheDocument();
     expect(screen.getByText(/Primer Pulso/i)).toBeInTheDocument();
     expect(screen.getByText(/Constancia de Acero/i)).toBeInTheDocument();
+  });
+
+  it('debe mostrar Protector de Racha (Streak Freeze), meta adaptativa y recordatorio local no intrusivo', async () => {
+    const onUpdateReminderMock = vi.fn();
+    render(
+      <DailyChallengeModal
+        isOpen={true}
+        onClose={vi.fn()}
+        streakDays={4}
+        totalMinutes={15}
+        xpPoints={220}
+        streakFreezes={2}
+        freezeUsedRecently={true}
+        reminderConfig={{ enabled: false, time: '09:00', lastShownDate: null, dismissedDate: null }}
+        onUpdateReminder={onUpdateReminderMock}
+        onStartDailyChallenge={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Protector de Racha \(Streak Freeze\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/2\/2 disponibles/i)).toBeInTheDocument();
+    expect(screen.getByText(/Sin penalizaciones por errores ni disfluencias/i)).toBeInTheDocument();
+    expect(screen.getByText(/Recordatorio Local Suave/i)).toBeInTheDocument();
+
+    const reminderSwitch = screen.getByRole('switch', { name: /Activar recordatorio local suave/i });
+    expect(reminderSwitch).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(reminderSwitch);
+    await waitFor(() => expect(onUpdateReminderMock).toHaveBeenCalled());
   });
 });

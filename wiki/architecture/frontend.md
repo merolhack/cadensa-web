@@ -131,3 +131,9 @@ El Service Worker (`cadensa-v2.5.0`) gestiona el ciclo de vida y la persistencia
 - **Cajas Visuales de Sílabas:** Contenedores dinámicos idénticos a los del lector y modal de video, iluminando la sílaba activa en cada beat con gradientes de alto contraste y sombra reactiva.
 - **Persistencia Local Zero Trust y Nube Opcional:** Almacenamiento local en `localStorage['cadensa_custom_phrases']` con opción de respaldo autenticado en Supabase PostgreSQL Zero Trust RLS.
 
+### 9. Core Loop Móvil Endurecido sin Penalización Clínica (`P0.1`)
+- **Práctica Rápida 60s en 1 Toque desde Home (`TechniquesCatalogHome.tsx` + `QuickStartExercise.tsx`):** Botón primario de 48 px en el Hero con disparo háptico (`triggerHapticFeedback`), toggle accesible de vibración (`aria-pressed`) y mensaje explícito de cero penalizaciones ante pausas o bloqueos.
+- **Streak Freeze y Metas Adaptativas (`src/lib/streaks.ts`):** `evaluateStreakWithFreeze` protege 1 día de descanso (`diffDays === 2`) con hasta `MAX_STREAK_FREEZES = 2` (ganando +1 cada 3 días seguidos) y nunca resta XP ni insignias; `computeAdaptiveDailyGoal` ajusta la meta diaria (`Suave` 1 min, `Constante` 3 min, `Avanzada` 5 min) según los últimos 7 días.
+- **Recordatorios Locales No Intrusivos (`src/lib/localReminders.ts`):** Configuración 100% on-device (`localStorage['cadensa_local_reminder']`) con presets (`09:00`, `13:30`, `20:00`), banner descartable en Home y soporte opcional de `Notification` API sin spam ni servidores externos.
+- **Shortcuts PWA Reforzados (`public/manifest.json` + `src/app/page.tsx`):** Manifiesto con `"id": "/"` y atajos `/?quick=60s`, `/?quick=challenge`, `/?quick=kids` con `history.replaceState` y telemetría `pwa_shortcut_launch`.
+

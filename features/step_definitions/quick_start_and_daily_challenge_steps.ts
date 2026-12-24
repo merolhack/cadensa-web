@@ -122,3 +122,38 @@ Then('dispone de un botón directo para iniciar el reto fonoaudiológico de hoy'
     'No se encuentra el botón de iniciar el reto diario de 60 segundos'
   );
 });
+
+Given('que el usuario abre el modal del reto diario con protectores de racha', function () {
+  const element = React.createElement(DailyChallengeModal, {
+    isOpen: true,
+    onClose: () => {},
+    streakDays: 5,
+    totalMinutes: 25,
+    xpPoints: 350,
+    streakFreezes: 2,
+    freezeUsedRecently: true,
+    onStartDailyChallenge: () => {},
+  });
+  dailyChallengeHtml = renderToString(element);
+});
+
+Then('se visualiza el {string} sin penalizaciones', function (texto: string) {
+  assert.ok(
+    dailyChallengeHtml.includes(texto) && dailyChallengeHtml.includes('Sin penalizaciones'),
+    `No se visualiza ${texto} con enfoque no punitivo`
+  );
+});
+
+Then('se muestra una meta adaptativa según su historial de práctica', function () {
+  assert.ok(
+    dailyChallengeHtml.includes('Meta adaptativa:'),
+    'No se muestra la meta adaptativa en el modal de reto diario'
+  );
+});
+
+Then('se incluye un interruptor de {string} en el dispositivo', function (label: string) {
+  assert.ok(
+    dailyChallengeHtml.includes(label) && dailyChallengeHtml.includes('100% local en tu dispositivo'),
+    `No se incluye el interruptor de ${label}`
+  );
+});

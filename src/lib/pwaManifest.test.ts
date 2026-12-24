@@ -56,5 +56,20 @@ describe('PWA Manifest & Asset Verification', () => {
     expect(swContent).toContain('/media/techniques/syllable-timed-speech_avatar_final.mp4');
     expect(swContent).toContain('/media/techniques/box-breathing_avatar_final.mp4');
   });
+
+  it('debe definir id canónico y shortcuts PWA válidos para ?quick=60s, ?quick=challenge y ?quick=kids', () => {
+    expect(manifest.id).toBe('/');
+    expect(Array.isArray(manifest.shortcuts)).toBe(true);
+
+    const urls = manifest.shortcuts.map((s: { url: string }) => s.url);
+    expect(urls).toContain('/?quick=60s');
+    expect(urls).toContain('/?quick=challenge');
+    expect(urls).toContain('/?quick=kids');
+
+    for (const shortcut of manifest.shortcuts) {
+      expect(shortcut.icons?.[0]?.type).toBe('image/png');
+      expect(shortcut.icons?.[0]?.purpose).toBe('any');
+    }
+  });
 });
 

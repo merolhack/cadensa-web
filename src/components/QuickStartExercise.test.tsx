@@ -108,4 +108,25 @@ describe('QuickStartExercise Component - Unit Tests', () => {
 
     expect(onGoToFullPracticeMock).toHaveBeenCalledTimes(1);
   });
+
+  it('debe incluir toggle háptico accesible y mensaje no punitivo en fase activa', () => {
+    const onToggleHapticMock = vi.fn();
+    render(
+      <QuickStartExercise
+        isOpen={true}
+        onClose={vi.fn()}
+        onComplete={vi.fn()}
+        hapticEnabled={true}
+        onToggleHaptic={onToggleHapticMock}
+      />
+    );
+
+    advanceToActivePhase();
+
+    expect(screen.getByText(/Sin penalizaciones por pausas ni bloqueos/i)).toBeInTheDocument();
+    const hapticBtn = screen.getByRole('button', { name: /Háptico Activo/i });
+    expect(hapticBtn).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(hapticBtn);
+    expect(onToggleHapticMock).toHaveBeenCalledWith(false);
+  });
 });

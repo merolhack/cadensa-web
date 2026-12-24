@@ -14,6 +14,7 @@ import { PwaInstallButton } from './PwaInstallButton';
 import { Footer } from './Footer';
 import { Disclosure, Collapsible } from './ui';
 import { FluencyPath, FluencyLevel } from './FluencyPath';
+import { triggerHapticFeedback } from '@/lib/voiceDetection';
 
 interface TechniquesCatalogHomeProps {
   onSelectTechnique: (technique: ClinicalTechnique) => void;
@@ -33,6 +34,7 @@ interface TechniquesCatalogHomeProps {
   onOpenDailyChallenge?: () => void;
   onStartFluencyLevel?: (level: FluencyLevel, technique: ClinicalTechnique) => void;
   streakDays: number;
+  streakFreezes?: number;
   totalMinutes: number;
   xpPoints: number;
   currentUserEmail: string | null;
@@ -59,6 +61,7 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
   onOpenDailyChallenge,
   onStartFluencyLevel,
   streakDays,
+  streakFreezes = 1,
   totalMinutes,
   xpPoints,
   currentUserEmail,
@@ -106,19 +109,27 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Métricas rápidas / Acceso a Reto Diario */}
+          {/* Métricas rápidas / Acceso a Reto Diario (visible en móvil y escritorio) */}
           <button
-            onClick={onOpenDailyChallenge}
-            className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-amber-500/40 text-xs transition-all cursor-pointer"
-            title="Ver reto diario, racha e insignias de fluidez"
+            onClick={() => {
+              triggerHapticFeedback(20);
+              if (onOpenDailyChallenge) onOpenDailyChallenge();
+            }}
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-amber-500/40 text-xs transition-all cursor-pointer"
+            title="Ver reto diario, protector de racha e insignias de fluidez"
             aria-label="Ver Reto Diario y Logros"
             suppressHydrationWarning
           >
             <span className="text-amber-400 font-bold" suppressHydrationWarning>🔥 {streakDays}d</span>
-            <span className="text-zinc-600">|</span>
-            <span className="text-cyan-400 font-bold" suppressHydrationWarning>⭐ {xpPoints} XP</span>
-            <span className="text-zinc-600">|</span>
-            <span className="text-emerald-400 font-bold" suppressHydrationWarning>⏱️ {totalMinutes}m</span>
+            {streakFreezes > 0 && (
+              <span className="text-cyan-300 font-bold" title="Protector de Racha activo" suppressHydrationWarning>
+                ❄️ {streakFreezes}
+              </span>
+            )}
+            <span className="hidden sm:inline text-zinc-600">|</span>
+            <span className="hidden sm:inline text-cyan-400 font-bold" suppressHydrationWarning>⭐ {xpPoints} XP</span>
+            <span className="hidden sm:inline text-zinc-600">|</span>
+            <span className="hidden sm:inline text-emerald-400 font-bold" suppressHydrationWarning>⏱️ {totalMinutes}m</span>
           </button>
 
           {/* Botón PWA Instalable */}
@@ -271,13 +282,28 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
             Cadensa reúne las 7 técnicas fonoaudiológicas con mayor respaldo clínico para la tartamudez y desregulación motriz. Elige la técnica adecuada para tu tipo de desafío o inicia tu entrenamiento guiado.
           </p>
 
-          {/* Botón Principal Duolingo */}
+          {/* Botón Principal Duolingo + Quick Practice 60s en 1 Toque */}
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+            {onOpenQuickStart && (
+              <button
+                onClick={() => {
+                  triggerHapticFeedback(25);
+                  onOpenQuickStart();
+                }}
+                className="min-h-[48px] px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-zinc-950 font-black text-sm sm:text-base shadow-[0_5px_0_rgb(6,95,70)] active:shadow-none active:translate-y-1 transition-all cursor-pointer flex items-center gap-2"
+              >
+                <span>⚡</span>
+                <span>Práctica Rápida (60s)</span>
+              </button>
+            )}
             <button
-              onClick={() => onSelectTechnique(CLINICAL_TECHNIQUES.sts)}
-              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-zinc-950 font-black text-sm sm:text-base shadow-[0_5px_0_rgb(6,95,70)] active:shadow-none active:translate-y-1 transition-all cursor-pointer flex items-center gap-2"
+              onClick={() => {
+                triggerHapticFeedback(20);
+                onSelectTechnique(CLINICAL_TECHNIQUES.sts);
+              }}
+              className="min-h-[48px] px-7 py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 text-emerald-300 font-extrabold text-sm sm:text-base transition-all cursor-pointer flex items-center gap-2"
             >
-              <span>⚡</span>
+              <span>🎯</span>
               <span>Comenzar Práctica Guiada Directa</span>
             </button>
           </div>

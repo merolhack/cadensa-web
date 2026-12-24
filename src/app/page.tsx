@@ -6,7 +6,24 @@ import { AudioMetronome, TimeSignature, SoundPreset } from '@/lib/audioMetronome
 import { flattenSentenceSyllables } from '@/lib/syllables';
 import { evaluateRhythmicAccuracy, AccuracyResult, triggerHapticFeedback } from '@/lib/voiceDetection';
 import { recordTrainingSession, evaluateDailyStreak, claimLocalSessions } from '@/lib/trainingService';
-import { calculateSessionXP } from '@/lib/streaks';
+import {
+  calculateSessionXP,
+  computeAdaptiveDailyGoal,
+  evaluateStreakWithFreeze,
+  loadLocalSessionHistory,
+  loadStreakFreezeCount,
+  saveStreakFreezeCount,
+  SessionHistoryEntry,
+  STORAGE_KEYS,
+} from '@/lib/streaks';
+import {
+  DEFAULT_REMINDER_CONFIG,
+  isLocalReminderDue,
+  loadLocalReminderConfig,
+  LocalReminderConfig,
+  saveLocalReminderConfig,
+  triggerGentleLocalNotification,
+} from '@/lib/localReminders';
 import { supabase } from '@/lib/supabaseClient';
 import { MetronomeVisual } from '@/components/MetronomeVisual';
 import { SyllableReader, SyllableFontScale } from '@/components/SyllableReader';
@@ -43,6 +60,16 @@ import { ClinicalReportExporter } from '@/components/ClinicalReportExporter';
 import { WelcomeTour } from '@/components/WelcomeTour';
 import { QuickStartExercise } from '@/components/QuickStartExercise';
 import { DailyChallengeModal } from '@/components/DailyChallengeModal';
+import { EmotionalCheckinModal } from '@/components/EmotionalCheckinModal';
+import { PhoneticExerciseSelector } from '@/components/PhoneticExerciseSelector';
+import { GeneratedExercise, PHONETIC_TARGET_META } from '@/lib/phoneticTextGenerator';
+import {
+  EmotionalCheckinEntry,
+  loadLocalEmotionalCheckins,
+  recordEmotionalCheckin,
+  syncEmotionalCheckinsWithCloud,
+  TensionLevel,
+} from '@/lib/emotionalCheckinService';
 import { setupAudioContextUnlock } from '@/lib/audioUnlock';
 import { initGlobalErrorTracking } from '@/lib/errorTracker';
 import { Toggle, Disclosure, Collapsible } from '@/components/ui';
@@ -132,6 +159,15 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
   const [voiceModeActive, setVoiceModeActive] = useState(false);
   const [hapticEnabled, setHapticEnabled] = useState<boolean>(true);
   const hapticEnabledRef = useRef<boolean>(true);
+  const [streakFreezes, setStreakFreezes] = useState<number>(1);
+  const [freezeUsedRecently, setFreezeUsedRecently] = useState<boolean>(false);
+  const [lastPracticeDate, setLastPracticeDate] = useState<string | null>(null);
+  const [sessionHistory, setSessionHistory] = useState<SessionHistoryEntry[]>([]);
+  const [reminderConfig, setReminderConfig] = useState<LocalReminderConfig>(DEFAULT_REMINDER_CONFIG);
+  const [showGentleReminderBanner, setShowGentleReminderBanner] = useState<boolean>(false);
+  const [emotionalCheckins, setEmotionalCheckins] = useState<EmotionalCheckinEntry[]>([]);
+  const [isEmotionalCheckinOpen, setIsEmotionalCheckinOpen] = useState<boolean>(false);
+  const [emotionalCheckinTechniqueId, setEmotionalCheckinTechniqueId] = useState<string>('sts');
 
   useEffect(() => {
     hapticEnabledRef.current = hapticEnabled;
@@ -154,12 +190,39 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
         const mins = localStorage.getItem('cadensa_total_minutes');
         const xp = localStorage.getItem('cadensa_xp_points');
         const stored = localStorage.getItem('cadensa_custom_phrases');
+        const storedHaptic = localStorage.getItem('cadensa_haptic_enabled');
+        const storedLastDate = localStorage.getItem(STORAGE_KEYS.LAST_PRACTICE_DATE);
+        const loadedFreezes = loadStreakFreezeCount();
+        const loadedHistory = loadLocalSessionHistory();
+        const loadedReminder = loadLocalReminderConfig();
+        const loadedCheckins = loadLocalEmotionalCheckins();
 
         if (email) setCurrentUserEmail(email);
         if (uid) setCurrentUserId(uid);
         if (streak) setStreakDays(Number(streak));
         if (mins) setTotalMinutes(Number(mins));
         if (xp) setXpPoints(Number(xp));
+        if (storedHaptic !== null) {
+          setHapticEnabled(storedHaptic !== 'false');
+        }
+        setStreakFreezes(loadedFreezes);
+        setSessionHistory(loadedHistory);
+        setReminderConfig(loadedReminder);
+        setEmotionalCheckins(loadedCheckins);
+        if (storedLastDate) {
+          setLastPracticeDate(storedLastDate);
+        }
+
+        const now = new Date();
+        const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const practicedToday = storedLastDate?.slice(0, 10) === todayIso;
+        if (isLocalReminderDue(loadedReminder, now, practicedToday)) {
+          setShowGentleReminderBanner(true);
+          triggerGentleLocalNotification(loadedReminder);
+          const updatedReminder = { ...loadedReminder, lastShownDate: todayIso };
+          setReminderConfig(updatedReminder);
+          saveLocalReminderConfig(updatedReminder);
+        }
         if (stored) {
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed) && parsed.length > 0) {
@@ -188,6 +251,14 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
             setIsDailyChallengeOpen(true);
           } else if (quickParam === 'kids') {
             setIsKidsOpen(true);
+          }
+          if (quickParam) {
+            if (hapticEnabledRef.current) triggerHapticFeedback(25);
+            trackClinicalEvent('pwa_shortcut_launch', { shortcut: quickParam });
+            params.delete('quick');
+            const remainingQuery = params.toString();
+            const nextUrl = `${window.location.pathname}${remainingQuery ? `?${remainingQuery}` : ''}${window.location.hash}`;
+            window.history.replaceState({}, '', nextUrl);
           }
         }
       } catch {
@@ -239,6 +310,8 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
           localStorage.setItem('cadensa_user_id', uid);
         }
         await claimLocalSessions(uid);
+        const syncedCheckins = await syncEmotionalCheckinsWithCloud(uid);
+        setEmotionalCheckins(syncedCheckins);
       } else {
         setCurrentUserEmail(null);
         setCurrentUserId(null);
@@ -519,8 +592,36 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
         xp_earned: earnedXp,
         technique_id: activeTechnique.id,
       });
+      setEmotionalCheckinTechniqueId(activeTechnique.id);
+      setIsEmotionalCheckinOpen(true);
       setTimeout(() => setSaveSuccessMsg(null), 4000);
     }
+  };
+
+  const handleSaveEmotionalCheckin = async ({
+    tensionLevel,
+    fearedSituation,
+  }: {
+    tensionLevel: TensionLevel;
+    fearedSituation: string;
+  }) => {
+    const { entry } = await recordEmotionalCheckin(
+      {
+        tensionLevel,
+        fearedSituation,
+        techniqueId: emotionalCheckinTechniqueId,
+      },
+      currentUserId || undefined
+    );
+    setEmotionalCheckins((prev) => [entry, ...prev.filter((item) => item.id !== entry.id)]);
+    if (hapticEnabledRef.current) {
+      triggerHapticFeedback(20);
+    }
+    trackClinicalEvent('emotional_checkin_saved', {
+      tension_level: tensionLevel,
+      technique_id: emotionalCheckinTechniqueId,
+    });
+    setIsEmotionalCheckinOpen(false);
   };
 
   const handleAuthSuccess = async (email: string) => {
@@ -537,6 +638,8 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
           localStorage.setItem('cadensa_user_id', uid);
         }
         await claimLocalSessions(uid);
+        const syncedCheckins = await syncEmotionalCheckinsWithCloud(uid);
+        setEmotionalCheckins(syncedCheckins);
       }
     } catch {
       // Ignorar error si no hay conexión
@@ -560,11 +663,60 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
   };
 
   const dailyProgressPercent = Math.min(100, Math.round((totalMinutes / 5) * 100));
+  const adaptiveGoal = computeAdaptiveDailyGoal(sessionHistory, streakDays);
+
+  const handleUpdateReminder = (nextConfig: LocalReminderConfig) => {
+    setReminderConfig(nextConfig);
+    saveLocalReminderConfig(nextConfig);
+  };
+
+  const handleDismissGentleReminder = () => {
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const updated = { ...reminderConfig, dismissedDate: todayIso };
+    setReminderConfig(updated);
+    saveLocalReminderConfig(updated);
+    setShowGentleReminderBanner(false);
+  };
 
   // 1. Vista de Inicio / Catálogo General de Técnicas
   if (currentView === 'home') {
     return (
       <>
+        {showGentleReminderBanner && (
+          <div className="w-full bg-zinc-950 px-3 sm:px-6 pt-3">
+            <div
+              role="region"
+              aria-label="Recordatorio local de práctica"
+              className="w-full max-w-5xl mx-auto p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+            >
+              <div className="text-xs text-zinc-200">
+                <strong className="text-emerald-300">🔔 Tu momento de calma:</strong>{' '}
+                60 segundos de ritmo cuando tú quieras, sin presión ni penalizaciones.
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (hapticEnabledRef.current) triggerHapticFeedback(25);
+                    setShowGentleReminderBanner(false);
+                    setIsQuickStartOpen(true);
+                  }}
+                  className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs cursor-pointer"
+                >
+                  ⚡ Hacer 60s ahora
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDismissGentleReminder}
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs cursor-pointer"
+                >
+                  Hoy no, gracias
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         <TechniquesCatalogHome
           onSelectTechnique={handleSelectTechniqueFromHome}
           onOpenVideoModal={handleOpenVideoModal}
@@ -599,6 +751,7 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
             setActiveSyllableIndex(0);
           }}
           streakDays={streakDays}
+          streakFreezes={streakFreezes}
           totalMinutes={totalMinutes}
           xpPoints={xpPoints}
           currentUserEmail={currentUserEmail}
@@ -615,6 +768,7 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
           totalMinutes={totalMinutes}
           xpPoints={xpPoints}
           accuracy={lastAccuracy ? lastAccuracy.score : 88}
+          emotionalCheckins={emotionalCheckins}
         />
 
         {/* Modal de Autenticación */}
@@ -823,19 +977,61 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
         <QuickStartExercise
           isOpen={isQuickStartOpen}
           onClose={() => setIsQuickStartOpen(false)}
-          onComplete={(xpEarned) => {
+          hapticEnabled={hapticEnabled}
+          onToggleHaptic={(next) => setHapticEnabled(next)}
+          onOpenEmotionalCheckin={() => {
+            setEmotionalCheckinTechniqueId('sts');
+            setIsEmotionalCheckinOpen(true);
+          }}
+          onComplete={(xpEarned, durationSeconds = 60) => {
+            const now = new Date();
+            const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const streakEval = evaluateStreakWithFreeze({
+              currentStreak: streakDays,
+              lastPracticeDate,
+              freezesAvailable: streakFreezes,
+              today: now,
+              completingSessionToday: true,
+            });
             const newXp = xpPoints + xpEarned;
             const newTotalMin = totalMinutes + 1;
             setXpPoints(newXp);
             setTotalMinutes(newTotalMin);
+            setStreakDays(streakEval.newStreak);
+            setStreakFreezes(streakEval.remainingFreezes);
+            setFreezeUsedRecently(streakEval.freezeUsed);
+            setLastPracticeDate(todayIso);
+            saveStreakFreezeCount(streakEval.remainingFreezes);
+            setSessionHistory((prev) => [
+              ...prev,
+              { durationSeconds, completedAt: now.toISOString() },
+            ]);
+            setShowGentleReminderBanner(false);
             if (typeof window !== 'undefined') {
               try {
                 localStorage.setItem('cadensa_xp_points', newXp.toString());
                 localStorage.setItem('cadensa_total_minutes', newTotalMin.toString());
+                localStorage.setItem('cadensa_streak_days', streakEval.newStreak.toString());
+                localStorage.setItem(STORAGE_KEYS.LAST_PRACTICE_DATE, todayIso);
               } catch {
                 // Ignorar excepciones de localStorage
               }
             }
+            void recordTrainingSession(
+              {
+                bpm: 85,
+                durationSeconds,
+                syllableCount: 12,
+                accuracyScore: 100,
+                exercisePhrase: 'Hoy mi voz fluye en calma y con ritmo',
+              },
+              currentUserId || undefined
+            );
+            trackClinicalEvent('quick_practice_60s_complete', {
+              xpEarned,
+              durationSeconds,
+              freezeUsed: streakEval.freezeUsed,
+            });
           }}
           onGoToFullPractice={() => {
             setIsQuickStartOpen(false);
@@ -855,6 +1051,12 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
           streakDays={streakDays}
           totalMinutes={totalMinutes}
           xpPoints={xpPoints}
+          streakFreezes={streakFreezes}
+          freezeUsedRecently={freezeUsedRecently}
+          adaptiveGoal={adaptiveGoal}
+          reminderConfig={reminderConfig}
+          onUpdateReminder={handleUpdateReminder}
+          hapticEnabled={hapticEnabled}
           onStartDailyChallenge={() => {
             setIsDailyChallengeOpen(false);
             setIsQuickStartOpen(true);
@@ -863,6 +1065,15 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
 
         {/* Tour de Bienvenida y Onboarding para Primerizos (FTUE) */}
         <WelcomeTour />
+
+        {/* Modal de Cierre Emocional ACT / CBT */}
+        <EmotionalCheckinModal
+          isOpen={isEmotionalCheckinOpen}
+          onClose={() => setIsEmotionalCheckinOpen(false)}
+          onSave={handleSaveEmotionalCheckin}
+          history={emotionalCheckins}
+          isAuthenticated={Boolean(currentUserId)}
+        />
       </>
     );
   }
@@ -1196,6 +1407,39 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
           </div>
         )}
 
+        {/* Panel Colapsable del Generador Fonético por Fonema y Dialecto (Client-Side NLP) */}
+        <div className="pt-2 text-left">
+          <Collapsible
+            title="Generador Fonético por Fonema y Dialecto"
+            subtitle="8 grupos articulatorios • 5 dialectos hispanos • Progresión graduada 100% local"
+            icon="🎯"
+            defaultOpen={false}
+            className="bg-zinc-950/40 border-zinc-800/80"
+          >
+            <div className="pt-2">
+              <PhoneticExerciseSelector
+                onApplyExercises={(exercises: GeneratedExercise[], recommendedBpm: number) => {
+                  const mapped: ClinicalExercise[] = exercises.map((ex) => ({
+                    id: ex.id,
+                    category: 'fonetica_basica' as ClinicalCategory,
+                    difficulty: ex.level,
+                    phrase: ex.text,
+                    bpm_recommended: ex.phoneticAnalysis.recommendedBpm,
+                    created_at: new Date().toISOString(),
+                    clinicalObjective: `${PHONETIC_TARGET_META[ex.targetGroup].label} (${ex.dialectId}) — ${ex.tips}`,
+                    targetPhonemes: [PHONETIC_TARGET_META[ex.targetGroup].ipa],
+                  }));
+                  setCustomExercises((prev) => [...mapped, ...prev]);
+                  setSelectedCategory('todas');
+                  setPhraseIndex(0);
+                  setActiveSyllableIndex(0);
+                  handleBpmChange(recommendedBpm);
+                }}
+              />
+            </div>
+          </Collapsible>
+        </div>
+
         {/* Panel Colapsable de Configuración de Audio, Tempo y Toggles */}
         <div className="pt-2 text-left">
           <Collapsible
@@ -1404,6 +1648,7 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
         totalMinutes={totalMinutes}
         xpPoints={xpPoints}
         accuracy={lastAccuracy ? lastAccuracy.score : 88}
+        emotionalCheckins={emotionalCheckins}
       />
 
       {/* Modal de Autenticación */}
@@ -1484,6 +1729,15 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
 
       {/* Tour de Bienvenida y Onboarding para Primerizos (FTUE) */}
       <WelcomeTour />
+
+      {/* Modal de Cierre Emocional ACT / CBT */}
+      <EmotionalCheckinModal
+        isOpen={isEmotionalCheckinOpen}
+        onClose={() => setIsEmotionalCheckinOpen(false)}
+        onSave={handleSaveEmotionalCheckin}
+        history={emotionalCheckins}
+        isAuthenticated={Boolean(currentUserId)}
+      />
     </main>
   );
 }

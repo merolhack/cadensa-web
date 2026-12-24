@@ -86,4 +86,19 @@ describe('VirtualSLPAvatar Component', () => {
     fireEvent.change(select, { target: { value: 'dental_stops' } });
     expect(select).toHaveValue('dental_stops');
   });
+
+  it('permite activar el prototipo WebGL 3D detrás del feature flag con fallback seguro y sincroniza frase personalizada FACS', () => {
+    render(<VirtualSLPAvatar bpm={90} />);
+
+    const flagSwitch = screen.getByRole('switch', { name: /Activar prototipo Avatar 3D WebGL/i });
+    expect(flagSwitch).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(flagSwitch);
+    expect(flagSwitch).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText(/WebGL 3D no disponible en este entorno/i)).toBeInTheDocument();
+
+    const phraseInput = screen.getByLabelText(/Frase personalizada para visemas FACS/i);
+    fireEvent.change(phraseInput, { target: { value: 'pa ta ka' } });
+    expect(screen.getByText(/Sílaba:/i)).toBeInTheDocument();
+    expect(screen.getByText(/AU25:/i)).toBeInTheDocument();
+  });
 });

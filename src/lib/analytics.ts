@@ -20,7 +20,10 @@ export type ClinicalEventName =
   | 'simulator_scenario_start'
   | 'routine_5min_start'
   | 'routine_5min_complete'
-  | 'feedback_submitted';
+  | 'feedback_submitted'
+  | 'pwa_shortcut_launch'
+  | 'quick_practice_60s_complete'
+  | 'emotional_checkin_saved';
 
 export interface ClinicalEventParams {
   technique_id?: string;

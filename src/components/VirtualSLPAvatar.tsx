@@ -6,6 +6,14 @@ import {
   PhoneticTargetGroup,
 } from '@/lib/phoneticTextGenerator';
 import { DialectId } from '@/lib/phoneticPresets';
+import {
+  buildPhraseVisemeTimeline,
+  isWebGLAvatarFeatureEnabled,
+  modulateVisemeWithAudioRms,
+  phonemeToFacsViseme,
+  setWebGLAvatarFeatureEnabled,
+} from '@/lib/facsVisemeEngine';
+import { WebGLAvatar3DCanvas } from './WebGLAvatar3DCanvas';
 
 export type AvatarClinicalMode =
   | 'breathing'     // Respiración Cuadrada 4-4-4-4 diafragmática
@@ -19,6 +27,8 @@ export interface VirtualSLPAvatarProps {
   initialMode?: AvatarClinicalMode;
   dialectId?: DialectId;
   bpm?: number;
+  enableWebGL3D?: boolean;
+  audioRmsLevel?: number;
   onModeChange?: (mode: AvatarClinicalMode) => void;
   className?: string;
 }
@@ -27,6 +37,8 @@ export function VirtualSLPAvatar({
   initialMode = 'breathing',
   dialectId = 'mx_central',
   bpm = 80,
+  enableWebGL3D,
+  audioRmsLevel = 0,
   onModeChange,
   className = '',
 }: VirtualSLPAvatarProps) {
@@ -35,6 +47,12 @@ export function VirtualSLPAvatar({
   const [cyclePhase, setCyclePhase] = useState<string>('Inhalar (4s)');
   const [tensionLevel, setTensionLevel] = useState<'low' | 'medium' | 'high'>('low');
   const [selectedGroup, setSelectedGroup] = useState<PhoneticTargetGroup>('bilabial_stops');
+  const [webglEnabled, setWebglEnabled] = useState<boolean>(
+    () => enableWebGL3D ?? isWebGLAvatarFeatureEnabled()
+  );
+  const [customPhrase, setCustomPhrase] = useState<string>('');
+  const [activeSyllableIdx, setActiveSyllableIdx] = useState<number>(0);
+  const [isSpeakingWebSpeech, setIsSpeakingWebSpeech] = useState<boolean>(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animationFrameRef = useRef<number | null>(null);
@@ -50,6 +68,51 @@ export function VirtualSLPAvatar({
     });
     return exercises.length > 0 ? exercises[0] : null;
   }, [selectedGroup, dialectId]);
+
+  const activePhraseText = customPhrase.trim() || currentExercise?.text || 'Cadensa ritmo suave';
+
+  const visemeTimeline = useMemo(
+    () => buildPhraseVisemeTimeline(activePhraseText, bpm),
+    [activePhraseText, bpm]
+  );
+
+  useEffect(() => {
+    if (!isPlaying || visemeTimeline.length === 0) return;
+    const beatMs = Math.max(330, Math.round((60 / Math.max(50, Math.min(180, bpm))) * 1000));
+    const timer = setInterval(() => {
+      setActiveSyllableIdx((prev) => (prev + 1) % visemeTimeline.length);
+    }, beatMs);
+    return () => clearInterval(timer);
+  }, [isPlaying, bpm, visemeTimeline.length]);
+
+  const currentFrame =
+    visemeTimeline[activeSyllableIdx % Math.max(1, visemeTimeline.length)] || {
+      syllable: 'cal',
+      ...phonemeToFacsViseme('cal'),
+    };
+  const modulatedWeights = modulateVisemeWithAudioRms(currentFrame.weights, audioRmsLevel);
+
+  const handleToggleWebGL = () => {
+    const next = !webglEnabled;
+    setWebglEnabled(next);
+    setWebGLAvatarFeatureEnabled(next);
+  };
+
+  const handleSpeakPhrase = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(activePhraseText);
+      utter.lang = 'es-ES';
+      utter.rate = Math.max(0.6, Math.min(1.4, bpm / 95));
+      utter.onstart = () => setIsSpeakingWebSpeech(true);
+      utter.onend = () => setIsSpeakingWebSpeech(false);
+      utter.onerror = () => setIsSpeakingWebSpeech(false);
+      window.speechSynthesis.speak(utter);
+    } catch {
+      setIsSpeakingWebSpeech(false);
+    }
+  };
 
   // Manejar cambio de modo
   const handleModeChange = (newMode: AvatarClinicalMode) => {
@@ -394,28 +457,54 @@ export function VirtualSLPAvatar({
           </div>
         </div>
 
-        <button
-          onClick={() => setIsPlaying(!isPlaying)}
-          className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-            isPlaying
-              ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700'
-              : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/30'
-          }`}
-          aria-label={isPlaying ? 'Pausar Avatar' : 'Reanudar Avatar'}
-        >
-          {isPlaying ? '⏸ Pausar' : '▶ Reanudar'}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={webglEnabled}
+            aria-label="Activar prototipo Avatar 3D WebGL"
+            onClick={handleToggleWebGL}
+            className={`min-h-[36px] px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition-all cursor-pointer ${
+              webglEnabled
+                ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+                : 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            {webglEnabled ? '🧊 WebGL 3D (Flag ON)' : '🎨 Canvas 2D (Estable)'}
+          </button>
+
+          <button
+            onClick={() => setIsPlaying(!isPlaying)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+              isPlaying
+                ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700'
+                : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/30'
+            }`}
+            aria-label={isPlaying ? 'Pausar Avatar' : 'Reanudar Avatar'}
+          >
+            {isPlaying ? '⏸ Pausar' : '▶ Reanudar'}
+          </button>
+        </div>
       </div>
 
-      {/* 2. Visualizador Central: Canvas 2D/WebGL del Avatar */}
+      {/* 2. Visualizador Central: Canvas 2D por defecto o Prototipo WebGL 3D detrás de Flag */}
       <div className="relative flex flex-col items-center justify-center p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/80 overflow-hidden">
-        <canvas
-          ref={canvasRef}
-          width={320}
-          height={260}
-          className="rounded-lg shadow-inner max-w-full h-auto"
-          aria-label="Avatar Fonoaudiológico Fisiológico"
-        />
+        {webglEnabled ? (
+          <WebGLAvatar3DCanvas
+            visemeWeights={modulatedWeights}
+            chestExpansion={mode === 'breathing' ? 0.65 : 0.2}
+            tensionTone={tensionLevel}
+            isPlaying={isPlaying}
+          />
+        ) : (
+          <canvas
+            ref={canvasRef}
+            width={320}
+            height={260}
+            className="rounded-lg shadow-inner max-w-full h-auto"
+            aria-label="Avatar Fonoaudiológico Fisiológico"
+          />
+        )}
 
         {/* Indicador de Fase Clínica */}
         <div className="absolute bottom-4 inset-x-6 text-center">
@@ -510,9 +599,43 @@ export function VirtualSLPAvatar({
             <option value="dental_stops">Oclusivas Dentales (/t, d/)</option>
             <option value="velar_stops">Oclusivas Velares (/k, g/)</option>
             <option value="fricatives">Fricativas (/f, s, j/)</option>
+            <option value="liquids">Líquidas (/l, r, rr/)</option>
+            <option value="consonant_clusters">Sinfones (/pl, pr, bl, tr/)</option>
             <option value="vowel_onsets">Inicios Vocálicos (/a, e, i, o, u/)</option>
             <option value="balanced">Equilibrado General</option>
           </select>
+        </div>
+
+        {/* Frase personalizada + Visemas FACS en vivo + Web Speech API */}
+        <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80 space-y-2">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={customPhrase}
+              onChange={(e) => {
+                setCustomPhrase(e.target.value);
+                setActiveSyllableIdx(0);
+              }}
+              placeholder="Escribe cualquier frase para sincronizar visemas FACS..."
+              aria-label="Frase personalizada para visemas FACS"
+              className="flex-1 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-zinc-100 placeholder:text-zinc-500"
+            />
+            <button
+              type="button"
+              onClick={handleSpeakPhrase}
+              className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-xs font-semibold cursor-pointer"
+            >
+              {isSpeakingWebSpeech ? '🔊 Hablando...' : `🔊 Escuchar (${bpm} BPM)`}
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-400">
+            <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Sílaba: {currentFrame.syllable} • Visema: {currentFrame.viseme}
+            </span>
+            <span>AU25: {modulatedWeights.au25LipsPart}</span>
+            <span>AU26: {modulatedWeights.au26JawDrop}</span>
+            <span>AU22: {modulatedWeights.au22LipFunneler}</span>
+          </div>
         </div>
 
         {currentExercise && (

@@ -5,10 +5,16 @@ import {
   GeneratedExercise,
 } from '../../src/lib/phoneticTextGenerator.js';
 import { DialectId } from '../../src/lib/phoneticPresets.js';
+import {
+  buildPhraseVisemeTimeline,
+  SyllableVisemeFrame,
+} from '../../src/lib/facsVisemeEngine.js';
 
 let generatedExercises: GeneratedExercise[] = [];
 let activeAvatarMode: string = '';
 let simulatedPhase: string = '';
+let flagPrototypeActive = false;
+let visemeFrames: SyllableVisemeFrame[] = [];
 
 Given('que el usuario accede al generador fonético en el cliente', function () {
   generatedExercises = [];
@@ -108,4 +114,18 @@ Then(
     );
   }
 );
+
+Given('que el usuario activa el prototipo WebGL 3D mediante el feature flag', function () {
+  flagPrototypeActive = true;
+});
+
+When('introduce la frase {string} a {int} BPM', function (phrase: string, bpm: number) {
+  assert.strictEqual(flagPrototypeActive, true);
+  visemeFrames = buildPhraseVisemeTimeline(phrase, bpm);
+});
+
+Then('se calcula el visema FACS de la sílaba activa sin degradar el modo estable Canvas 2D', function () {
+  assert.ok(visemeFrames.length >= 4);
+  assert.ok(visemeFrames[0].weights.au25LipsPart >= 0);
+});
 

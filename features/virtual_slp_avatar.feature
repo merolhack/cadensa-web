@@ -22,3 +22,8 @@ Característica: Agente Avatar de IA Fonoaudiológico y Generador Fonético Bala
     Entonces demuestra la desaceleración del órgano articulatorio en tensión
     Y guía la transición gradual hacia el deslizamiento fluido
 
+  Escenario: Prototipo WebGL 3D FACS detrás de feature flag para frase personalizada
+    Dado que el usuario activa el prototipo WebGL 3D mediante el feature flag
+    Cuando introduce la frase "Hola mundo" a 90 BPM
+    Entonces se calcula el visema FACS de la sílaba activa sin degradar el modo estable Canvas 2D
+

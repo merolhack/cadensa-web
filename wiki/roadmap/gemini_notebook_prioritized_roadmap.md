@@ -22,10 +22,10 @@ related:
 ## Prioridad P0 — Corto Plazo Inmediato (Semanas 1 a 4)
 *Foco: Retención del hábito diario móvil, cero penalización clínica y desbloqueo de autoridad de dominio.*
 
-1. **Optimización del Core Loop Móvil sin Penalización Clínica (Fogg Behavior Model + Octalysis Ético)**
+1. **✅ [Implementado — 2026-12-23] Optimización del Core Loop Móvil sin Penalización Clínica (Fogg Behavior Model + Octalysis Ético)**
    - **Evidencia:** Telemetría GA4 confirma una recurrencia móvil de **3.76 sesiones/usuario** frente a 1.26 en escritorio.
-   - **Acción:** Consolidar la **Práctica Rápida en 1 Toque (60s)** y los **Retos Diarios** (`DailyChallengeModal.tsx`) premiando exclusivamente la constancia, la respiración diafragmática y la aplicación técnica. Queda prohibido implementar penalizaciones por bloqueos o disfluencias (evitar mecánicas punitivas de "vidas" o "corazones" que elevan la ansiedad anticipatoria y detonan espasmos tónicos laríngeos).
-   - **Implementación técnica:** Reforzar **Web App Manifest Shortcuts** persistentes y añadir recordatorios locales no intrusivos (notificaciones Web Push locales) en horarios pico de práctica.
+   - **Acción ejecutada:** Consolidada la **Práctica Rápida en 1 Toque (60s)** directamente en el Hero de Home (`TechniquesCatalogHome.tsx`) y en los **Retos Diarios** (`DailyChallengeModal.tsx`) con **Streak Freeze** (`MAX_STREAK_FREEZES = 2`), **metas adaptativas** según historial (`computeAdaptiveDailyGoal` en `src/lib/streaks.ts`), feedback háptico configurable y cero penalizaciones por errores o disfluencias.
+   - **Implementación técnica:** Reforzados los **Web App Manifest Shortcuts** (`public/manifest.json` con `id: "/"` y `/?quick=60s`, `/?quick=challenge`, `/?quick=kids`) y añadidos **recordatorios locales no intrusivos** 100% on-device (`src/lib/localReminders.ts`) con limpieza de query params tras el lanzamiento.
 
 2. **Migración a Dominio Canónico TLD Personalizado (Desbloqueo SEO, AdSense y YMYL)**
    - **Diagnóstico:** El subdominio `cadensa-web.pages.dev` mantiene en cero las impresiones orgánicas en Google Search Console y bloquea la aprobación de Google AdSense por no ser un dominio de segundo nivel (TLD).
@@ -36,19 +36,15 @@ related:
 ## Prioridad P1 — Corto a Mediano Plazo (Meses 2 a 4)
 *Foco: Evolución del avatar fisiológico interactivo, personalización fonética por dialecto y regulación emocional.*
 
-1. **Evolución del Agente Avatar Fonoaudiológico Fisiológico en Tiempo Real (WebGL/Three.js + Visemas ARKit/FACS)**
-   - **Problema resuelto:** Escalar más allá de videos MP4 pre-renderizados (ComfyUI + SadTalker + Wav2Lip + GFPGAN) hacia miles de frases personalizadas y tempos dinámicos en tiempo real.
-   - **Acción:** Evolucionar `VirtualSLPAvatarCore.tsx` con mallas anatómicas sincronizadas con `AudioWorklet` y `Web Speech API`, garantizando fidelidad fisiológica en:
-     - Expansión torácica y diafragmática en **Respiración Cuadrada (4-4-4-4)**.
-     - Aproximación glótica progresiva en **Inicios Suaves (*Easy Onset*)**.
-     - Gradientes de calor labio-linguales para **Contacto Articular Ligero** (`/p, t, k, b, d, g/`).
-     - Desaceleración consciente en **Pull-Out** y pausa reflexiva de 3 segundos en **Cancelación** de Van Riper.
+1. **🔄 [Prototipo bajo Feature Flag — 2026-12-23] Evolución del Agente Avatar Fonoaudiológico Fisiológico en Tiempo Real (WebGL + Visemas FACS)**
+   - **Problema resuelto:** Escalar más allá de videos MP4 pre-renderizados (ComfyUI + SadTalker + Wav2Lip + GFPGAN) hacia miles de frases personalizadas y tempos dinámicos en tiempo real sin inflar el bundle de la PWA offline.
+   - **Avance implementado:** Motor FACS (`src/lib/facsVisemeEngine.ts`) + renderizado WebGL 3D procedural de 0 KB externos (`WebGLAvatar3DCanvas.tsx`) detrás del flag `cadensa_flag_webgl_avatar` / `NEXT_PUBLIC_ENABLE_WEBGL_AVATAR` en `VirtualSLPAvatar.tsx`, con sincronía de `AudioWorklet` RMS y `Web Speech API` a cualquier BPM.
 
-2. **Expansión del Generador Dinámico de Textos Fonéticamente Balanceados por Dialecto (`phoneticTextGenerator.ts`)**
-   - **Acción:** Adaptar dinámicamente las oraciones al perfil de fonemas diana de mayor bloqueo del usuario (oclusivas, fricativas, sinfones consonánticos), con progresión graduada (`monosílabas → bisílabas → oraciones compuestas`) calibrada para los 5 dialectos hispanohablantes soportados en `phoneticPresets.ts`.
+2. **✅ [Implementado — 2026-12-23] Expansión del Generador Dinámico de Textos Fonéticamente Balanceados por Dialecto (`phoneticTextGenerator.ts`)**
+   - **Acción ejecutada:** Ampliado `phoneticTextGenerator.ts` con `consonant_clusters` (sinfones consonánticos, 8 grupos en total), normalización de los 5 dialectos hispanohablantes (`normalizeDialectId`), priorización dialectal y `generateGraduatedProgression` (4 niveles: `isolated → bisyllables → sentences → prose`), integrado 100% local en la UI de práctica vía `PhoneticExerciseSelector.tsx`.
 
-3. **Módulo de Autorregistro Emocional y Defusión Cognitiva (ACT / CBT)**
-   - **Acción:** Integrar al cierre de cada sesión una micro-escala subjetiva de 1 toque (**Nivel de Tensión Percibida 1–5** + registro opcional de **Situación Temida**) para apoyar la desensibilización sistemática y medir la reducción de la evitación comunicativa.
+3. **✅ [Implementado — 2026-12-23] Módulo de Autorregistro Emocional y Defusión Cognitiva (ACT / CBT)**
+   - **Acción ejecutada:** Integrada al cierre de sesión (`EmotionalCheckinModal.tsx` + `src/lib/emotionalCheckinService.ts`) la micro-escala subjetiva de **Nivel de Tensión Percibida 1–5**, tarjetas dinámicas de defusión cognitiva ACT/CBT, registro opcional de **Situación Temida**, gráfica semanal de 7 días (`WeeklyTensionChart.tsx`) en modal y `Dashboard.tsx`, almacenamiento local-first Zero Trust y sincronización multi-dispositivo vía Supabase RLS (`public.emotional_checkins`) solo con sesión activa.
 
 ---
 

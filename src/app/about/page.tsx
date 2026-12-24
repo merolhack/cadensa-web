@@ -175,6 +175,18 @@ export default function AboutPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-emerald-400 font-bold">✓</span>
+                  <span><strong>Core Loop Móvil No Punitivo (P0.1):</strong> Práctica Rápida (60s) en un toque desde Home, Streak Freeze (hasta 2 protectores), metas adaptativas por historial, shortcuts PWA (<code>?quick=60s</code>), recordatorios locales suaves y feedback háptico sin penalizaciones clínicas.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-400 font-bold">✓</span>
+                  <span><strong>Registro Emocional y Defusión Cognitiva ACT/CBT (P1.3):</strong> Micro-escala subjetiva de tensión (1–5) y situación temida al cierre de sesión con tendencia semanal de 7 días, almacenamiento local-first Zero Trust y sincronización RLS opcional.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-400 font-bold">✓</span>
+                  <span><strong>Generador Fonético por Fonema y Dialecto (P1.2):</strong> 8 grupos articulatorios (incluyendo sinfones consonánticos), progresión graduada de 4 niveles en los 5 dialectos hispanos y selector interactivo 100% local en la estación de práctica.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-400 font-bold">✓</span>
                   <span><strong>Optimización SEO Técnico, IndexNow y Cumplimiento YMYL:</strong> Sitemap nativo (`sitemap.xml`), robots.txt, protocolo IndexNow para Bing, marcado Schema.org JSON-LD (WebApplication + MedicalWebPage), páginas legales (/privacy, /terms) con descargo fonoaudiológico y ads.txt oficial.</span>
                 </li>
                 <li className="flex items-start gap-2">

@@ -51,8 +51,28 @@ El **Virtual SLP Agent** resuelve esta barrera mediante un **modelo facio-articu
 
 ---
 
-## 4. Enlaces Relacionados
+## 4. Evaluación de Migración a WebGL 3D, Visemas FACS y Feature Flag (Prototipo 2026-12-23)
+
+### 4.1 Plan Técnico y Presupuesto de Bundle PWA
+Para evolucionar más allá de los videos MP4 estáticos hacia cualquier frase y BPM sin degradar la PWA offline:
+- **Opción evaluada A (`three` / `@react-three/fiber`):** Añade ~600 KB minificados (~160 KB gzip) más assets GLB externos en Service Worker.
+- **Opción seleccionada para prototipo (`WebGLAvatar3DCanvas.tsx` + `facsVisemeEngine.ts`):** Renderizado WebGL1/WebGL2 procedural nativo (**0 KB de dependencias externas**), manteniendo intacto el peso del bundle inicial y el precaching offline de `public/sw.js`.
+
+### 4.2 Riesgos de Rendimiento Móvil y Mitigaciones
+1. **Consumo de GPU y batería en gama baja:** Limitación a geometría procedural ligera (< 200 triángulos), `cancelAnimationFrame` y liberación explícita de buffers/shaders en `useEffect` cleanup.
+2. **Pérdida de contexto WebGL (`WEBGL_lose_context`) o dispositivos sin soporte:** Detección previa con `detectWebGLSupport()` y fallback automático al renderizado Canvas 2D estable.
+3. **Regresión en producción:** Aislado detrás del feature flag `cadensa_flag_webgl_avatar` / `NEXT_PUBLIC_ENABLE_WEBGL_AVATAR` (por defecto `false`).
+
+### 4.3 Sincronización FACS con AudioWorklet y Web Speech API
+- `phonemeToFacsViseme` y `buildPhraseVisemeTimeline` traducen sílabas en español a visemas (`PP`, `FF`, `DD`, `kk`, `SS`, `rr`, `aa`, `E`, `I`, `O`, `U`) y Action Units FACS (`au25LipsPart`, `au26JawDrop`, `au22LipFunneler`, `au20LipStretcher`, `au23LipTightener`, `tongueElevation`) a cualquier BPM (`50–180`).
+- `modulateVisemeWithAudioRms` acopla la apertura labial/mandibular a la energía RMS del `AudioWorklet`, y el botón de escucha sincroniza `SpeechSynthesisUtterance` al tempo elegido.
+
+---
+
+## 5. Enlaces Relacionados
 - [`VirtualSLPAvatar.tsx`](file:////wsl$/Ubuntu-20.04/home/merolhack/fl/cadensa-web/src/components/VirtualSLPAvatar.tsx)
+- [`WebGLAvatar3DCanvas.tsx`](file:////wsl$/Ubuntu-20.04/home/merolhack/fl/cadensa-web/src/components/WebGLAvatar3DCanvas.tsx)
+- [`facsVisemeEngine.ts`](file:////wsl$/Ubuntu-20.04/home/merolhack/fl/cadensa-web/src/lib/facsVisemeEngine.ts)
 - [`phoneticTextGenerator.ts`](file:////wsl$/Ubuntu-20.04/home/merolhack/fl/cadensa-web/src/lib/phoneticTextGenerator.ts)
 - [`acousticAiDetector.ts`](file:////wsl$/Ubuntu-20.04/home/merolhack/fl/cadensa-web/src/lib/acousticAiDetector.ts)
 

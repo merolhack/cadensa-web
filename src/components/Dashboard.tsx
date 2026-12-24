@@ -3,7 +3,12 @@
 import React from 'react';
 import { evaluateUserBadges, getUserLevelTitle } from '@/lib/streaks';
 import { trackClinicalEvent } from '@/lib/analytics';
+import {
+  EmotionalCheckinEntry,
+  loadLocalEmotionalCheckins,
+} from '@/lib/emotionalCheckinService';
 import { ClinicalReportExporter } from './ClinicalReportExporter';
+import { WeeklyTensionChart } from './WeeklyTensionChart';
 
 interface DashboardProps {
   isOpen: boolean;
@@ -12,6 +17,7 @@ interface DashboardProps {
   totalMinutes: number;
   xpPoints: number;
   accuracy: number;
+  emotionalCheckins?: EmotionalCheckinEntry[];
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({
@@ -21,11 +27,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
   totalMinutes,
   xpPoints,
   accuracy,
+  emotionalCheckins,
 }) => {
   if (!isOpen) return null;
 
   const level = getUserLevelTitle(xpPoints);
   const badges = evaluateUserBadges(streakDays, totalMinutes);
+  const effectiveCheckins = emotionalCheckins ?? loadLocalEmotionalCheckins();
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/85 backdrop-blur-md animate-fade-in">
@@ -105,6 +113,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
             ))}
           </div>
         </div>
+
+        {/* Tendencia Semanal Emocional ACT/CBT */}
+        <WeeklyTensionChart entries={effectiveCheckins} />
 
         {/* Consejo Terapéutico y Exportación */}
         <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 leading-relaxed">

@@ -87,6 +87,7 @@ Este catálogo resume e indexa de forma modular todas las páginas del conocimie
 | [acoustic_ai_laryngeal_tension.md](concepts/acoustic_ai_laryngeal_tension.md) | Inferencia acústica on-device de micro-tensión laríngea, WebGPU y calibración fonética dialectal. | `clinical`, `acoustic-ai`, `laryngeal-tension`, `webgpu`, `dialect-presets` |
 | [virtual_slp_avatar.md](concepts/virtual_slp_avatar.md) | Agente Avatar de IA Fonoaudiológico 3D: motor facio-articular en cliente, modelado respiratorio y visemas de técnicas clínicas. | `clinical`, `virtual-slp`, `avatar`, `threejs`, `facio-articular` |
 | [phonetic_text_generator.md](concepts/phonetic_text_generator.md) | Generador dinámico de textos fonéticamente balanceados por dialecto (Client-Side NLP) clasificado por grupos consonánticos diana. | `clinical`, `nlp`, `phonetics`, `dialects`, `zero-trust` |
+| [emotional_checkin_act_cbt.md](concepts/emotional_checkin_act_cbt.md) | Autorregistro emocional (escala 1–5 + situación temida), defusión cognitiva ACT/CBT, tendencia semanal y sync Zero Trust RLS. | `clinical`, `act`, `cbt`, `emotional-regulation`, `zero-trust`, `rls` |
 
 ---
 

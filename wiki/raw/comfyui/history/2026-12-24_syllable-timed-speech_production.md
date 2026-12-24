@@ -9,13 +9,13 @@ status: "SUCCESS"
 
 # Registro de Producción: Habla Rítmica Silábica (STS)
 
-- **Fecha y Hora:** 2026-12-24 17:04:04
+- **Fecha y Hora:** 2026-12-24 17:22:08
 - **Estado:** ✅ Éxito
 - **Familia:** `fluency_shaping`
 - **Widget Visual:** `metronome`
-- **Video Generado:** `C:\Users\lenin\AppData\Local\Temp\pytest-of-lenin\pytest-2\test_orchestrator_resilience_o0\techniques\syllable-timed-speech_avatar_final.mp4` (13 bytes)
-- **Pista de Audio:** `C:\Users\lenin\AppData\Local\Temp\pytest-of-lenin\pytest-2\test_orchestrator_resilience_o0\audio\syllable-timed-speech_sample.wav`
-- **Timeline Clínico:** `C:\Users\lenin\AppData\Local\Temp\pytest-of-lenin\pytest-2\test_orchestrator_resilience_o0\audio\syllable-timed-speech_timeline.json`
+- **Video Generado:** `C:\Users\lenin\AppData\Local\Temp\pytest-of-lenin\pytest-3\test_orchestrator_resilience_o0\techniques\syllable-timed-speech_avatar_final.mp4` (13 bytes)
+- **Pista de Audio:** `C:\Users\lenin\AppData\Local\Temp\pytest-of-lenin\pytest-3\test_orchestrator_resilience_o0\audio\syllable-timed-speech_sample.wav`
+- **Timeline Clínico:** `C:\Users\lenin\AppData\Local\Temp\pytest-of-lenin\pytest-3\test_orchestrator_resilience_o0\audio\syllable-timed-speech_timeline.json`
 
 ## Metadatos de la Técnica
 ```json

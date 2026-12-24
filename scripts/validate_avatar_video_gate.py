@@ -167,10 +167,62 @@ def check_loudnorm(video_path: str) -> Dict[str, Any]:
     }
 
 
-def check_syncnet(video_path: str) -> Dict[str, Any]:
+def extract_breathing_active_windows(
+    timeline_path: Optional[str] = None,
+    slug: Optional[str] = None,
+) -> Optional[list[tuple[float, float]]]:
+    """
+    Regla clínica para técnicas respiratorias sin habla sostenida (`breathing_cycle`):
+    Devuelve las ventanas de voz activa de las instrucciones iniciales de cada fase
+    ([start, min(end, start + 1.5)] s) definidas en `timeline.json`.
+
+    Para las 6 técnicas de habla sostenida retorna `None` para aplicar SyncNet global sin cambios.
+    """
+    tl: Dict[str, Any] = {}
+    if timeline_path and os.path.exists(timeline_path):
+        with open(timeline_path, "r", encoding="utf-8") as f:
+            tl = json.load(f)
+
+    is_breathing = tl.get("tts_mode") == "breathing_cycle" or slug == "box-breathing"
+    if not is_breathing:
+        return None
+
+    phases = tl.get("phases", [])
+    windows: list[tuple[float, float]] = []
+    for p in phases:
+        start = float(p.get("start", 0.0))
+        end = float(p.get("end", start + 4.0))
+        windows.append((start, min(end, start + 1.5)))
+
+    if not windows:
+        phase_dur = float(tl.get("phase_duration_sec", 4.0))
+        total_dur = float(tl.get("total_duration", 16.0))
+        t = 0.0
+        while t < total_dur:
+            windows.append((t, min(total_dur, t + 1.5)))
+            t += phase_dur
+
+    return windows
+
+
+def check_syncnet(
+    video_path: str,
+    slug: Optional[str] = None,
+    timeline_path: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Evalúa SyncNet sobre el video candidato:
+    - Técnicas de habla (6): SyncNet global (LSE-D <= 11.0, LSE-C >= 0.25, |offset_ms| <= 120).
+    - Técnicas respiratorias `breathing_cycle` (`box-breathing`): LSE-D <= 11.0 y LSE-C >= 0.25
+      exclusivamente sobre las ventanas de voz activa del timeline (manteniendo |offset_ms| <= 120).
+    """
+    active_windows = extract_breathing_active_windows(timeline_path=timeline_path, slug=slug)
     try:
         from scripts.evaluate_syncnet import evaluate_video_syncnet
-        scores = evaluate_video_syncnet(video_path)
+        if active_windows:
+            scores = evaluate_video_syncnet(video_path, active_windows=active_windows)
+        else:
+            scores = evaluate_video_syncnet(video_path)
     except Exception as e:
         return {"passed": False, "failures": [f"Error ejecutando SyncNet: {e}"], "metrics": {}}
 
@@ -321,7 +373,7 @@ def validate_avatar_video(
     criteria: Dict[str, Dict[str, Any]] = {
         "format_and_size": check_format_and_size(video_path),
         "loudnorm": check_loudnorm(video_path),
-        "syncnet": {"passed": True, "failures": [], "metrics": {"skipped": True}} if skip_syncnet else check_syncnet(video_path),
+        "syncnet": {"passed": True, "failures": [], "metrics": {"skipped": True}} if skip_syncnet else check_syncnet(video_path, slug=slug, timeline_path=tl_path),
         "lip_aperture": check_lip_aperture(video_path, slug, tl_path, aud_path),
     }
     failed_criteria = [name for name, res in criteria.items() if not res.get("passed", False)]

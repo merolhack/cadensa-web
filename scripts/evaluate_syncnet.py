@@ -18,7 +18,7 @@ import torch
 import numpy as np
 import subprocess
 import tempfile
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional, Tuple
 
 # Asegurar UTF-8 en salida estándar
 try:
@@ -47,10 +47,17 @@ def evaluate_video_syncnet(
     video_path: str,
     model_path: str = MODEL_PATH,
     device: str | None = None,
-    crop_face: bool = True
+    crop_face: bool = True,
+    active_windows: Optional[List[Tuple[float, float]]] = None,
+    fps: float = 25.0,
 ) -> Dict[str, Any]:
     """
     Evalúa un video utilizando SyncNet pre-entrenado (VGG Oxford).
+
+    Si se provee `active_windows` (lista de pares `(start_sec, end_sec)`), evalúa
+    LSE-D y LSE-C agregados exclusivamente sobre las ventanas de voz activa
+    (p. ej. instrucciones habladas en técnicas respiratorias `breathing_cycle`),
+    conservando la medición global de `offset_ms` para validar alineación temporal.
     """
     if not os.path.exists(video_path):
         raise FileNotFoundError(f"Video no encontrado: {video_path}")
@@ -131,11 +138,75 @@ def evaluate_video_syncnet(
         offset = vshift - minidx
         conf = torch.median(mdist) - minval
 
+        global_lse_d = float(minval.item())
+        global_lse_c = float(conf.item())
+        global_offset_frames = int(offset.item())
+        global_offset_ms = int(global_offset_frames * 40)
+
+        if not active_windows:
+            return {
+                "lse_d": global_lse_d,
+                "lse_c": global_lse_c,
+                "offset_frames": global_offset_frames,
+                "offset_ms": global_offset_ms,
+            }
+
+        window_results: List[Dict[str, Any]] = []
+        selected_indices: List[int] = []
+        for idx, (start_sec, end_sec) in enumerate(active_windows):
+            win_indices = [
+                i for i in range(len(dists))
+                if start_sec <= (i / fps) <= end_sec
+            ]
+            if not win_indices:
+                continue
+            selected_indices.extend(win_indices)
+            w_mdist = torch.mean(torch.stack([dists[i] for i in win_indices], 1), 1)
+            w_minval, w_minidx = torch.min(w_mdist, 0)
+            w_off = int((vshift - w_minidx).item())
+            w_conf = float((torch.median(w_mdist) - w_minval).item())
+            window_results.append({
+                "window_index": idx,
+                "start_sec": float(start_sec),
+                "end_sec": float(end_sec),
+                "num_frames": len(win_indices),
+                "lse_d": float(w_minval.item()),
+                "lse_c": w_conf,
+                "offset_frames": w_off,
+                "offset_ms": w_off * 40,
+            })
+
+        if not selected_indices:
+            return {
+                "lse_d": global_lse_d,
+                "lse_c": global_lse_c,
+                "offset_frames": global_offset_frames,
+                "offset_ms": global_offset_ms,
+                "evaluation_mode": "active_voice_windows_fallback_empty",
+                "window_results": [],
+            }
+
+        # Eliminar duplicados manteniendo orden para agregado de ventanas activas
+        unique_indices = sorted(set(selected_indices))
+        agg_mdist = torch.mean(torch.stack([dists[i] for i in unique_indices], 1), 1)
+        agg_minval, agg_minidx = torch.min(agg_mdist, 0)
+        agg_off = int((vshift - agg_minidx).item())
+        agg_conf = float((torch.median(agg_mdist) - agg_minval).item())
+
         return {
-            "lse_d": float(minval.item()),
-            "lse_c": float(conf.item()),
-            "offset_frames": int(offset.item()),
-            "offset_ms": int(offset.item() * 40)
+            "lse_d": float(agg_minval.item()),
+            "lse_c": agg_conf,
+            "offset_frames": global_offset_frames,
+            "offset_ms": global_offset_ms,
+            "active_window_offset_ms": agg_off * 40,
+            "evaluation_mode": "active_voice_windows",
+            "global_metrics": {
+                "lse_d": global_lse_d,
+                "lse_c": global_lse_c,
+                "offset_frames": global_offset_frames,
+                "offset_ms": global_offset_ms,
+            },
+            "window_results": window_results,
         }
 
 

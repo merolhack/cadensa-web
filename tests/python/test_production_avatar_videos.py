@@ -66,3 +66,37 @@ def test_quality_gate_box_breathing_does_not_require_r(mocker, tmp_path):
     res = check_lip_aperture("dummy.mp4", slug="box-breathing", timeline_path=str(tl), audio_path=str(wav))
     assert res["passed"] is True
     assert res["metrics"]["pct_closed_non_voice"] == 100.0
+
+
+def test_quality_gate_box_breathing_active_voice_windows(mocker):
+    from scripts.validate_avatar_video_gate import (
+        extract_breathing_active_windows,
+        check_syncnet,
+    )
+
+    wins = extract_breathing_active_windows("public/media/audio/box-breathing_timeline.json", slug="box-breathing")
+    assert wins == [(0.0, 1.5), (4.0, 5.5), (8.0, 9.5), (12.0, 13.5)]
+    assert extract_breathing_active_windows("public/media/audio/syllable-timed-speech_timeline.json", slug="syllable-timed-speech") is None
+
+    mock_sync = mocker.patch(
+        "scripts.evaluate_syncnet.evaluate_video_syncnet",
+        return_value={
+            "lse_d": 8.74,
+            "lse_c": 4.26,
+            "offset_frames": 1,
+            "offset_ms": 40,
+            "evaluation_mode": "active_voice_windows",
+            "window_results": [{"window_index": 0, "lse_d": 9.0, "lse_c": 2.9}],
+        },
+    )
+    res_pass = check_syncnet("dummy.mp4", slug="box-breathing", timeline_path="public/media/audio/box-breathing_timeline.json")
+    assert res_pass["passed"] is True
+    mock_sync.assert_called_once_with("dummy.mp4", active_windows=[(0.0, 1.5), (4.0, 5.5), (8.0, 9.5), (12.0, 13.5)])
+
+    mocker.patch(
+        "scripts.evaluate_syncnet.evaluate_video_syncnet",
+        return_value={"lse_d": 8.74, "lse_c": 0.12, "offset_frames": 1, "offset_ms": 40},
+    )
+    res_fail = check_syncnet("dummy.mp4", slug="box-breathing", timeline_path="public/media/audio/box-breathing_timeline.json")
+    assert res_fail["passed"] is False
+    assert any("LSE-C" in f for f in res_fail["failures"])

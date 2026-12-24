@@ -328,6 +328,8 @@ Para impedir que un video con desfase audiovisual, sonoridad fuera de rango o re
    - **Formato y peso (`ffprobe`):** `1920×1080`, `h264`, `yuv420p`, `aac@48000Hz`, `< 2.0 MB`.
    - **Sonoridad EBU R128 (`ffmpeg loudnorm`):** `-16.0 ± 1.5 LUFS` y `True Peak ≤ -1.5 dBFS`.
    - **Sincronía (`evaluate_syncnet.py`):** `LSE-D ≤ 11.0`, `LSE-C ≥ 0.25`, `|offset_ms| ≤ 120`.
+     - *Regla clínica para habla sostenida (6 técnicas):* Evaluación SyncNet global sobre todo el clip sin cambios.
+     - *Regla clínica para respiración sin habla sostenida (`tts_mode: "breathing_cycle"`, ej. `box-breathing`):* `LSE-D ≤ 11.0` y `LSE-C ≥ 0.25` evaluados exclusivamente sobre las ventanas de voz activa definidas en `timeline.json` (`[phase.start, min(phase.end, phase.start + 1.5)]`, ej. `[0.0–1.5s, 4.0–5.5s, 8.0–9.5s, 12.0–13.5s]`), evitando que el 93.55% de fotogramas en reposo silencioso diluya `LSE-C`, manteniendo `|offset_ms| ≤ 120` global.
    - **Apertura labial (`measure_lip_aperture.py`):** para técnicas de habla `ratio ≥ 2.0×`, `max_rest ≤ 8.0 px`, `r ≥ +0.40`; para `box-breathing` regla diferenciada `pct_closed_non_voice ≥ 80%` y `max_rest ≤ 8.0 px` (sin exigir `r`).
 2. **Staging y Promoción Atómica (`scripts/generate_all_techniques.py`):**
    - Los intermedios (`*_wav2lip.mp4`, `*_face_restored.mp4`) se generan en `reports/work/media_intermediates/` (fuera de `public/`).

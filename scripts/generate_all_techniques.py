@@ -47,6 +47,7 @@ except Exception:
 
 from scripts.build_clinical_audio import build_technique_audio_from_catalog
 from scripts.compose_cadensa_video import compose_video
+from scripts.validate_avatar_video_gate import validate_avatar_video
 
 DEFAULT_CATALOG_PATH = "scripts/techniques_media_catalog.json"
 DEFAULT_AVATAR_IMAGE = "public/media/images/avatar-maestro.jpg"
@@ -55,6 +56,8 @@ DEFAULT_SADTALKER_SIZE = int(os.environ.get("SADTALKER_SIZE", 512))
 DEFAULT_SADTALKER_BATCH = int(os.environ.get("SADTALKER_BATCH", 1))
 DEFAULT_GFPGAN_UPSCALE = int(os.environ.get("GFPGAN_UPSCALE", 2))
 OUTPUT_DIR = "public/media/techniques"
+STAGING_DIR = "reports/staging"
+INTERMEDIATE_DIR = "reports/work/media_intermediates"
 AUDIO_DIR = "public/media/audio"
 HISTORY_DIR = "wiki/raw/comfyui/history"
 WIKI_LOG_PATH = "wiki/log.md"
@@ -247,10 +250,11 @@ def run_full_neural_pipeline_for_technique(
     # Liberar memoria de GPU
     purge_comfyui_vram(server_url)
 
-    # FASE 2: Sincronización Labial Precisa con Wav2Lip GAN
+    # FASE 2: Sincronización Labial Precisa con Wav2Lip GAN (en carpeta de trabajo no pública)
     print("\n[PIPELINE NEURONAL 2/3: Wav2Lip GAN (Sincronización Labial Fonética)]")
+    os.makedirs(INTERMEDIATE_DIR, exist_ok=True)
     from scripts.wav2lip_runner import run_wav2lip_inference
-    wav2lip_output = os.path.join(OUTPUT_DIR, f"{slug}_wav2lip.mp4")
+    wav2lip_output = os.path.join(INTERMEDIATE_DIR, f"{slug}_wav2lip.mp4")
     run_wav2lip_inference(
         face_video_path=sadtalker_video,
         audio_path=audio_wav,
@@ -259,7 +263,7 @@ def run_full_neural_pipeline_for_technique(
 
     # FASE 3: Restauración Facial Neuronal con GFPGANv1.4 + Supersampling
     print(f"\n[PIPELINE NEURONAL 3/3: GFPGANv1.4 (Restauración de Labios, Dientes y Piel - Upscale {gfpgan_upscale}x)]")
-    restored_face_output = os.path.join(OUTPUT_DIR, f"{slug}_face_restored.mp4")
+    restored_face_output = os.path.join(INTERMEDIATE_DIR, f"{slug}_face_restored.mp4")
     restore_script = os.path.join("scripts", "restore_face_pipeline.py")
 
     cmd_restore = [
@@ -339,7 +343,9 @@ def run_batch_production(
     server_url: str = DEFAULT_SERVER_URL,
     sadtalker_size: int = DEFAULT_SADTALKER_SIZE,
     sadtalker_batch: int = DEFAULT_SADTALKER_BATCH,
-    gfpgan_upscale: int = DEFAULT_GFPGAN_UPSCALE
+    gfpgan_upscale: int = DEFAULT_GFPGAN_UPSCALE,
+    reuse_existing_audio: bool = False,
+    reuse_existing_faces: bool = False,
 ) -> list[dict]:
     """Orquesta la producción en lote para las técnicas seleccionadas del catálogo."""
     if not os.path.exists(catalog_path):
@@ -372,6 +378,8 @@ def run_batch_production(
 
     results = []
     os.makedirs(OUTPUT_DIR, exist_ok=True)
+    os.makedirs(STAGING_DIR, exist_ok=True)
+    os.makedirs(INTERMEDIATE_DIR, exist_ok=True)
     os.makedirs(AUDIO_DIR, exist_ok=True)
 
     for idx, tech in enumerate(techniques_to_run, start=1):
@@ -380,6 +388,7 @@ def run_batch_production(
         widget = tech.get("visual_widget")
         out_filename = tech.get("output_filename", f"{slug}_avatar_final.mp4")
         final_video_path = os.path.join(OUTPUT_DIR, out_filename)
+        candidate_video_path = os.path.join(STAGING_DIR, f"{slug}_candidate.mp4")
 
         print("\n" + "=" * 80)
         print(f"🌟 [{idx}/{len(techniques_to_run)}] PROCESANDO: {name} (ID: {slug})")
@@ -395,16 +404,23 @@ def run_batch_production(
         try:
             # 1. Fase 0: Construcción de Audio Clínico
             print("\n[FASE 0: Generación de Audio Clínico Personalizado]")
-            build_technique_audio_from_catalog(
-                technique_id_or_dict=tech,
-                output_wav_path=audio_wav,
-                output_timeline_path=timeline_json
-            )
+            if reuse_existing_audio and os.path.exists(audio_wav) and os.path.exists(timeline_json):
+                print(f"   ♻️ Reutilizando audio y timeline existentes: {audio_wav}")
+            else:
+                build_technique_audio_from_catalog(
+                    technique_id_or_dict=tech,
+                    output_wav_path=audio_wav,
+                    output_timeline_path=timeline_json
+                )
 
             # 2. Pipeline Neuronal Real por Técnica (SadTalker -> Wav2Lip -> GFPGAN)
+            existing_restored_face = os.path.join(INTERMEDIATE_DIR, f"{slug}_face_restored.mp4")
             if face_video_source and os.path.exists(face_video_source):
                 face_input_video = face_video_source
                 print(f"\n[FASE 1-2: Reutilizando video facial suministrado: {face_input_video}]")
+            elif reuse_existing_faces and os.path.exists(existing_restored_face):
+                face_input_video = existing_restored_face
+                print(f"\n[FASE 1-2: Reutilizando rostro restaurado existente: {face_input_video}]")
             else:
                 face_input_video = run_full_neural_pipeline_for_technique(
                     technique_meta=tech,
@@ -417,17 +433,38 @@ def run_batch_production(
                     gfpgan_upscale=gfpgan_upscale
                 )
 
-            # 3. Fase 3: Composición de Alta Fidelidad sobre Lienzo 1920x1080
-            print(f"\n[FASE 3: Composición del Lienzo y Widget '{widget}']")
+            # 3. Fase 3: Composición de Alta Fidelidad en Staging
+            print(f"\n[FASE 3: Composición del Lienzo y Widget '{widget}' -> Staging]")
             compose_video(
                 face_video_path=face_input_video,
                 audio_path=audio_wav,
-                output_path=final_video_path,
+                output_path=candidate_video_path,
                 timeline_path=timeline_json,
                 bpm=tech.get("bpm", 60.0) or 60.0,
                 technique_id=slug,
                 catalog_path=catalog_path
             )
+
+            # 3b. Quality Gate Obligatorio previo a promoción atómica
+            print(f"\n[FASE 3b: Quality Gate de Validación ({candidate_video_path})]")
+            gate_report = validate_avatar_video(
+                candidate_video_path,
+                slug=slug,
+                timeline_path=timeline_json,
+                audio_path=audio_wav,
+            )
+            if not gate_report.get("passed"):
+                failed_list = ", ".join(gate_report.get("failed_criteria", ["unknown"]))
+                raise RuntimeError(f"Quality Gate FAILED para {slug}: {failed_list}")
+
+            # Promoción atómica a public/media/techniques/
+            os.replace(candidate_video_path, final_video_path)
+            for ext in ("png", "webp"):
+                cand_thumb = os.path.join(STAGING_DIR, f"{slug}_candidate_portada.{ext}")
+                alt_thumb = os.path.join(STAGING_DIR, f"{slug}_portada.{ext}")
+                src_thumb = cand_thumb if os.path.exists(cand_thumb) else (alt_thumb if os.path.exists(alt_thumb) else None)
+                if src_thumb:
+                    os.replace(src_thumb, os.path.join(OUTPUT_DIR, f"{slug}_portada.{ext}"))
 
             # 4. Fase 4: Purga de VRAM e Ingesta en Wiki
             purge_comfyui_vram(server_url)
@@ -484,6 +521,8 @@ def main():
     parser.add_argument("--sadtalker-size", type=int, default=DEFAULT_SADTALKER_SIZE, help="Resolución de inferencia de SadTalker (256 o 512).")
     parser.add_argument("--sadtalker-batch", type=int, default=DEFAULT_SADTALKER_BATCH, help="Batch size de SadTalker (1 o 2).")
     parser.add_argument("--gfpgan-upscale", type=int, default=DEFAULT_GFPGAN_UPSCALE, help="Factor de escalado GFPGAN (2 o 4).")
+    parser.add_argument("--reuse-existing-audio", action="store_true", help="Reutilizar WAV y timeline existentes si ya existen.")
+    parser.add_argument("--reuse-existing-faces", action="store_true", help="Reutilizar *_face_restored.mp4 existentes en reports/work/media_intermediates.")
     args = parser.parse_args()
 
     results = run_batch_production(
@@ -494,7 +533,9 @@ def main():
         server_url=args.server,
         sadtalker_size=args.sadtalker_size,
         sadtalker_batch=args.sadtalker_batch,
-        gfpgan_upscale=args.gfpgan_upscale
+        gfpgan_upscale=args.gfpgan_upscale,
+        reuse_existing_audio=args.reuse_existing_audio,
+        reuse_existing_faces=args.reuse_existing_faces,
     )
 
     # Requisito B2: Si alguna técnica falla, salir con código != 0

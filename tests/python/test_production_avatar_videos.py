@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Tests parametrizados sobre los MP4 reales en public/media/techniques/*_avatar_final.mp4
+y pruebas unitarias de las reglas de decisión del Quality Gate.
+"""
+
+import glob
+import os
+import pytest
+
+from scripts.validate_avatar_video_gate import (
+    check_format_and_size,
+    check_loudnorm,
+    validate_avatar_video,
+)
+
+PRODUCTION_VIDEOS = sorted(glob.glob("public/media/techniques/*_avatar_final.mp4"))
+
+
+@pytest.mark.parametrize("video_path", PRODUCTION_VIDEOS)
+def test_production_avatar_video_ffprobe_and_loudnorm(video_path: str):
+    """
+    Valida que cada MP4 final en public/media/techniques/ cumpla el formato estricto
+    (1920x1080, H.264, yuv420p, AAC 48kHz, < 2.0 MB) y produzca métricas EBU R128 válidas.
+    """
+    fmt = check_format_and_size(video_path)
+    assert fmt["passed"] is True, f"Fallo ffprobe/tamaño en {video_path}: {fmt['failures']}"
+    assert fmt["metrics"]["width"] == 1920
+    assert fmt["metrics"]["height"] == 1080
+    assert fmt["metrics"]["video_codec"] == "h264"
+    assert fmt["metrics"]["audio_codec"] == "aac"
+    assert fmt["metrics"]["sample_rate"] == 48000
+
+    ln = check_loudnorm(video_path)
+    assert "input_i" in ln["metrics"], f"loudnorm sin input_i en {video_path}: {ln}"
+    assert "input_tp" in ln["metrics"], f"loudnorm sin input_tp en {video_path}: {ln}"
+
+
+def test_quality_gate_blocks_out_of_range_metrics(mocker):
+    """Verifica que el gate rechaza videos con LUFS, offset o r fuera de umbral."""
+    mocker.patch("scripts.validate_avatar_video_gate.check_format_and_size", return_value={"passed": True, "failures": [], "metrics": {}})
+    mocker.patch("scripts.validate_avatar_video_gate.check_loudnorm", return_value={"passed": False, "failures": ["LUFS fuera de rango"], "metrics": {"input_i": -18.5}})
+    mocker.patch("scripts.validate_avatar_video_gate.check_syncnet", return_value={"passed": False, "failures": ["|offset_ms| excedido"], "metrics": {"offset_ms": 480}})
+    mocker.patch("scripts.validate_avatar_video_gate.check_lip_aperture", return_value={"passed": True, "failures": [], "metrics": {"r": 0.5}})
+
+    res = validate_avatar_video("dummy.mp4", slug="easy-onset")
+    assert res["passed"] is False
+    assert "loudnorm" in res["failed_criteria"]
+    assert "syncnet" in res["failed_criteria"]
+
+
+def test_quality_gate_box_breathing_does_not_require_r(mocker, tmp_path):
+    """Verifica regla diferenciada de box-breathing: reposo >= 80%, sin exigir r."""
+    import json
+    tl = tmp_path / "box_tl.json"
+    tl.write_text(json.dumps({"phase_duration_sec": 4.0}), encoding="utf-8")
+    wav = tmp_path / "box.wav"
+    wav.write_bytes(b"RIFF")
+
+    mocker.patch("scripts.measure_lip_aperture.compute_dark_cavity_aperture", return_value=[1.0] * 400)
+    mocker.patch("scripts.validate_avatar_video_gate.extract_audio_rms_per_frame", return_value=[0.01] * 400)
+    mocker.patch("scripts.measure_lip_aperture.compute_lag_correlation_curve", return_value=(0.15, 200, {}))
+
+    from scripts.validate_avatar_video_gate import check_lip_aperture
+    res = check_lip_aperture("dummy.mp4", slug="box-breathing", timeline_path=str(tl), audio_path=str(wav))
+    assert res["passed"] is True
+    assert res["metrics"]["pct_closed_non_voice"] == 100.0

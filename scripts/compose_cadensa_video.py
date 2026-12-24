@@ -965,7 +965,8 @@ def compose_video(
     timeline_path: str = None,
     bpm: float = 60.0,
     technique_id: str = None,
-    catalog_path: str = "scripts/techniques_media_catalog.json"
+    catalog_path: str = "scripts/techniques_media_catalog.json",
+    auto_sync_offset: bool = True,
 ) -> str:
     """Procesa el video facial fotograma a fotograma y lo compone sobre el lienzo 1920x1080."""
     if not os.path.exists(face_video_path):
@@ -1068,16 +1069,16 @@ def compose_video(
             audio_to_mux = cand_48k
 
     print(f"   👉 Pista de audio para multiplexación: {audio_to_mux}")
-    print("   👉 Normalizando sonoridad con EBU R128 (Dos pasadas: I=-16 LUFS, TP=-1.5 dBFS, LRA=11, linear=true)...")
+    print("   👉 Normalizando sonoridad con EBU R128 (Dos pasadas: I=-16 LUFS, TP=-1.8 dBFS, LRA=11, linear=true)...")
     ffmpeg_bin = FFMPEG_PATH if os.path.exists(FFMPEG_PATH) else "ffmpeg"
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
 
-    # Pasada 1 EBU R128: Medir estadísticas acústicas reales
-    loudnorm_filter = "loudnorm=I=-16:TP=-1.5:LRA=11"
+    # Pasada 1 EBU R128: Medir estadísticas acústicas reales (TP=-1.8 da margen 0.3 dB antes de AAC)
+    loudnorm_filter = "loudnorm=I=-16:TP=-1.8:LRA=11"
     try:
         pass1_cmd = [
             ffmpeg_bin, "-y", "-nostdin", "-hide_banner", "-i", audio_to_mux,
-            "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json",
+            "-af", "loudnorm=I=-16:TP=-1.8:LRA=11:print_format=json",
             "-f", "null", "-"
         ]
         p1 = subprocess.run(pass1_cmd, capture_output=True, text=True)
@@ -1086,9 +1087,9 @@ def compose_video(
         if match:
             stats = json.loads(match.group(0))
             loudnorm_filter = (
-                f"loudnorm=I=-16:TP=-1.5:LRA=11:"
+                f"loudnorm=I=-16:TP=-1.8:LRA=11:"
                 f"measured_I={stats.get('input_i', '-16')}:"
-                f"measured_TP={stats.get('input_tp', '-1.5')}:"
+                f"measured_TP={stats.get('input_tp', '-1.8')}:"
                 f"measured_LRA={stats.get('input_lra', '11')}:"
                 f"measured_thresh={stats.get('input_thresh', '-26')}:"
                 f"offset={stats.get('target_offset', '0.0')}:linear=true"
@@ -1110,6 +1111,98 @@ def compose_video(
         output_path
     ]
     subprocess.check_call(cmd)
+
+    # Compensación automática de desfase audiovisual usando SyncNet (-itsoffset)
+    if auto_sync_offset and (frame_idx / fps) >= 4.0:
+        try:
+            from scripts.evaluate_syncnet import evaluate_video_syncnet
+            sync_scores = evaluate_video_syncnet(output_path)
+            offset_ms = int(sync_scores.get("offset_ms", 0))
+            if abs(offset_ms) > 120:
+                def _apply_itsoffset(src_vid: str, dst_vid: str, sec: float) -> None:
+                    if sec > 0:
+                        cmd_s = [
+                            ffmpeg_bin, "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
+                            "-i", src_vid,
+                            "-itsoffset", f"{sec:.3f}", "-i", src_vid,
+                            "-map", "0:v", "-map", "1:a",
+                            "-c:v", "copy",
+                            "-af", "aresample=async=1:first_pts=0",
+                            "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                            "-shortest", dst_vid,
+                        ]
+                    else:
+                        cmd_s = [
+                            ffmpeg_bin, "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
+                            "-itsoffset", f"{abs(sec):.3f}", "-i", src_vid,
+                            "-i", src_vid,
+                            "-map", "0:v", "-map", "1:a",
+                            "-c:v", "copy",
+                            "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                            "-shortest", dst_vid,
+                        ]
+                    subprocess.check_call(cmd_s)
+
+                delta_sec = offset_ms / 1000.0
+                pre_shift_tmp = os.path.join(temp_dir, "pre_shift.mp4")
+                shutil.copy2(output_path, pre_shift_tmp)
+                shifted_tmp = os.path.join(temp_dir, "shifted_sync.mp4")
+                _apply_itsoffset(pre_shift_tmp, shifted_tmp, delta_sec)
+                shutil.move(shifted_tmp, output_path)
+                post_sync = evaluate_video_syncnet(output_path)
+                post_offset_ms = int(post_sync.get("offset_ms", 0))
+                post_lse_c = float(post_sync.get("lse_c", 0.0))
+                print(f"   ⏱️ Compensación automática -itsoffset aplicada ({offset_ms:+d} ms -> {post_offset_ms:+d} ms, LSE-C={post_lse_c:.3f}).")
+
+                if abs(post_offset_ms) > 120 or post_lse_c < 0.25:
+                    damped_sec = delta_sec * 0.75
+                    damped_tmp = os.path.join(temp_dir, "damped_sync.mp4")
+                    _apply_itsoffset(pre_shift_tmp, damped_tmp, damped_sec)
+                    damped_sync = evaluate_video_syncnet(damped_tmp)
+                    damped_offset_ms = int(damped_sync.get("offset_ms", 0))
+                    damped_lse_c = float(damped_sync.get("lse_c", 0.0))
+                    if (abs(damped_offset_ms) <= 120 and damped_lse_c >= 0.25) or abs(damped_offset_ms) < abs(post_offset_ms):
+                        shutil.move(damped_tmp, output_path)
+                        print(f"   ⏱️ Ajuste amortiguado (0.75x = {damped_sec:+.3f}s) seleccionado -> {damped_offset_ms:+d} ms (LSE-C={damped_lse_c:.3f}).")
+                    elif abs(post_offset_ms) > 120:
+                        print(f"   ⚠️ Advertencia: offset residual ({post_offset_ms:+d} ms) aún supera ±120 ms.")
+        except Exception as e:
+            print(f"   ℹ️ Compensación automática SyncNet omitida: {e}")
+
+    # Salvaguarda post-mux de sonoridad EBU R128 (hasta 2 pasadas para clips cortos)
+    try:
+        import re
+        for _pass in range(2):
+            chk_cmd = [
+                ffmpeg_bin, "-y", "-nostdin", "-hide_banner", "-i", output_path,
+                "-af", "loudnorm=I=-16:TP=-1.8:LRA=11:print_format=json",
+                "-f", "null", "-"
+            ]
+            chk = subprocess.run(chk_cmd, capture_output=True, text=True)
+            chk_match = re.search(r'\{[^{}]*"input_i"[^{}]*\}', chk.stderr, re.DOTALL)
+            if not chk_match:
+                break
+            chk_stats = json.loads(chk_match.group(0))
+            measured_i = float(chk_stats.get("input_i", -16.0))
+            measured_tp = float(chk_stats.get("input_tp", -1.8))
+            if -17.0 <= measured_i <= -15.0 and measured_tp <= -1.55:
+                break
+            loud_tmp = os.path.join(temp_dir, "loudnorm_fix.mp4")
+            gain_db = max(-6.0, min(6.0, -14.5 - measured_i)) if (measured_i < -17.0 or measured_i > -15.0) else 0.0
+            af_fix = f"volume={gain_db:+.2f}dB,alimiter=limit=0.82:attack=3:release=40:level=disabled"
+            fix_cmd = [
+                ffmpeg_bin, "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
+                "-i", output_path,
+                "-c:v", "copy",
+                "-af", af_fix,
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                loud_tmp
+            ]
+            subprocess.check_call(fix_cmd)
+            shutil.move(loud_tmp, output_path)
+            print(f"   🔊 Salvaguarda EBU R128 pasada {_pass + 1} (medido I={measured_i:.2f} LUFS, TP={measured_tp:.2f} dBFS -> {af_fix}).")
+    except Exception as e:
+        print(f"   ⚠️ Nota en salvaguarda loudnorm post-mux: {e}")
 
     # Generación automatizada de portadas PNG y WebP desde el fotograma de reposo (1.0s)
     try:

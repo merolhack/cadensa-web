@@ -119,10 +119,16 @@ def test_orchestrator_pipeline_flow_mocked(tmp_path, mocker):
 
     # Aislar directorios de salida en tmp_path para no contaminar archivos de producción
     tmp_out = str(tmp_path / "techniques")
+    tmp_staging = str(tmp_path / "staging")
+    tmp_interm = str(tmp_path / "intermediates")
     tmp_audio = str(tmp_path / "audio")
     os.makedirs(tmp_out, exist_ok=True)
+    os.makedirs(tmp_staging, exist_ok=True)
+    os.makedirs(tmp_interm, exist_ok=True)
     os.makedirs(tmp_audio, exist_ok=True)
     mocker.patch("scripts.generate_all_techniques.OUTPUT_DIR", tmp_out)
+    mocker.patch("scripts.generate_all_techniques.STAGING_DIR", tmp_staging)
+    mocker.patch("scripts.generate_all_techniques.INTERMEDIATE_DIR", tmp_interm)
     mocker.patch("scripts.generate_all_techniques.AUDIO_DIR", tmp_audio)
 
     # Mock Fase 0: Audio Builder
@@ -180,6 +186,7 @@ def test_orchestrator_pipeline_flow_mocked(tmp_path, mocker):
     mocker.patch("scripts.wav2lip_runner.run_wav2lip_inference", side_effect=mock_wav2lip)
     mocker.patch("subprocess.run", side_effect=mock_subprocess_run)
     mocker.patch("scripts.generate_all_techniques.compose_video", side_effect=mock_compose)
+    mocker.patch("scripts.generate_all_techniques.validate_avatar_video", return_value={"passed": True, "failed_criteria": []})
     mocker.patch("scripts.generate_all_techniques.log_technique_to_wiki", side_effect=mock_log_wiki)
 
     # Ejecutar sólo para la técnica easy-onset
@@ -241,10 +248,16 @@ def test_orchestrator_resilience_on_phase_failure(tmp_path, mocker):
     from scripts.generate_all_techniques import run_batch_production
 
     tmp_out = str(tmp_path / "techniques")
+    tmp_staging = str(tmp_path / "staging")
+    tmp_interm = str(tmp_path / "intermediates")
     tmp_audio = str(tmp_path / "audio")
     os.makedirs(tmp_out, exist_ok=True)
+    os.makedirs(tmp_staging, exist_ok=True)
+    os.makedirs(tmp_interm, exist_ok=True)
     os.makedirs(tmp_audio, exist_ok=True)
     mocker.patch("scripts.generate_all_techniques.OUTPUT_DIR", tmp_out)
+    mocker.patch("scripts.generate_all_techniques.STAGING_DIR", tmp_staging)
+    mocker.patch("scripts.generate_all_techniques.INTERMEDIATE_DIR", tmp_interm)
     mocker.patch("scripts.generate_all_techniques.AUDIO_DIR", tmp_audio)
 
     # Crear un archivo previo preexistente para simular video anterior intacto
@@ -255,7 +268,14 @@ def test_orchestrator_resilience_on_phase_failure(tmp_path, mocker):
     mocker.patch("scripts.generate_all_techniques.build_technique_audio_from_catalog")
     mocker.patch("scripts.generate_all_techniques.generate_sadtalker_video", return_value="mock_sadtalker.mp4")
     mocker.patch("scripts.generate_all_techniques.purge_comfyui_vram")
-    mock_compose = mocker.patch("scripts.generate_all_techniques.compose_video")
+    def mock_compose_ok(**kwargs):
+        out_p = kwargs.get("output_path")
+        if out_p:
+            with open(out_p, "wb") as f:
+                f.write(b"MOCK_COMPOSED")
+        return out_p
+
+    mock_compose = mocker.patch("scripts.generate_all_techniques.compose_video", side_effect=mock_compose_ok)
 
     # Simular fallo solo en easy-onset y éxito en la siguiente técnica
     def mock_wav2lip(*args, **kwargs):
@@ -269,6 +289,7 @@ def test_orchestrator_resilience_on_phase_failure(tmp_path, mocker):
 
     mocker.patch("scripts.wav2lip_runner.run_wav2lip_inference", side_effect=mock_wav2lip)
     mocker.patch("subprocess.run")  # Mock GFPGAN subprocess
+    mocker.patch("scripts.generate_all_techniques.validate_avatar_video", return_value={"passed": True, "failed_criteria": []})
 
     results = run_batch_production(
         catalog_path="scripts/techniques_media_catalog.json",
@@ -605,5 +626,46 @@ def test_syncnet_lse_confidence_and_distance():
     assert scores["lse_d"] <= 11.0, f"LSE-D excesivo: {scores['lse_d']:.3f} (umbral <= 11.0)"
     assert scores["lse_c"] >= 0.25, f"LSE-C insuficiente: {scores['lse_c']:.3f} (umbral >= 0.25)"
     assert abs(scores["offset_frames"]) <= 15, f"Offset fuera de rango: {scores['offset_frames']} frames"
+
+
+def test_orchestrator_blocks_publish_when_gate_fails(tmp_path, mocker):
+    """Verifica que si el Quality Gate falla, no se promueve ni sobrescribe el MP4 final."""
+    from scripts.generate_all_techniques import run_batch_production
+
+    tmp_out = str(tmp_path / "techniques")
+    tmp_staging = str(tmp_path / "staging")
+    tmp_interm = str(tmp_path / "intermediates")
+    tmp_audio = str(tmp_path / "audio")
+    os.makedirs(tmp_out, exist_ok=True)
+    os.makedirs(tmp_staging, exist_ok=True)
+    os.makedirs(tmp_interm, exist_ok=True)
+    os.makedirs(tmp_audio, exist_ok=True)
+    mocker.patch("scripts.generate_all_techniques.OUTPUT_DIR", tmp_out)
+    mocker.patch("scripts.generate_all_techniques.STAGING_DIR", tmp_staging)
+    mocker.patch("scripts.generate_all_techniques.INTERMEDIATE_DIR", tmp_interm)
+    mocker.patch("scripts.generate_all_techniques.AUDIO_DIR", tmp_audio)
+
+    prior_video = os.path.join(tmp_out, "easy-onset_avatar_final.mp4")
+    with open(prior_video, "wb") as f:
+        f.write(b"ORIGINAL_INTACT")
+
+    mocker.patch("scripts.generate_all_techniques.build_technique_audio_from_catalog")
+    mocker.patch("scripts.generate_all_techniques.generate_sadtalker_video", return_value="mock_st.mp4")
+    mocker.patch("scripts.generate_all_techniques.purge_comfyui_vram")
+    mocker.patch("scripts.wav2lip_runner.run_wav2lip_inference")
+    mocker.patch("subprocess.run")
+    mocker.patch("scripts.generate_all_techniques.compose_video", side_effect=lambda **kw: open(kw["output_path"], "wb").write(b"CANDIDATE") or kw["output_path"])
+    mocker.patch("scripts.generate_all_techniques.validate_avatar_video", return_value={"passed": False, "failed_criteria": ["loudnorm", "syncnet"]})
+
+    results = run_batch_production(
+        catalog_path="scripts/techniques_media_catalog.json",
+        selected_techniques=["easy-onset"],
+        dry_run=False,
+    )
+
+    assert len(results) == 1
+    assert "FAILED" in results[0]["status"]
+    with open(prior_video, "rb") as f:
+        assert f.read() == b"ORIGINAL_INTACT"
 
 

@@ -317,3 +317,19 @@ Se certificó formalmente la reproducibilidad total del pipeline audiovisual y f
    - **Vitest (`src/`):** 297 passed en 66 suites en 9.11s.
    - **Cucumber BDD (`features/`):** 104 escenarios pasados (403 pasos) en 1.83s.
    - **Compilación Next.js Turbopack:** 100% exitosa en 1732ms (18 rutas estáticas).
+
+---
+
+## 9. Quality Gate Automatizado y Promoción Atómica desde Staging (2026-12-24)
+
+Para impedir que un video con desfase audiovisual, sonoridad fuera de rango o reposo labial insuficiente llegue a `public/media/techniques/`:
+
+1. **Módulo Unificado (`scripts/validate_avatar_video_gate.py`):**
+   - **Formato y peso (`ffprobe`):** `1920×1080`, `h264`, `yuv420p`, `aac@48000Hz`, `< 2.0 MB`.
+   - **Sonoridad EBU R128 (`ffmpeg loudnorm`):** `-16.0 ± 1.5 LUFS` y `True Peak ≤ -1.5 dBFS`.
+   - **Sincronía (`evaluate_syncnet.py`):** `LSE-D ≤ 11.0`, `LSE-C ≥ 0.25`, `|offset_ms| ≤ 120`.
+   - **Apertura labial (`measure_lip_aperture.py`):** para técnicas de habla `ratio ≥ 2.0×`, `max_rest ≤ 8.0 px`, `r ≥ +0.40`; para `box-breathing` regla diferenciada `pct_closed_non_voice ≥ 80%` y `max_rest ≤ 8.0 px` (sin exigir `r`).
+2. **Staging y Promoción Atómica (`scripts/generate_all_techniques.py`):**
+   - Los intermedios (`*_wav2lip.mp4`, `*_face_restored.mp4`) se generan en `reports/work/media_intermediates/` (fuera de `public/`).
+   - `compose_video` escribe en `reports/staging/<slug>_candidate.mp4` con `TP=-1.8` antes de AAC y compensación automática `-itsoffset` cuando `|offset_ms| > 120 ms`.
+   - Solo si `validate_avatar_video` retorna `passed: True` se promueve atómicamente con `os.replace()` a `public/media/techniques/<slug>_avatar_final.mp4`.

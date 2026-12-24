@@ -67,6 +67,8 @@ scripts/syncnet/
 public/media/techniques/*_wav2lip.mp4
 public/media/techniques/*_face_restored.mp4
 public/cadensa_automated_test.mp4
+reports/staging/
+reports/work/
 
 # Python bytecode
 __pycache__/

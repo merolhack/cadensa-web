@@ -1,7 +1,7 @@
 # Catálogo Maestro del LLM Wiki — Cadensa
 
 > **Índice de Contenidos y Navegación Rápida**  
-> Última actualización: 2026-11-19  
+> Última actualización: 2026-12-25  
 > Esquema de gobernanza: [SCHEMA.md](SCHEMA.md) | Bitácora de operaciones: [log.md](log.md)
 
 Este catálogo resume e indexa de forma modular todas las páginas del conocimiento persistente de Cadensa. Los agentes LLM deben consultar este índice como paso previo antes de explorar páginas individuales.
@@ -88,6 +88,7 @@ Este catálogo resume e indexa de forma modular todas las páginas del conocimie
 | [virtual_slp_avatar.md](concepts/virtual_slp_avatar.md) | Agente Avatar de IA Fonoaudiológico 3D: motor facio-articular en cliente, modelado respiratorio y visemas de técnicas clínicas. | `clinical`, `virtual-slp`, `avatar`, `threejs`, `facio-articular` |
 | [phonetic_text_generator.md](concepts/phonetic_text_generator.md) | Generador dinámico de textos fonéticamente balanceados por dialecto (Client-Side NLP) clasificado por grupos consonánticos diana. | `clinical`, `nlp`, `phonetics`, `dialects`, `zero-trust` |
 | [emotional_checkin_act_cbt.md](concepts/emotional_checkin_act_cbt.md) | Autorregistro emocional (escala 1–5 + situación temida), defusión cognitiva ACT/CBT, tendencia semanal y sync Zero Trust RLS. | `clinical`, `act`, `cbt`, `emotional-regulation`, `zero-trust`, `rls` |
+| [beginner_video_tutorials.md](concepts/beginner_video_tutorials.md) | Metodología clínica y técnica de tutoriales para principiantes (46–48s, 5 fases sin castigo, Pillow UTF-8, presupuesto < 2 MB). | `clinical`, `tutorials`, `easy-onset`, `video-generation`, `non-punitive` |
 
 ---
 

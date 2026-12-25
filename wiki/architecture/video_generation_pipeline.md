@@ -335,3 +335,21 @@ Para impedir que un video con desfase audiovisual, sonoridad fuera de rango o re
    - Los intermedios (`*_wav2lip.mp4`, `*_face_restored.mp4`) se generan en `reports/work/media_intermediates/` (fuera de `public/`).
    - `compose_video` escribe en `reports/staging/<slug>_candidate.mp4` con `TP=-1.8` antes de AAC y compensación automática `-itsoffset` cuando `|offset_ms| > 120 ms`.
    - Solo si `validate_avatar_video` retorna `passed: True` se promueve atómicamente con `os.replace()` a `public/media/techniques/<slug>_avatar_final.mp4`.
+
+---
+
+## 10. Certificación 7/7, Validación Visual y Aprendizajes del Tutorial para Principiantes (2026-12-25)
+
+1. **Certificación 7/7 con Regla SyncNet por Ventanas de Voz Activa (`box-breathing`):**
+   - En técnicas respiratorias sin habla sostenida (`tts_mode == "breathing_cycle"`), el `93.55%` de los fotogramas son silenciosos con labios cerrados, lo que diluye el `LSE-C` global (`0.089`).
+   - Se extendió `scripts/evaluate_syncnet.py` (`active_windows`) y `scripts/validate_avatar_video_gate.py` (`extract_breathing_active_windows`) para evaluar `LSE-D ≤ 11.0` y `LSE-C ≥ 0.25` exclusivamente sobre las 4 ventanas de instrucción vocal (`[0.0–1.5s, 4.0–5.5s, 8.0–9.5s, 12.0–13.5s]`), manteniendo `|offset_ms| ≤ 120` global (`LSE-D = 8.741`, `LSE-C = 4.265`, `+40 ms`), quiescencia labial (`93.55%`, máx `4.55 px`) y `loudnorm` (`-16.14 LUFS`, `-1.81 dBFS`).
+   - Las 6 técnicas de habla sostenida mantienen SyncNet global sin cambios (`all_passed: true` 7/7).
+2. **Validación Visual por Fotogramas y Correcciones de Renderizado:**
+   - Se detectaron defectos de `cv2.putText` en el compositor original (pérdida de acentos UTF-8, truncamiento de subtítulos `tech_sub[:55]` y riesgo de solape con el indicador de fase).
+   - Para el compositor tutorial se migró el panel derecho (`960..1860 px`) a **Pillow TrueType UTF-8** (`segoeui.ttf` / `segoeuib.ttf`) con zonas fijas: barra superior de 5 fases sin solapes, tarjeta visual por fase, subtítulos envueltos con ajuste de línea (`_wrap_text`) y palabra/sílaba activa resaltada cuando suena.
+3. **Hallazgo Pedagógico (Estación 9.4s vs Tutorial Principiante):**
+   - El video corto de estación (`easy-onset_avatar_final.mp4`, `9.36 s`) demuestra la técnica, pero **no enseña por sí solo a un principiante con tartamudez cómo ejecutarla**.
+   - Se diseñó `easy-onset_tutorial` (ver [beginner_video_tutorials.md](../concepts/beginner_video_tutorials.md)) en 5 fases: definición en español llano, contraste no burlesco (*golpe duro* vs *inicio suave*), 4 pasos con tiempos visibles, práctica imitable (`hhho-la` × 3 con pausa) y cierre sin castigos.
+4. **Hallazgos Técnicos de Staging en Tutoriales Largos (`< 2.0 MB`):**
+   - **Deriva 30 FPS vs 25 FPS en Wav2Lip:** `ComfyUI_wav2lip/Wav2Lip/wav2lip_node.py` fija `mel_idx_multiplier = 80./30` (30 FPS). Alimentar base a 25 FPS generó deriva progresiva de ~20% (`LSE-D = 13.16`, `r = 0.129` en 58.6s). Generar la base a 30 FPS (`512×512`) y re-muestrear a 25 FPS tras Wav2Lip restauró la sincronía pre-GFPGAN (`LSE-D = 10.685–10.892`, `LSE-C = 1.30–1.75`, `offset = -40 ms`).
+   - **Presupuesto `< 2.0 MB` y `LSE-D`:** En `58.56 s` (`1,906,046 B` a `255 kbps`), `LSE-D` subió a `11.569 > 11.0`. Al acortar a **`46.16 s`** (`1,633,914 B`, pausas de imitación `1.20 s`, base facial en reposo cerrado) aprobaron Formato/Peso, `loudnorm` (`-16.23 LUFS`, `-1.87 dBFS`) y `lip_aperture` (`r = +0.506`, `ratio = 4.56×`, `max_rest = 4.98 px`), quedando `LSE-D = 11.740` (vs `10.685` pre-GFPGAN) por inpainting en pausas cortas y reescalado/blend labial. Permanece en `reports/staging/` sin promover ni debilitar umbrales.

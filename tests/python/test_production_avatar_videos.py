@@ -6,6 +6,7 @@ y pruebas unitarias de las reglas de decisión del Quality Gate.
 """
 
 import glob
+import json
 import os
 import pytest
 
@@ -100,3 +101,37 @@ def test_quality_gate_box_breathing_active_voice_windows(mocker):
     res_fail = check_syncnet("dummy.mp4", slug="box-breathing", timeline_path="public/media/audio/box-breathing_timeline.json")
     assert res_fail["passed"] is False
     assert any("LSE-C" in f for f in res_fail["failures"])
+
+
+def test_easy_onset_tutorial_video_and_timeline():
+    """
+    Valida que el tutorial certificado easy-onset_tutorial.mp4 (45-60s) cumpla formato/peso
+    y EBU R128 sin tocar el video de estación, y que su timeline conserve 5 fases y 3
+    repeticiones de práctica 'hhho-la'.
+    """
+    video_path = "public/media/techniques/easy-onset_tutorial.mp4"
+    timeline_path = "public/media/audio/easy-onset_tutorial_timeline.json"
+    assert os.path.exists(video_path), f"Falta el tutorial certificado: {video_path}"
+    assert os.path.exists(timeline_path), f"Falta el timeline del tutorial: {timeline_path}"
+
+    fmt = check_format_and_size(video_path)
+    assert fmt["passed"] is True, f"Formato/peso inválido en tutorial: {fmt['failures']}"
+    assert 45.0 <= fmt["metrics"]["duration_sec"] <= 60.0
+
+    loud = check_loudnorm(video_path)
+    assert loud["passed"] is True, f"Loudness inválido en tutorial: {loud['failures']}"
+
+    with open(timeline_path, "r", encoding="utf-8") as f:
+        tl = json.load(f)
+
+    events = tl.get("events", [])
+    phases = {evt.get("phase_index") for evt in events if evt.get("phase_index")}
+    assert phases == {1, 2, 3, 4, 5}
+
+    say_events = [evt for evt in events if evt.get("mode") == "practice_say"]
+    assert len(say_events) == 3
+    assert all(str(evt.get("active_word", "")).lower() == "hhho-la" for evt in say_events)
+
+    imitate_events = [evt for evt in events if evt.get("mode") == "practice_imitate"]
+    assert len(imitate_events) == 3
+    assert all("hhho-la" in str(evt.get("subtitle", "")).lower() for evt in imitate_events)

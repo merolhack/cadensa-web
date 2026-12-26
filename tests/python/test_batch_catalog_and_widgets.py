@@ -54,6 +54,9 @@ def test_catalog_integrity_and_7_techniques():
         assert "visual_widget" in tech
         assert "accent_color_hex" in tech
         assert "accent_color_bgr" in tech and len(tech["accent_color_bgr"]) == 3
+        combined_text = f"{tech.get('name', '')} {tech.get('clinical_objective', '')} {tech.get('script_text', '')}"
+        for forbidden in ("Hoooola", "cooomo", "eeeestaas", "<=30%"):
+            assert forbidden not in combined_text, f"Texto heredado '{forbidden}' detectado en {tech.get('slug')}"
 
 
 def test_box_breathing_audio_and_timeline_structure(tmp_path, mocker):

@@ -389,12 +389,19 @@ def synthesize_phrase_pcm(
     o fallback a edge-tts. Retorna PCM LINEAR16 a 16kHz mono int16.
     """
     global LAST_USED_TTS_ENGINE
+    import re
+    clean_phrase = re.sub(r"<[^>]+>", " ", phrase).strip()
+    is_ssml = phrase.strip().startswith("<speak>")
     try:
         from google.cloud import texttospeech
         if setup_gcp_credentials():
             import io
             client = texttospeech.TextToSpeechClient()
-            synthesis_input = texttospeech.SynthesisInput(text=phrase)
+            synthesis_input = (
+                texttospeech.SynthesisInput(ssml=phrase)
+                if is_ssml
+                else texttospeech.SynthesisInput(text=phrase)
+            )
             lang_code = "-".join(gcp_voice.split("-")[:2])
             voice_params = texttospeech.VoiceSelectionParams(
                 language_code=lang_code,
@@ -426,7 +433,7 @@ def synthesize_phrase_pcm(
         UserWarning,
         stacklevel=2
     )
-    pcm = synthesize_raw_tts(phrase, voice=voice)
+    pcm = synthesize_raw_tts(clean_phrase, voice=voice)
     return trim_silence(pcm)
 
 
@@ -466,9 +473,12 @@ def build_guided_phrase_audio_and_timeline(
         [round(prep_silence_sec + phrase_dur, 3), total_duration]
     ]
 
+    import re
+    clean_script_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", script_text)).strip()
+
     syllable_events = [
         {
-            "syllable": script_text[:20] + "...",
+            "syllable": clean_script_text[:20] + ("..." if len(clean_script_text) > 20 else ""),
             "time": round(prep_silence_sec, 3),
             "duration": round(phrase_dur, 3),
             "box_index": 0
@@ -498,7 +508,7 @@ def build_guided_phrase_audio_and_timeline(
         "total_duration": total_duration,
         "breathing_intervals": breathing_intervals,
         "syllable_events": syllable_events,
-        "script_text": script_text,
+        "script_text": clean_script_text,
         "tts_engine": LAST_USED_TTS_ENGINE,
         "audio_48k_path": audio_48k_path
     }

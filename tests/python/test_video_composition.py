@@ -196,3 +196,13 @@ def test_compose_cadensa_frame_unit_contract():
     assert frame.shape == (CANVAS_HEIGHT, CANVAS_WIDTH, 3)
     assert list(frame[10, 10]) == list(COLOR_BG)
 
+
+def test_compose_uses_pillow_utf8_without_cv2_puttext_or_truncation():
+    """Verifica que compose_cadensa_video.py no use cv2.putText ni truncamiento tech_sub[:55]."""
+    with open("scripts/compose_cadensa_video.py", "r", encoding="utf-8") as f:
+        code_lines = [ln for ln in f if not ln.lstrip().startswith("#")]
+    code_only = "\n".join(code_lines)
+    assert "cv2.putText" not in code_only
+    assert "tech_sub[:55]" not in code_only
+    assert "ImageDraw.Draw" in code_only
+

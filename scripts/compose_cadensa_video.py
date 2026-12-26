@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import cv2
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 # Configurar UTF-8 en consola
 try:
@@ -61,6 +62,64 @@ AVATAR_X = 100
 AVATAR_Y = 140
 
 FFMPEG_PATH = r"C:\Users\lenin\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\ffmpeg.exe"
+PANEL_X0 = 920  # El panel derecho comienza en x=920 (deja intacto el avatar y el fondo en (10, 10))
+_FONT_CACHE: dict[tuple[bool, int], ImageFont.FreeTypeFont] = {}
+
+
+def _load_utf8_font(bold: bool, size: int) -> ImageFont.FreeTypeFont:
+    """Carga fuente TrueType UTF-8 con caché (Windows Segoe UI o Linux DejaVu Sans)."""
+    key = (bold, size)
+    if key in _FONT_CACHE:
+        return _FONT_CACHE[key]
+    candidates = (
+        [r"C:\Windows\Fonts\segoeuib.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+        if bold
+        else [r"C:\Windows\Fonts\segoeui.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
+    )
+    font = None
+    for path in candidates:
+        if os.path.exists(path):
+            font = ImageFont.truetype(path, size=size)
+            break
+    if font is None:
+        font = ImageFont.load_default()
+    _FONT_CACHE[key] = font
+    return font
+
+
+def _bgr_to_rgb(col: tuple[int, int, int]) -> tuple[int, int, int]:
+    return (int(col[2]), int(col[1]), int(col[0]))
+
+
+def _wrap_utf8_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list[str]:
+    """Envuelve texto UTF-8 en líneas que quepan dentro de max_width píxeles."""
+    words = text.split()
+    if not words:
+        return []
+    lines: list[str] = []
+    cur = words[0]
+    for w in words[1:]:
+        cand = f"{cur} {w}"
+        bb = draw.textbbox((0, 0), cand, font=font)
+        if (bb[2] - bb[0]) <= max_width:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = w
+    lines.append(cur)
+    return lines
+
+
+def _draw_centered_text(
+    draw: ImageDraw.ImageDraw,
+    cx: int,
+    cy: int,
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    color_bgr: tuple[int, int, int],
+    anchor: str = "mm",
+) -> None:
+    draw.text((cx, cy), text, font=font, fill=_bgr_to_rgb(color_bgr), anchor=anchor)
 
 
 def create_rounded_mask(size: int, radius: int) -> np.ndarray:
@@ -100,173 +159,6 @@ def draw_rounded_rect(img: np.ndarray, top_left: tuple[int, int], bottom_right: 
         cv2.ellipse(img, (x2 - r, y2 - r), (r, r), 0, 0, 90, color, thickness)
 
 
-def compose_cadensa_frame(
-    avatar_frame: np.ndarray,
-    rounded_mask: np.ndarray,
-    t_seconds: float,
-    bpm: float = 60.0,
-    syllables: list[str] = None,
-    timeline_data: dict = None
-) -> np.ndarray:
-    """
-    Genera un fotograma completo de 1920x1080 con:
-    1. Simulación visual de respiración diafragmática (curva sinusoidal).
-    2. Sincronización exacta del pulso del metrónomo y cajas silábicas con el timeline clínico.
-    """
-    if syllables is None:
-        syllables = ["CA", "DEN", "SA"]
-
-    # Extraer información del timeline si está disponible
-    breathing_intervals = timeline_data.get("breathing_intervals", []) if timeline_data else []
-    syllable_events = timeline_data.get("syllable_events", []) if timeline_data else []
-    total_duration = timeline_data.get("total_duration", 7.5) if timeline_data else 7.5
-
-    # 1. Determinar estado de respiración fisiológica
-    is_breathing = False
-    breath_sin = 0.0
-    for b_start, b_end in breathing_intervals:
-        if b_start <= t_seconds <= b_end:
-            is_breathing = True
-            dur = max(0.2, b_end - b_start)
-            prog = (t_seconds - b_start) / dur
-            breath_sin = math.sin(prog * math.pi)
-            break
-
-    # 2. Lienzo carbón #0F0F13
-    canvas = np.full((CANVAS_HEIGHT, CANVAS_WIDTH, 3), COLOR_BG, dtype=np.uint8)
-
-    # 3. Simulación de Respiración Diafragmática sobre el Avatar
-    # Durante la respiración, el pecho y hombros se elevan (desplazamiento vertical -3px) y expanden (+0.8%)
-    h, w = avatar_frame.shape[:2]
-    base_crop = min(h, w)
-
-    if is_breathing and breath_sin > 0.0:
-        # Micro-expansión y elevación torácica
-        scale = 1.0 + 0.008 * breath_sin
-        crop_size = int(base_crop / scale)
-        cy_offset = int((base_crop * 0.004) * breath_sin)
-        cy, cx = (h // 2) + cy_offset, w // 2
-    else:
-        crop_size = base_crop
-        cy, cx = h // 2, w // 2
-
-    # Recorte seguro dentro de los límites
-    half = crop_size // 2
-    y1 = max(0, cy - half)
-    y2 = min(h, cy + half)
-    x1 = max(0, cx - half)
-    x2 = min(w, cx + half)
-    cropped = avatar_frame[y1:y2, x1:x2]
-
-    resized_avatar = cv2.resize(cropped, (AVATAR_SIZE, AVATAR_SIZE), interpolation=cv2.INTER_LANCZOS4)
-
-    # Filtro de nitidez (Unsharp Mask) para restaurar textura de piel, ojos y labios en alta definición
-    gaussian = cv2.GaussianBlur(resized_avatar, (0, 0), 2.0)
-    sharpened_avatar = cv2.addWeighted(resized_avatar, 1.35, gaussian, -0.35, 0)
-
-    # 4. Componer avatar con máscara redondeada
-    alpha = rounded_mask.astype(float) / 255.0
-    alpha_3d = np.dstack([alpha, alpha, alpha])
-
-    roi = canvas[AVATAR_Y : AVATAR_Y + AVATAR_SIZE, AVATAR_X : AVATAR_X + AVATAR_SIZE]
-    canvas[AVATAR_Y : AVATAR_Y + AVATAR_SIZE, AVATAR_X : AVATAR_X + AVATAR_SIZE] = (
-        sharpened_avatar * alpha_3d + roi * (1.0 - alpha_3d)
-    ).astype(np.uint8)
-
-    # Oclusión labial fonoaudiológica durante reposo respiratorio y pausas clínicas (Task 4)
-    is_box_rest = False
-    t_id_lower = str(technique_meta.get("id", "")).lower() if (locals().get("technique_meta") and isinstance(technique_meta, dict)) else ""
-    t_name_lower = str(technique_meta.get("name", "")).lower() if (locals().get("technique_meta") and isinstance(technique_meta, dict)) else ""
-    if "box" in t_id_lower or "box" in t_name_lower:
-        phase_dur = 4.0
-        t_in_phase = t_seconds % phase_dur
-        if t_in_phase >= 1.4:
-            is_box_rest = True
-
-    if is_breathing or is_box_rest:
-        mouth_roi = canvas[660:780, 420:540]
-        m_gray = cv2.cvtColor(mouth_roi, cv2.COLOR_BGR2GRAY)
-        dark_mask = (m_gray < 45).astype(np.uint8) * 255
-        if np.any(dark_mask > 0):
-            closed_mouth = cv2.inpaint(mouth_roi, dark_mask, inpaintRadius=5, flags=cv2.INPAINT_TELEA)
-            canvas[660:780, 420:540] = closed_mouth
-
-    # Borde sutil del avatar (zinc normal, esmeralda durante respiración activa)
-    border_col = COLOR_EMERALD if (is_breathing and breath_sin > 0.3) else COLOR_PANEL_BORDER
-    draw_rounded_rect(
-        canvas,
-        (AVATAR_X, AVATAR_Y),
-        (AVATAR_X + AVATAR_SIZE, AVATAR_Y + AVATAR_SIZE),
-        border_col,
-        radius=AVATAR_RADIUS,
-        thickness=2
-    )
-
-    # 5. Componer Interfaz Derecha (Centro X: 1410)
-    center_right_x = 1410
-
-    # Determinar evento silábico activo y pulso del metrónomo
-    active_box_idx = -1
-    pulse_intensity = 0.0
-    status_text = "CADENSA · ENTRENAMIENTO RITMICO"
-    status_col = COLOR_EMERALD
-
-    if is_breathing and t_seconds < 2.5:
-        status_text = "PREPARACION DIAFRAGMATICA · INHALACION"
-        status_col = COLOR_CYAN
-        pulse_intensity = 0.20 * breath_sin
-    elif is_breathing and t_seconds >= 2.5:
-        status_text = "PAUSA CLINICA · RELAJACION POST-FONACION"
-        status_col = COLOR_TEXT_MUTED
-        pulse_intensity = 0.0
-    elif syllable_events:
-        for evt in syllable_events:
-            t_evt = evt["time"]
-            dur_evt = evt["duration"]
-            b_idx = evt["box_index"]
-
-            dt = t_seconds - t_evt
-            if 0.0 <= dt < 0.8:
-                pulse_intensity = max(pulse_intensity, math.exp(-dt * 5.0))
-            if 0.0 <= dt < (dur_evt + 0.15):
-                active_box_idx = b_idx
-                status_text = f"FONACION ACTIVA · SILABA {b_idx + 1}/{len(syllable_events)}"
-                status_col = COLOR_EMERALD
-    else:
-        # Fallback si no hay timeline: pulso regular por BPM
-        beat_period = 60.0 / bpm
-        phase = (t_seconds % beat_period) / beat_period
-        pulse_intensity = math.exp(-phase * 6.0)
-        total_beats = int(t_seconds / beat_period)
-        active_box_idx = total_beats % len(syllables)
-
-    # Pill de estado clínico
-    pill_w, pill_h = 420, 38
-    pill_x1 = center_right_x - pill_w // 2
-    pill_y1 = 180
-    draw_rounded_rect(canvas, (pill_x1, pill_y1), (pill_x1 + pill_w, pill_y1 + pill_h), (30, 27, 27), radius=19, thickness=-1)
-    draw_rounded_rect(canvas, (pill_x1, pill_y1), (pill_x1 + pill_w, pill_y1 + pill_h), COLOR_PANEL_BORDER, radius=19, thickness=1)
-
-    text_size = cv2.getTextSize(status_text, cv2.FONT_HERSHEY_SIMPLEX, 0.48, 1)[0]
-    st_x = pill_x1 + (pill_w - text_size[0]) // 2
-    st_y = pill_y1 + (pill_h + text_size[1]) // 2
-    cv2.putText(canvas, status_text, (st_x, st_y), cv2.FONT_HERSHEY_SIMPLEX, 0.48, status_col, 1, cv2.LINE_AA)
-
-    # Título principal de la técnica
-    title_text = "HABLA RITMICA SILABICA (STS)"
-    cv2.putText(
-        canvas, title_text,
-        (center_right_x - 300, 270),
-        cv2.FONT_HERSHEY_SIMPLEX, 1.05, COLOR_TEXT_PRIMARY, 2, cv2.LINE_AA
-    )
-
-    sub_text = "Isocronia fonetica para eludir el bloqueo de ganglios basales"
-    cv2.putText(
-        canvas, sub_text,
-        (center_right_x - 290, 310),
-        cv2.FONT_HERSHEY_SIMPLEX, 0.58, COLOR_TEXT_MUTED, 1, cv2.LINE_AA
-    )
-
 def draw_widget_metronome(
     canvas: np.ndarray,
     center_right_x: int,
@@ -276,7 +168,8 @@ def draw_widget_metronome(
     accent_glow: tuple[int, int, int],
     syllables: list[str],
     active_box_idx: int,
-    bpm: float = 60.0
+    bpm: float = 60.0,
+    text_ops: list = None,
 ):
     """Widget del Metrónomo Clínico con Cajas de Pacing Silábico."""
     base_r = 44
@@ -296,11 +189,10 @@ def draw_widget_metronome(
     cv2.circle(canvas, (center_right_x, metro_cy), pulse_r, metro_color, -1, cv2.LINE_AA)
     cv2.circle(canvas, (center_right_x, metro_cy), pulse_r, (255, 255, 255), 2, cv2.LINE_AA)
 
-    bpm_text = f"{int(bpm)} BPM" if bpm else "60 BPM"
-    cv2.putText(canvas, bpm_text, (center_right_x - 44, metro_cy + 8), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (10, 10, 10), 2, cv2.LINE_AA)
-
-    metro_sub = "PULSO RITMICO ISOCRONO (1.0s / SILABA)"
-    cv2.putText(canvas, metro_sub, (center_right_x - 170, metro_cy + 75), cv2.FONT_HERSHEY_SIMPLEX, 0.55, COLOR_CYAN, 1, cv2.LINE_AA)
+    if text_ops is not None:
+        bpm_text = f"{int(bpm)} BPM" if bpm else "60 BPM"
+        text_ops.append((center_right_x, metro_cy, bpm_text, _load_utf8_font(True, 21), (10, 10, 10), "mm"))
+        text_ops.append((center_right_x, metro_cy + 75, "PULSO RÍTMICO REGULAR (1.0 s / SÍLABA)", _load_utf8_font(False, 17), COLOR_CYAN, "mm"))
 
     # Cajas Silábicas de Pacing
     box_w, box_h = 140, 95
@@ -325,11 +217,8 @@ def draw_widget_metronome(
         draw_rounded_rect(canvas, (bx, box_y), (bx + box_w, box_y + box_h), box_bg, radius=20, thickness=-1)
         draw_rounded_rect(canvas, (bx, box_y), (bx + box_w, box_y + box_h), box_border, radius=20, thickness=2)
 
-        font_scale = 1.05
-        text_sz = cv2.getTextSize(syl, cv2.FONT_HERSHEY_SIMPLEX, font_scale, 2)[0]
-        tx = bx + (box_w - text_sz[0]) // 2
-        ty = box_y + (box_h + text_sz[1]) // 2
-        cv2.putText(canvas, syl, (tx, ty), cv2.FONT_HERSHEY_SIMPLEX, font_scale, text_col, 2, cv2.LINE_AA)
+        if text_ops is not None:
+            text_ops.append((bx + box_w // 2, box_y + box_h // 2, syl, _load_utf8_font(True, 30), text_col, "mm"))
 
 
 def draw_widget_breathing_orb(
@@ -339,7 +228,8 @@ def draw_widget_breathing_orb(
     t_seconds: float,
     phase_duration: float,
     accent_color: tuple[int, int, int],
-    accent_glow: tuple[int, int, int]
+    accent_glow: tuple[int, int, int],
+    text_ops: list = None,
 ):
     """Widget del Orbe Respiratorio Diafragmático (Box Breathing 4-4-4-4)."""
     cycle_duration = phase_duration * 4.0
@@ -347,7 +237,6 @@ def draw_widget_breathing_orb(
     p_idx = int(t_cycle / phase_duration)
     p_prog = (t_cycle % phase_duration) / phase_duration
 
-    # Fases: 0: INHALAR (expansión), 1: RETENER (sostén), 2: EXHALAR (contracción), 3: VACIAR (pausa)
     min_r, max_r = 35, 80
     if p_idx == 0:
         r = int(min_r + (max_r - min_r) * math.sin(p_prog * math.pi / 2))
@@ -360,27 +249,18 @@ def draw_widget_breathing_orb(
         phase_label = "EXHALANDO..."
     else:
         r = min_r
-        phase_label = "PULMONES EN VACIO..."
+        phase_label = "PULMONES EN VACÍO..."
 
-    # Anillo exterior pulsante
     glow_r = r + 16
     cv2.circle(canvas, (center_right_x, orb_cy), glow_r, (int(accent_color[0]*0.3), int(accent_color[1]*0.3), int(accent_color[2]*0.3)), 2, cv2.LINE_AA)
-
-    # Orbe central
     cv2.circle(canvas, (center_right_x, orb_cy), r, accent_color, -1, cv2.LINE_AA)
     cv2.circle(canvas, (center_right_x, orb_cy), r, (255, 255, 255), 2, cv2.LINE_AA)
 
-    # Texto de tiempo restante en la fase
     sec_rem = phase_duration - (t_cycle % phase_duration)
-    time_str = f"{sec_rem:.1f}s"
-    tsz = cv2.getTextSize(time_str, cv2.FONT_HERSHEY_SIMPLEX, 0.75, 2)[0]
-    cv2.putText(canvas, time_str, (center_right_x - tsz[0] // 2, orb_cy + tsz[1] // 2), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (10, 10, 10), 2, cv2.LINE_AA)
+    if text_ops is not None:
+        text_ops.append((center_right_x, orb_cy, f"{sec_rem:.1f}s", _load_utf8_font(True, 22), (10, 10, 10), "mm"))
+        text_ops.append((center_right_x, orb_cy + 102, f"{phase_label} ({int(phase_duration)} s)", _load_utf8_font(False, 17), COLOR_CYAN, "mm"))
 
-    sub_txt = f"{phase_label} ({int(phase_duration)}s)"
-    sub_sz = cv2.getTextSize(sub_txt, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 1)[0]
-    cv2.putText(canvas, sub_txt, (center_right_x - sub_sz[0] // 2, orb_cy + 105), cv2.FONT_HERSHEY_SIMPLEX, 0.55, COLOR_CYAN, 1, cv2.LINE_AA)
-
-    # 4 Cajas de Fase: [ INHALAR ] [ RETENER ] [ EXHALAR ] [ VACIAR ]
     boxes = ["INHALAR", "RETENER", "EXHALAR", "VACIAR"]
     box_w, box_h = 120, 85
     box_gap = 16
@@ -391,24 +271,15 @@ def draw_widget_breathing_orb(
     for idx, bname in enumerate(boxes):
         bx = start_bx + idx * (box_w + box_gap)
         is_active = (idx == p_idx)
-
-        if is_active:
-            box_bg = accent_color
-            box_border = (255, 255, 255)
-            text_col = (10, 10, 10)
-        else:
-            box_bg = COLOR_PANEL
-            box_border = COLOR_PANEL_BORDER
-            text_col = COLOR_TEXT_MUTED
+        box_bg = accent_color if is_active else COLOR_PANEL
+        box_border = (255, 255, 255) if is_active else COLOR_PANEL_BORDER
+        text_col = (10, 10, 10) if is_active else COLOR_TEXT_MUTED
 
         draw_rounded_rect(canvas, (bx, box_y), (bx + box_w, box_y + box_h), box_bg, radius=16, thickness=-1)
         draw_rounded_rect(canvas, (bx, box_y), (bx + box_w, box_y + box_h), box_border, radius=16, thickness=2)
 
-        font_scale = 0.65
-        text_sz = cv2.getTextSize(bname, cv2.FONT_HERSHEY_SIMPLEX, font_scale, 2)[0]
-        tx = bx + (box_w - text_sz[0]) // 2
-        ty = box_y + (box_h + text_sz[1]) // 2
-        cv2.putText(canvas, bname, (tx, ty), cv2.FONT_HERSHEY_SIMPLEX, font_scale, text_col, 2, cv2.LINE_AA)
+        if text_ops is not None:
+            text_ops.append((bx + box_w // 2, box_y + box_h // 2, bname, _load_utf8_font(True, 19), text_col, "mm"))
 
 
 def draw_widget_amplitude_ramp(
@@ -416,7 +287,8 @@ def draw_widget_amplitude_ramp(
     center_right_x: int,
     ramp_cy: int,
     t_seconds: float,
-    accent_color: tuple[int, int, int]
+    accent_color: tuple[int, int, int],
+    text_ops: list = None,
 ):
     """Widget de Rampa de Inicio Suave (Easy Onset: Suspiro -> Subida -> Voz)."""
     ramp_w, ramp_h = 480, 80
@@ -426,24 +298,23 @@ def draw_widget_amplitude_ramp(
     draw_rounded_rect(canvas, (rx1, ry1), (rx1 + ramp_w, ry1 + ramp_h), COLOR_PANEL, radius=16, thickness=-1)
     draw_rounded_rect(canvas, (rx1, ry1), (rx1 + ramp_w, ry1 + ramp_h), COLOR_PANEL_BORDER, radius=16, thickness=2)
 
-    # 3 Secciones: 1. Suspiro (0-30%), 2. Aproximación (30-60%), 3. Fonación (60-100%)
     sec_w = ramp_w // 3
-    sec_labels = ["1. SUSPIRO PREVIO", "2. SUBIDA SUAVE", "3. VOZ ABIERTA"]
+    sec_labels = ["1. SUSPIRO", "2. SUBIDA SUAVE", "3. VOZ ABIERTA"]
     for i, lbl in enumerate(sec_labels):
         sx = rx1 + i * sec_w
         if i > 0:
             cv2.line(canvas, (sx, ry1 + 10), (sx, ry1 + ramp_h - 10), COLOR_PANEL_BORDER, 1)
-        lsz = cv2.getTextSize(lbl, cv2.FONT_HERSHEY_SIMPLEX, 0.45, 1)[0]
-        cv2.putText(canvas, lbl, (sx + (sec_w - lsz[0]) // 2, ry1 + 45), cv2.FONT_HERSHEY_SIMPLEX, 0.45, COLOR_TEXT_MUTED, 1, cv2.LINE_AA)
+        if text_ops is not None:
+            text_ops.append((sx + sec_w // 2, ry1 + 40, lbl, _load_utf8_font(True, 14), COLOR_TEXT_MUTED, "mm"))
 
-    # Cursor de rampa sinusoidal
     prog = (t_seconds % 4.0) / 4.0
     cursor_x = rx1 + int(ramp_w * prog)
     cv2.circle(canvas, (cursor_x, ramp_cy), 14, accent_color, -1, cv2.LINE_AA)
     cv2.circle(canvas, (cursor_x, ramp_cy), 14, (255, 255, 255), 2, cv2.LINE_AA)
 
-    ramp_sub = "EVITA EL ATAQUE GLOTICO DURO: ENCIENDE LA VOZ GRADUALMENTE"
-    cv2.putText(canvas, ramp_sub, (center_right_x - 220, ramp_cy + 75), cv2.FONT_HERSHEY_SIMPLEX, 0.50, accent_color, 1, cv2.LINE_AA)
+    if text_ops is not None:
+        text_ops.append((center_right_x, ramp_cy + 75, "SIN GOLPE DURO EN LA GARGANTA: ENCIENDE LA VOZ POCO A POCO", _load_utf8_font(False, 16), accent_color, "mm"))
+        text_ops.append((center_right_x, 635, "Árbol  ·  Agua  ·  Aire", _load_utf8_font(True, 28), COLOR_TEXT_PRIMARY, "mm"))
 
 
 def draw_widget_pressure_gauge(
@@ -455,10 +326,11 @@ def draw_widget_pressure_gauge(
     accent_glow: tuple[int, int, int],
     syllables: list[str],
     active_box_idx: int,
-    pulse_intensity: float
+    pulse_intensity: float,
+    text_ops: list = None,
 ):
     """
-    Widget de Medidor de Presión Articular (Light Contact: Contacto Pluma <=30%).
+    Widget de Medidor de Presión Articular (Light Contact: Contacto Pluma ≤ 30%).
     Monitorea la fuerza mecánica entre labios/lengua/paladar para evitar el bloqueo oclusivo.
     """
     gauge_w, gauge_h = 480, 70
@@ -472,16 +344,15 @@ def draw_widget_pressure_gauge(
     draw_rounded_rect(canvas, (gx1 + 4, gy1 + 4), (gx1 + feather_w, gy1 + gauge_h - 4), (30, 55, 30), radius=10, thickness=-1)
     draw_rounded_rect(canvas, (gx1 + feather_w, gy1 + 4), (gx1 + gauge_w - 4, gy1 + gauge_h - 4), (25, 25, 35), radius=10, thickness=-1)
 
-    cv2.putText(canvas, "ZONA PLUMA (<=30%)", (gx1 + 16, gy1 + 42), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (120, 240, 140), 1, cv2.LINE_AA)
-    cv2.putText(canvas, "TENSION EXCESIVA (>30%)", (gx1 + feather_w + 24, gy1 + 42), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (90, 90, 140), 1, cv2.LINE_AA)
-
     osc = 0.20 + 0.07 * math.sin(t_seconds * 4.0) + 0.05 * pulse_intensity
     cursor_x = gx1 + int(gauge_w * min(1.0, max(0.05, osc)))
     cv2.line(canvas, (cursor_x, gy1 + 6), (cursor_x, gy1 + gauge_h - 6), (255, 255, 255), 3, cv2.LINE_AA)
     cv2.circle(canvas, (cursor_x, gy1 + gauge_h // 2), 8, accent_color, -1, cv2.LINE_AA)
 
-    gauge_sub = f"PRESION ARTICULAR: {int(osc * 100)}% - TACTO SUAVE DE PLUMA"
-    cv2.putText(canvas, gauge_sub, (center_right_x - 190, gauge_cy + 55), cv2.FONT_HERSHEY_SIMPLEX, 0.52, accent_color, 1, cv2.LINE_AA)
+    if text_ops is not None:
+        text_ops.append((gx1 + feather_w // 2, gy1 + gauge_h // 2, "SUAVE (≤ 30%)", _load_utf8_font(True, 14), (120, 240, 140), "mm"))
+        text_ops.append((gx1 + feather_w + (gauge_w - feather_w) // 2, gy1 + gauge_h // 2, "TENSIÓN ALTA (> 30%)", _load_utf8_font(True, 14), (150, 150, 200), "mm"))
+        text_ops.append((center_right_x, gauge_cy + 55, f"PRESIÓN ARTICULAR: {int(osc * 100)}% · TACTO LIGERO DE PLUMA", _load_utf8_font(False, 16), accent_color, "mm"))
 
     box_w, box_h = 140, 95
     box_gap = 26
@@ -492,24 +363,15 @@ def draw_widget_pressure_gauge(
     for idx, syl in enumerate(syllables):
         bx = start_bx + idx * (box_w + box_gap)
         is_active = (idx == active_box_idx)
-
-        if is_active:
-            box_bg = accent_color
-            box_border = (255, 255, 255)
-            text_col = (10, 10, 10)
-        else:
-            box_bg = COLOR_PANEL
-            box_border = COLOR_PANEL_BORDER
-            text_col = COLOR_TEXT_MUTED
+        box_bg = accent_color if is_active else COLOR_PANEL
+        box_border = (255, 255, 255) if is_active else COLOR_PANEL_BORDER
+        text_col = (10, 10, 10) if is_active else COLOR_TEXT_MUTED
 
         draw_rounded_rect(canvas, (bx, box_y), (bx + box_w, box_y + box_h), box_bg, radius=20, thickness=-1)
         draw_rounded_rect(canvas, (bx, box_y), (bx + box_w, box_y + box_h), box_border, radius=20, thickness=2)
 
-        font_scale = 1.05
-        text_sz = cv2.getTextSize(syl, cv2.FONT_HERSHEY_SIMPLEX, font_scale, 2)[0]
-        tx = bx + (box_w - text_sz[0]) // 2
-        ty = box_y + (box_h + text_sz[1]) // 2
-        cv2.putText(canvas, syl, (tx, ty), cv2.FONT_HERSHEY_SIMPLEX, font_scale, text_col, 2, cv2.LINE_AA)
+        if text_ops is not None:
+            text_ops.append((bx + box_w // 2, box_y + box_h // 2, syl, _load_utf8_font(True, 30), text_col, "mm"))
 
 
 def draw_widget_legato_wave(
@@ -518,7 +380,8 @@ def draw_widget_legato_wave(
     wave_cy: int,
     t_seconds: float,
     accent_color: tuple[int, int, int],
-    accent_glow: tuple[int, int, int]
+    accent_glow: tuple[int, int, int],
+    text_ops: list = None,
 ):
     """
     Widget de Onda de Habla Prolongada (Legato Vocal Continuo).
@@ -544,10 +407,10 @@ def draw_widget_legato_wave(
         for i in range(len(pts) - 1):
             cv2.line(canvas, pts[i], pts[i+1], accent_color, 3, cv2.LINE_AA)
 
-    wave_sub = "FONACION CONTINUA (LEGATO 2.2s) - ENLACE ININTERRUMPIDO"
-    cv2.putText(canvas, wave_sub, (center_right_x - 225, wave_cy + 70), cv2.FONT_HERSHEY_SIMPLEX, 0.48, accent_color, 1, cv2.LINE_AA)
+    if text_ops is not None:
+        text_ops.append((center_right_x, wave_cy + 70, "VOZ CONTINUA (LEGATO) · ENLACE SUAVE SIN CORTES", _load_utf8_font(False, 16), accent_color, "mm"))
 
-    words = ["HOOOLA", "COMO", "ESTAAS"]
+    words = ["OOOLA", "CÓMO", "ESTÁS"]
     box_w, box_h = 135, 80
     box_gap = 36
     total_w = len(words) * box_w + (len(words) - 1) * box_gap
@@ -570,11 +433,8 @@ def draw_widget_legato_wave(
         draw_rounded_rect(canvas, (bx, box_y), (bx + box_w, box_y + box_h), box_bg, radius=14, thickness=-1)
         draw_rounded_rect(canvas, (bx, box_y), (bx + box_w, box_y + box_h), box_border, radius=14, thickness=2)
 
-        font_scale = 0.65
-        text_sz = cv2.getTextSize(wname, cv2.FONT_HERSHEY_SIMPLEX, font_scale, 2)[0]
-        tx = bx + (box_w - text_sz[0]) // 2
-        ty = box_y + (box_h + text_sz[1]) // 2
-        cv2.putText(canvas, wname, (tx, ty), cv2.FONT_HERSHEY_SIMPLEX, font_scale, text_col, 2, cv2.LINE_AA)
+        if text_ops is not None:
+            text_ops.append((bx + box_w // 2, box_y + box_h // 2, wname, _load_utf8_font(True, 22), text_col, "mm"))
 
 
 def draw_widget_decompression_gauge(
@@ -583,14 +443,15 @@ def draw_widget_decompression_gauge(
     decomp_cy: int,
     t_seconds: float,
     accent_color: tuple[int, int, int],
-    accent_glow: tuple[int, int, int]
+    accent_glow: tuple[int, int, int],
+    text_ops: list = None,
 ):
     """
     Widget de Descompresión Activa (Pull-Out de Van Riper).
     Modela las 3 etapas para desactivar un bloqueo en tiempo real:
     1. Congelar espasmo -> 2. Aflojar tensión muscular -> 3. Deslizar suavemente.
     """
-    stages = ["1. CONGELAR ESPASMO", "2. AFLOJAR TENSION", "3. DESLIZAR SUAVE"]
+    stages = ["1. CONGELAR", "2. AFLOJAR", "3. DESLIZAR"]
     stage_dur = 2.0
     total_dur = stage_dur * len(stages)
     curr_stage = int((t_seconds % total_dur) / stage_dur)
@@ -612,11 +473,11 @@ def draw_widget_decompression_gauge(
         col_txt = accent_color if is_act else COLOR_TEXT_MUTED
         if is_act:
             draw_rounded_rect(canvas, (cx + 4, by1 + 4), (cx + col_w - 4, by1 + box_h - 4), (35, 40, 50), radius=10, thickness=-1)
-        ssz = cv2.getTextSize(sname, cv2.FONT_HERSHEY_SIMPLEX, 0.42, 1)[0]
-        cv2.putText(canvas, sname, (cx + (col_w - ssz[0]) // 2, by1 + 42), cv2.FONT_HERSHEY_SIMPLEX, 0.42, col_txt, 1, cv2.LINE_AA)
+        if text_ops is not None:
+            text_ops.append((cx + col_w // 2, by1 + box_h // 2, sname, _load_utf8_font(True, 15), col_txt, "mm"))
 
-    sub_txt = "NO LUCHAR CONTRA EL BLOQUEO: DESARMAR LA FUERZA Y DESLIZAR"
-    cv2.putText(canvas, sub_txt, (center_right_x - 220, decomp_cy + 55), cv2.FONT_HERSHEY_SIMPLEX, 0.48, accent_color, 1, cv2.LINE_AA)
+    if text_ops is not None:
+        text_ops.append((center_right_x, decomp_cy + 55, "NO LUCHES CONTRA EL BLOQUEO: AFLOJA Y DESLIZA SUAVE", _load_utf8_font(False, 16), accent_color, "mm"))
 
     tens_w, tens_h = 480, 60
     tx1 = center_right_x - tens_w // 2
@@ -630,8 +491,9 @@ def draw_widget_decompression_gauge(
     bar_col = (40, 40, 220) if curr_stage == 0 else ((40, 180, 220) if curr_stage == 1 else accent_color)
     draw_rounded_rect(canvas, (tx1 + 10, ty1 + 10), (tx1 + 10 + lvl_bar_w, ty1 + tens_h - 10), bar_col, radius=8, thickness=-1)
 
-    tens_labels = ["TENSION ESPASMODICA ALTA", "RELAJANDO FUERZA MANDIBULAR", "TRANSICION FLUIDA LIBERADA"]
-    cv2.putText(canvas, tens_labels[curr_stage], (tx1 + 25, ty1 + 38), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (255, 255, 255), 1, cv2.LINE_AA)
+    tens_labels = ["TENSIÓN ALTA AL BLOQUEO", "RELAJANDO LA MANDÍBULA", "TRANSICIÓN SUAVE LIBERADA"]
+    if text_ops is not None:
+        text_ops.append((tx1 + 25, ty1 + tens_h // 2, tens_labels[curr_stage], _load_utf8_font(True, 16), (255, 255, 255), "lm"))
 
 
 def draw_widget_pause_timer(
@@ -640,7 +502,8 @@ def draw_widget_pause_timer(
     timer_cy: int,
     t_seconds: float,
     accent_color: tuple[int, int, int],
-    accent_glow: tuple[int, int, int]
+    accent_glow: tuple[int, int, int],
+    text_ops: list = None,
 ):
     """
     Widget de Cronómetro de Pausa Consciente (Cancelación de Van Riper).
@@ -656,23 +519,21 @@ def draw_widget_pause_timer(
     if t_in_cycle <= 3.0:
         sec_rem = 3.0 - t_in_cycle
         time_text = f"{sec_rem:.1f}s"
-        status_sub = "PAUSA CONSCIENTE DE 3s (DISIPAR TENSION)"
+        status_sub = "PAUSA CALMADA DE 3 s (SOLTAR TENSIÓN)"
         angle = int(360 * (sec_rem / 3.0))
         cv2.ellipse(canvas, (center_right_x, timer_cy), (timer_r, timer_r), -90, 0, angle, accent_color, 4, cv2.LINE_AA)
     else:
         time_text = "HABLA"
-        status_sub = "REFORMULACION FLUIDA CON INICIO SUAVE"
+        status_sub = "REPITE LA PALABRA CON INICIO SUAVE"
         cv2.circle(canvas, (center_right_x, timer_cy), timer_r, accent_color, 3, cv2.LINE_AA)
 
-    tsz = cv2.getTextSize(time_text, cv2.FONT_HERSHEY_SIMPLEX, 0.8, 2)[0]
-    cv2.putText(canvas, time_text, (center_right_x - tsz[0] // 2, timer_cy + tsz[1] // 2), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA)
+    if text_ops is not None:
+        text_ops.append((center_right_x, timer_cy, time_text, _load_utf8_font(True, 22), (255, 255, 255), "mm"))
+        text_ops.append((center_right_x, timer_cy + 85, status_sub, _load_utf8_font(False, 16), accent_color, "mm"))
 
-    sub_sz = cv2.getTextSize(status_sub, cv2.FONT_HERSHEY_SIMPLEX, 0.48, 1)[0]
-    cv2.putText(canvas, status_sub, (center_right_x - sub_sz[0] // 2, timer_cy + 85), cv2.FONT_HERSHEY_SIMPLEX, 0.48, accent_color, 1, cv2.LINE_AA)
-
-    steps = ["1. DETENER HABLA", "2. PAUSA 3 SEG", "3. REPETIR SUAVE"]
-    step_w, step_h = 140, 85
-    step_gap = 20
+    steps = ["1. DETENER", "2. PAUSA 3 s", "3. REPETIR SUAVE"]
+    step_w, step_h = 152, 85
+    step_gap = 16
     total_w = len(steps) * step_w + (len(steps) - 1) * step_gap
     start_sx = center_right_x - total_w // 2
     step_y = 615
@@ -688,11 +549,8 @@ def draw_widget_pause_timer(
         draw_rounded_rect(canvas, (sx, step_y), (sx + step_w, step_y + step_h), sbg, radius=14, thickness=-1)
         draw_rounded_rect(canvas, (sx, step_y), (sx + step_w, step_y + step_h), sbdr, radius=14, thickness=2)
 
-        font_scale = 0.52
-        text_sz = cv2.getTextSize(sname, cv2.FONT_HERSHEY_SIMPLEX, font_scale, 1)[0]
-        tx = sx + (step_w - text_sz[0]) // 2
-        ty = step_y + (step_h + text_sz[1]) // 2
-        cv2.putText(canvas, sname, (tx, ty), cv2.FONT_HERSHEY_SIMPLEX, font_scale, stxt_col, 1, cv2.LINE_AA)
+        if text_ops is not None:
+            text_ops.append((sx + step_w // 2, step_y + step_h // 2, sname, _load_utf8_font(True, 16), stxt_col, "mm"))
 
 
 def compose_cadensa_frame(
@@ -716,8 +574,8 @@ def compose_cadensa_frame(
     visual_widget = "metronome"
     accent_bgr = COLOR_EMERALD
     accent_glow = COLOR_EMERALD_GLOW
-    tech_title = "HABLA RITMICA SILABICA (STS)"
-    tech_sub = "Isocronia fonetica para eludir el bloqueo de ganglios basales"
+    tech_title = "HABLA RÍTMICA SILÁBICA (STS)"
+    tech_sub = "Habla al ritmo de cada sílaba (isocronía) para evitar bloqueos y dar fluidez constante."
 
     if technique_meta:
         visual_widget = technique_meta.get("visual_widget", "metronome")
@@ -729,8 +587,8 @@ def compose_cadensa_frame(
         visual_widget = "breathing_orb"
         accent_bgr = (212, 182, 6)
         accent_glow = (235, 215, 80)
-        tech_title = "RESPIRACION DIAFRAGMATICA (BOX BREATHING)"
-        tech_sub = "Ciclo cuadrado 4-4-4-4 para regulacion del nervio vago y calma"
+        tech_title = "RESPIRACIÓN CUADRADA (4-4-4-4)"
+        tech_sub = "Respira en 4 tiempos iguales para calmar el cuerpo y preparar el aire antes de hablar."
 
     breathing_intervals = timeline_data.get("breathing_intervals", []) if timeline_data else []
     syllable_events = timeline_data.get("syllable_events", []) if timeline_data else []
@@ -814,21 +672,21 @@ def compose_cadensa_frame(
     center_right_x = 1410
     active_box_idx = -1
     pulse_intensity = 0.0
-    status_text = "CADENSA · ENTRENAMIENTO CLINICO"
+    status_text = "CADENSA · ENTRENAMIENTO CLÍNICO"
     status_col = accent_bgr
 
     if visual_widget == "breathing_orb":
         phase_dur = timeline_data.get("phase_duration_sec", 4.0) if timeline_data else 4.0
         p_idx = int((t_seconds % (phase_dur * 4)) / phase_dur)
-        p_names = ["INHALACION PROFUNDA", "RETENCION DIAFRAGMATICA", "EXHALACION SUAVE", "PAUSA Y CALMA"]
-        status_text = f"BOX BREATHING · {p_names[p_idx]}"
+        p_names = ["INHALACIÓN PROFUNDA", "RETENCIÓN EN CALMA", "EXHALACIÓN SUAVE", "PAUSA EN VACÍO"]
+        status_text = f"RESPIRACIÓN 4-4-4-4 · {p_names[p_idx]}"
         status_col = accent_bgr
     elif is_breathing and t_seconds < 2.5:
-        status_text = "PREPARACION DIAFRAGMATICA · INHALACION"
+        status_text = "PREPARACIÓN RESPIRATORIA · INHALACIÓN"
         status_col = COLOR_CYAN
         pulse_intensity = 0.20 * breath_sin
     elif is_breathing and t_seconds >= 2.5:
-        status_text = "PAUSA CLINICA · RELAJACION POST-FONACION"
+        status_text = "PAUSA CLÍNICA · RELAJACIÓN"
         status_col = COLOR_TEXT_MUTED
         pulse_intensity = 0.0
     elif syllable_events:
@@ -841,7 +699,10 @@ def compose_cadensa_frame(
                 pulse_intensity = max(pulse_intensity, math.exp(-dt * 5.0))
             if 0.0 <= dt < (dur_evt + 0.15):
                 active_box_idx = b_idx
-                status_text = f"FONACION ACTIVA · SILABA {b_idx + 1}/{len(syllable_events)}"
+                if len(syllable_events) > 1:
+                    status_text = f"VOZ ACTIVA · SÍLABA {b_idx + 1}/{len(syllable_events)}"
+                else:
+                    status_text = "VOZ ACTIVA · PRÁCTICA GUIADA"
                 status_col = accent_bgr
     else:
         beat_period = 60.0 / bpm if bpm else 1.0
@@ -851,30 +712,21 @@ def compose_cadensa_frame(
         active_box_idx = total_beats % len(syllables)
 
     # Píldora de estado superior
-    pill_w, pill_h = 440, 38
+    pill_w, pill_h = 540, 38
     pill_x1 = center_right_x - pill_w // 2
     pill_y1 = 180
     draw_rounded_rect(canvas, (pill_x1, pill_y1), (pill_x1 + pill_w, pill_y1 + pill_h), (30, 27, 27), radius=19, thickness=-1)
     draw_rounded_rect(canvas, (pill_x1, pill_y1), (pill_x1 + pill_w, pill_y1 + pill_h), COLOR_PANEL_BORDER, radius=19, thickness=1)
 
-    text_size = cv2.getTextSize(status_text, cv2.FONT_HERSHEY_SIMPLEX, 0.46, 1)[0]
-    st_x = pill_x1 + (pill_w - text_size[0]) // 2
-    st_y = pill_y1 + (pill_h + text_size[1]) // 2
-    cv2.putText(canvas, status_text, (st_x, st_y), cv2.FONT_HERSHEY_SIMPLEX, 0.46, status_col, 1, cv2.LINE_AA)
+    text_ops: list = []
+    text_ops.append((center_right_x, pill_y1 + pill_h // 2, status_text, _load_utf8_font(True, 16), status_col, "mm"))
 
-    # Título principal y subtítulo
-    t_sz = cv2.getTextSize(tech_title, cv2.FONT_HERSHEY_SIMPLEX, 0.95, 2)[0]
-    cv2.putText(canvas, tech_title, (center_right_x - t_sz[0] // 2, 270), cv2.FONT_HERSHEY_SIMPLEX, 0.95, COLOR_TEXT_PRIMARY, 2, cv2.LINE_AA)
-
-    sub_sz = cv2.getTextSize(tech_sub[:55], cv2.FONT_HERSHEY_SIMPLEX, 0.52, 1)[0]
-    cv2.putText(canvas, tech_sub[:55], (center_right_x - sub_sz[0] // 2, 310), cv2.FONT_HERSHEY_SIMPLEX, 0.52, COLOR_TEXT_MUTED, 1, cv2.LINE_AA)
-
-    # 5. Renderizado del Widget Visual Especializado
+    # 5. Renderizado del Widget Visual Especializado (figuras OpenCV + textos Pillow UTF-8)
     if visual_widget == "breathing_orb":
         phase_dur = timeline_data.get("phase_duration_sec", 4.0) if timeline_data else 4.0
-        draw_widget_breathing_orb(canvas, center_right_x, 455, t_seconds, phase_dur, accent_bgr, accent_glow)
+        draw_widget_breathing_orb(canvas, center_right_x, 455, t_seconds, phase_dur, accent_bgr, accent_glow, text_ops=text_ops)
     elif visual_widget == "amplitude_ramp":
-        draw_widget_amplitude_ramp(canvas, center_right_x, 455, t_seconds, accent_bgr)
+        draw_widget_amplitude_ramp(canvas, center_right_x, 455, t_seconds, accent_bgr, text_ops=text_ops)
     elif visual_widget == "pressure_gauge":
         draw_widget_pressure_gauge(
             canvas=canvas,
@@ -885,7 +737,8 @@ def compose_cadensa_frame(
             accent_glow=accent_glow,
             syllables=syllables,
             active_box_idx=active_box_idx,
-            pulse_intensity=pulse_intensity
+            pulse_intensity=pulse_intensity,
+            text_ops=text_ops,
         )
     elif visual_widget == "legato_wave":
         draw_widget_legato_wave(
@@ -894,7 +747,8 @@ def compose_cadensa_frame(
             wave_cy=455,
             t_seconds=t_seconds,
             accent_color=accent_bgr,
-            accent_glow=accent_glow
+            accent_glow=accent_glow,
+            text_ops=text_ops,
         )
     elif visual_widget == "decompression_gauge":
         draw_widget_decompression_gauge(
@@ -903,7 +757,8 @@ def compose_cadensa_frame(
             decomp_cy=455,
             t_seconds=t_seconds,
             accent_color=accent_bgr,
-            accent_glow=accent_glow
+            accent_glow=accent_glow,
+            text_ops=text_ops,
         )
     elif visual_widget == "pause_timer":
         draw_widget_pause_timer(
@@ -912,7 +767,8 @@ def compose_cadensa_frame(
             timer_cy=455,
             t_seconds=t_seconds,
             accent_color=accent_bgr,
-            accent_glow=accent_glow
+            accent_glow=accent_glow,
+            text_ops=text_ops,
         )
     else:  # metronome (STS) o fallback
         draw_widget_metronome(
@@ -924,28 +780,11 @@ def compose_cadensa_frame(
             accent_glow=accent_glow,
             syllables=syllables,
             active_box_idx=active_box_idx,
-            bpm=bpm
+            bpm=bpm,
+            text_ops=text_ops,
         )
 
-    # 6. Instrucción inferior según técnica clínica
-    if visual_widget == "breathing_orb":
-        instruction = "Inhala abdominalmente en 4s, reten en calma, exhala suave y pausa."
-    elif visual_widget == "amplitude_ramp":
-        instruction = "Inicia con un suave suspiro y aumenta la sonoridad gradualmente."
-    elif visual_widget == "pressure_gauge":
-        instruction = "Articula las consonantes con tacto ligero de pluma sin apretar."
-    elif visual_widget == "legato_wave":
-        instruction = "Enlaza los sonidos en una corriente continua de voz sin interrupciones."
-    elif visual_widget == "decompression_gauge":
-        instruction = "Congela el empuje al sentir tension, afloja la musculatura y deslizate."
-    elif visual_widget == "pause_timer":
-        instruction = "Deten el habla tras el bloqueo, respira 3 segundos y reinicia suavemente."
-    else:
-        instruction = "Inhala con calma durante la preparacion y habla en cada latido."
-    ins_sz = cv2.getTextSize(instruction, cv2.FONT_HERSHEY_SIMPLEX, 0.58, 1)[0]
-    cv2.putText(canvas, instruction, (center_right_x - ins_sz[0] // 2, 770), cv2.FONT_HERSHEY_SIMPLEX, 0.58, COLOR_TEXT_MUTED, 1, cv2.LINE_AA)
-
-    # 7. Barra de progreso general
+    # 6. Barra de progreso general
     bar_y = 830
     bar_w = 480
     bar_x = center_right_x - bar_w // 2
@@ -955,6 +794,45 @@ def compose_cadensa_frame(
     if progress_w > 8:
         draw_rounded_rect(canvas, (bar_x, bar_y), (bar_x + progress_w, bar_y + 8), accent_bgr, radius=4, thickness=-1)
 
+    # 7. Renderizado unificado Pillow TrueType UTF-8 sobre el panel derecho (sin cv2.putText ni cortes [:55])
+    panel_pil = Image.fromarray(cv2.cvtColor(canvas[:, PANEL_X0:], cv2.COLOR_BGR2RGB))
+    draw = ImageDraw.Draw(panel_pil)
+
+    cx_local = center_right_x - PANEL_X0
+    title_font = _load_utf8_font(True, 30)
+    if draw.textbbox((0, 0), tech_title, font=title_font)[2] > 840:
+        title_font = _load_utf8_font(True, 26)
+    _draw_centered_text(draw, cx_local, 258, tech_title, title_font, COLOR_TEXT_PRIMARY, anchor="mm")
+
+    sub_font = _load_utf8_font(False, 19)
+    sub_lines = _wrap_utf8_text(draw, tech_sub, sub_font, max_width=840)
+    for si, sline in enumerate(sub_lines[:2]):
+        _draw_centered_text(draw, cx_local, 300 + si * 24, sline, sub_font, COLOR_TEXT_MUTED, anchor="mm")
+
+    for tx, ty, txt_val, fnt, col_bgr, anch in text_ops:
+        _draw_centered_text(draw, tx - PANEL_X0, ty, txt_val, fnt, col_bgr, anchor=anch)
+
+    if visual_widget == "breathing_orb":
+        instruction = "Inhala en 4 s, sostén el aire, exhala con calma y mantén el vacío."
+    elif visual_widget == "amplitude_ramp":
+        instruction = "Inhala con calma, siente el aire y entra suave en cada vocal: Árbol, Agua, Aire."
+    elif visual_widget == "pressure_gauge":
+        instruction = "Toca labios y lengua con suavidad (≤ 30%), sin apretar en p, t y k."
+    elif visual_widget == "legato_wave":
+        instruction = "Alarga la vocal y une las palabras en una sola corriente de voz sin cortes."
+    elif visual_widget == "decompression_gauge":
+        instruction = "Si sientes un bloqueo, detén el empuje, afloja la mandíbula y deslízate suave."
+    elif visual_widget == "pause_timer":
+        instruction = "Detén el habla tras el bloqueo, respira 3 segundos y repite con inicio suave."
+    else:
+        instruction = "Inhala con calma durante la preparación y pronuncia cada sílaba al ritmo."
+
+    ins_font = _load_utf8_font(False, 19)
+    ins_lines = _wrap_utf8_text(draw, instruction, ins_font, max_width=840)
+    for ii, iline in enumerate(ins_lines[:2]):
+        _draw_centered_text(draw, cx_local, 748 + ii * 24, iline, ins_font, COLOR_TEXT_MUTED, anchor="mm")
+
+    canvas[:, PANEL_X0:] = cv2.cvtColor(np.array(panel_pil), cv2.COLOR_RGB2BGR)
     return canvas
 
 

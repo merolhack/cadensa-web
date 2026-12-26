@@ -106,8 +106,9 @@ def test_quality_gate_box_breathing_active_voice_windows(mocker):
 def test_easy_onset_tutorial_video_and_timeline():
     """
     Valida que el tutorial certificado easy-onset_tutorial.mp4 (45-60s) cumpla formato/peso
-    y EBU R128 sin tocar el video de estación, y que su timeline conserve 5 fases y 3
-    repeticiones de práctica 'hhho-la'.
+    y EBU R128 sin tocar el video de estación, que su timeline conserve 5 fases, 3
+    repeticiones de práctica 'ooola', preparación coherente ('Preparación · 2 s') y
+    ninguna H pronunciada ('hhh'/'hhho') en español.
     """
     video_path = "public/media/techniques/easy-onset_tutorial.mp4"
     timeline_path = "public/media/audio/easy-onset_tutorial_timeline.json"
@@ -128,10 +129,18 @@ def test_easy_onset_tutorial_video_and_timeline():
     phases = {evt.get("phase_index") for evt in events if evt.get("phase_index")}
     assert phases == {1, 2, 3, 4, 5}
 
+    prep_evts = [evt for evt in events if evt.get("id") == "prep_breathing"]
+    assert len(prep_evts) == 1
+    assert prep_evts[0].get("active_word") == "Preparación · 2 s"
+
+    for evt in events:
+        combined = f"{evt.get('subtitle', '')} {evt.get('active_word', '')}".lower()
+        assert "hhh" not in combined and "hhho" not in combined, f"H pronunciada detectada en {evt.get('id')}: {combined}"
+
     say_events = [evt for evt in events if evt.get("mode") == "practice_say"]
     assert len(say_events) == 3
-    assert all(str(evt.get("active_word", "")).lower() == "hhho-la" for evt in say_events)
+    assert all(str(evt.get("active_word", "")).lower() == "ooola" for evt in say_events)
 
     imitate_events = [evt for evt in events if evt.get("mode") == "practice_imitate"]
     assert len(imitate_events) == 3
-    assert all("hhho-la" in str(evt.get("subtitle", "")).lower() for evt in imitate_events)
+    assert all("ooola" in str(evt.get("subtitle", "")).lower() for evt in imitate_events)

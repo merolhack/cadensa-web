@@ -100,7 +100,7 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_index": 1,
         "phase_label": "1. Qué es",
         "mode": "intro",
-        "ssml": '<speak><prosody rate="105%">El inicio vocal suave es empezar a hablar con aire tibio, sin apretar la garganta.</prosody></speak>',
+        "ssml": '<speak><prosody rate="94%">El inicio vocal suave es empezar a hablar con aire tibio, sin apretar la garganta.</prosody></speak>',
         "subtitle": "El inicio vocal suave es empezar a hablar con aire tibio, sin apretar la garganta.",
         "active_word": "",
         "pause_after_sec": 0.25,
@@ -110,8 +110,8 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_index": 2,
         "phase_label": "2. Contraste",
         "mode": "contrast_intro",
-        "ssml": '<speak><prosody rate="104%">Esto evitamos, un golpe duro:</prosody></speak>',
-        "subtitle": "Ejemplo a evitar, golpe duro en la garganta:",
+        "ssml": '<speak><prosody rate="94%">Esto evitamos, un golpe duro:</prosody></speak>',
+        "subtitle": "Esto evitamos, un golpe duro:",
         "active_word": "",
         "pause_after_sec": 0.15,
     },
@@ -120,8 +120,8 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_index": 2,
         "phase_label": "2. Contraste",
         "mode": "avoid",
-        "ssml": '<speak><prosody rate="105%" pitch="+2st" volume="loud">¡Hola!</prosody></speak>',
-        "subtitle": "Ejemplo a evitar: empezar de golpe apretando la voz.",
+        "ssml": '<speak><prosody rate="94%" pitch="+2st" volume="loud">¡Hola!</prosody></speak>',
+        "subtitle": "«¡Hola!» — Ejemplo a evitar: empezar de golpe apretando la voz.",
         "active_word": "¡HOLA! (golpe duro)",
         "pause_after_sec": 0.35,
     },
@@ -130,8 +130,8 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_index": 2,
         "phase_label": "2. Contraste",
         "mode": "gentle_intro",
-        "ssml": '<speak><prosody rate="104%">Ahora con inicio suave:</prosody></speak>',
-        "subtitle": "Ahora escucha con inicio suave:",
+        "ssml": '<speak><prosody rate="94%">Ahora con inicio suave:</prosody></speak>',
+        "subtitle": "Ahora con inicio suave:",
         "active_word": "",
         "pause_after_sec": 0.15,
     },
@@ -140,9 +140,9 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_index": 2,
         "phase_label": "2. Contraste",
         "mode": "gentle",
-        "ssml": '<speak><prosody rate="80%" volume="-2dB">hhhooo<break time="70ms"/>la.</prosody></speak>',
-        "subtitle": "Sale aire tibio primero y entra la voz despacio.",
-        "active_word": "hhho-la",
+        "ssml": '<speak><prosody rate="76%" volume="-2dB">ooola.</prosody></speak>',
+        "subtitle": "«ooola» — Sale aire suave primero y entra la voz despacio.",
+        "active_word": "ooola",
         "pause_after_sec": 0.40,
     },
     {
@@ -150,29 +150,29 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_index": 3,
         "phase_label": "3. Pasos",
         "mode": "step_1",
-        "ssml": '<speak><prosody rate="105%">Cuatro pasos. Uno: inhala suave dos segundos.</prosody></speak>',
-        "subtitle": "Paso 1: Inhala suave durante 2 segundos.",
+        "ssml": '<speak><prosody rate="94%">Cuatro pasos. Uno: inhala suave dos segundos.</prosody></speak>',
+        "subtitle": "Cuatro pasos. Uno: inhala suave dos segundos.",
         "active_word": "1. Inhala · 2 s",
-        "pause_after_sec": 0.55,
+        "pause_after_sec": 1.20,
     },
     {
         "id": "p3_step2",
         "phase_index": 3,
         "phase_label": "3. Pasos",
         "mode": "step_2",
-        "ssml": '<speak><prosody rate="105%">Dos: suelta un suspiro un segundo.</prosody></speak>',
-        "subtitle": "Paso 2: Suelta un suspiro suave durante 1 segundo.",
+        "ssml": '<speak><prosody rate="94%">Dos: suelta un suspiro un segundo.</prosody></speak>',
+        "subtitle": "Dos: suelta un suspiro un segundo.",
         "active_word": "2. Suspiro · 1 s",
-        "pause_after_sec": 0.40,
+        "pause_after_sec": 1.00,
     },
     {
         "id": "p3_step3",
         "phase_index": 3,
         "phase_label": "3. Pasos",
         "mode": "step_3",
-        "ssml": '<speak><prosody rate="105%">Tres: enciende la voz bajito, como un motor despacio.</prosody></speak>',
-        "subtitle": "Paso 3: Enciende la voz bajito, como un motor que arranca despacio.",
-        "active_word": "3. Voz bajito",
+        "ssml": '<speak><prosody rate="94%">Tres: enciende la voz bajita, como un motor despacio.</prosody></speak>',
+        "subtitle": "Tres: enciende la voz bajita, como un motor despacio.",
+        "active_word": "3. Voz bajita",
         "pause_after_sec": 0.25,
     },
     {
@@ -180,8 +180,8 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_index": 3,
         "phase_label": "3. Pasos",
         "mode": "step_4",
-        "ssml": '<speak><prosody rate="105%">Cuatro: sube hasta tu voz normal.</prosody></speak>',
-        "subtitle": "Paso 4: Sube hasta tu voz normal.",
+        "ssml": '<speak><prosody rate="94%">Cuatro: sube hasta tu voz normal.</prosody></speak>',
+        "subtitle": "Cuatro: sube hasta tu voz normal.",
         "active_word": "4. Voz normal",
         "pause_after_sec": 0.35,
     },
@@ -190,8 +190,8 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_index": 4,
         "phase_label": "4. Práctica",
         "mode": "practice_intro",
-        "ssml": '<speak><prosody rate="105%">Practiquemos tres veces con hola. Primera:</prosody></speak>',
-        "subtitle": "Practiquemos juntos 3 veces con la palabra hola. Primera:",
+        "ssml": '<speak><prosody rate="94%">Practiquemos tres veces con hola. Primera:</prosody></speak>',
+        "subtitle": "Practiquemos tres veces con «hola». Primera:",
         "active_word": "Repetición 1/3",
         "pause_after_sec": 0.15,
     },
@@ -201,11 +201,11 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_label": "4. Práctica",
         "mode": "practice_say",
         "rep_num": 1,
-        "ssml": '<speak><prosody rate="78%" volume="-1dB">hhhooo<break time="70ms"/>la.</prosody></speak>',
-        "subtitle": "Imita con aire suave antes de la voz.",
-        "active_word": "hhho-la",
-        "pause_after_sec": 1.20,
-        "pause_subtitle": "Tu turno: repite en voz baja «hhho-la» (1 de 3).",
+        "ssml": '<speak><prosody rate="75%" volume="-1dB">ooola.</prosody></speak>',
+        "subtitle": "«ooola» — Imita con aire suave antes de la voz.",
+        "active_word": "ooola",
+        "pause_after_sec": 1.80,
+        "pause_subtitle": "Tu turno: repite en voz suave «ooola» (1 de 3).",
     },
     {
         "id": "p4_rep2_lead",
@@ -213,8 +213,8 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_label": "4. Práctica",
         "mode": "practice_intro",
         "rep_num": 2,
-        "ssml": '<speak><prosody rate="105%">Segunda:</prosody></speak>',
-        "subtitle": "Segunda vez, sin prisa:",
+        "ssml": '<speak><prosody rate="94%">Segunda:</prosody></speak>',
+        "subtitle": "Segunda:",
         "active_word": "Repetición 2/3",
         "pause_after_sec": 0.10,
     },
@@ -224,11 +224,11 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_label": "4. Práctica",
         "mode": "practice_say",
         "rep_num": 2,
-        "ssml": '<speak><prosody rate="78%" volume="-1dB">hhhooo<break time="70ms"/>la.</prosody></speak>',
-        "subtitle": "Suspiro suave y enciende la «o» despacio.",
-        "active_word": "hhho-la",
-        "pause_after_sec": 1.20,
-        "pause_subtitle": "Tu turno: repite «hhho-la» con inicio suave (2 de 3).",
+        "ssml": '<speak><prosody rate="75%" volume="-1dB">ooola.</prosody></speak>',
+        "subtitle": "«ooola» — Suspiro suave y enciende la «o» despacio.",
+        "active_word": "ooola",
+        "pause_after_sec": 1.80,
+        "pause_subtitle": "Tu turno: repite «ooola» con inicio suave (2 de 3).",
     },
     {
         "id": "p4_rep3_lead",
@@ -236,8 +236,8 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_label": "4. Práctica",
         "mode": "practice_intro",
         "rep_num": 3,
-        "ssml": '<speak><prosody rate="105%">Tercera:</prosody></speak>',
-        "subtitle": "Tercera vez:",
+        "ssml": '<speak><prosody rate="94%">Tercera:</prosody></speak>',
+        "subtitle": "Tercera:",
         "active_word": "Repetición 3/3",
         "pause_after_sec": 0.10,
     },
@@ -247,21 +247,21 @@ TUTORIAL_SEGMENTS: List[Dict[str, Any]] = [
         "phase_label": "4. Práctica",
         "mode": "practice_say",
         "rep_num": 3,
-        "ssml": '<speak><prosody rate="78%" volume="-1dB">hhhooo<break time="70ms"/>la.</prosody></speak>',
-        "subtitle": "Aire tibio primero, voz suave después.",
-        "active_word": "hhho-la",
-        "pause_after_sec": 1.20,
-        "pause_subtitle": "Tu turno: última repetición «hhho-la» (3 de 3).",
+        "ssml": '<speak><prosody rate="75%" volume="-1dB">ooola.</prosody></speak>',
+        "subtitle": "«ooola» — Aire tibio primero, voz suave después.",
+        "active_word": "ooola",
+        "pause_after_sec": 1.80,
+        "pause_subtitle": "Tu turno: última repetición «ooola» (3 de 3).",
     },
     {
         "id": "p5_closing",
         "phase_index": 5,
         "phase_label": "5. Cierre",
         "mode": "closing",
-        "ssml": '<speak><prosody rate="105%">Repite cinco veces, sin prisa. Si te bloqueas, pausa y vuelve al suspiro, sin castigo.</prosody></speak>',
-        "subtitle": "Repite 5 veces, sin prisa. Si te bloqueas, pausa y vuelve al suspiro. Sin castigo.",
+        "ssml": '<speak><prosody rate="94%">Repite cinco veces, sin prisa. Si te bloqueas, pausa y vuelve al suspiro, sin castigo.</prosody></speak>',
+        "subtitle": "Repite 5 veces, sin prisa. Si te bloqueas, pausa y vuelve al suspiro, sin castigo.",
         "active_word": "5 repeticiones · Sin prisa",
-        "pause_after_sec": 0.80,
+        "pause_after_sec": 1.20,
     },
 ]
 
@@ -308,7 +308,7 @@ def build_tutorial_audio(
             "start": 0.0,
             "end": prep_sec,
             "subtitle": "Respira hondo y relaja los hombros antes de empezar.",
-            "active_word": "Preparación · 2.5 s",
+            "active_word": "Preparación · 2 s",
             "rep_num": 0,
         }
     ]
@@ -655,15 +655,15 @@ def render_tutorial_frame(
         draw.rounded_rectangle([px1 + 464, 328, px2 - 24, 560], radius=16, fill=c2_fill, outline=c2_out, width=3 if gentle_active else 1)
         draw.text((px1 + 486, 346), "INICIO SUAVE", font=fonts["badge"], fill=(110, 231, 183))
         draw.text((px1 + 486, 386), "Aire + voz", font=fonts["card_h"], fill=(236, 253, 245))
-        draw.text((px1 + 486, 444), "hhho-la", font=fonts["hero_sm"], fill=(52, 211, 153) if gentle_active else (130, 190, 170))
-        draw.text((px1 + 486, 514), "Suspiro suave que enciende la voz.", font=fonts["small"], fill=(190, 235, 220))
+        draw.text((px1 + 486, 444), "ooola", font=fonts["hero_sm"], fill=(52, 211, 153) if gentle_active else (130, 190, 170))
+        draw.text((px1 + 486, 514), "Suspiro suave antes de decir «ooola».", font=fonts["small"], fill=(190, 235, 220))
 
     elif phase_idx == 3:
         # 4 pasos con tiempos visibles
         steps_info = [
             ("step_1", "1. Inhala suave", "2 segundos", "Toma aire sin elevar hombros."),
             ("step_2", "2. Suspiro", "1 segundo", "Deja salir aire tibio sin voz."),
-            ("step_3", "3. Voz bajito", "Arranque", "Enciende la voz muy suave."),
+            ("step_3", "3. Voz bajita", "Arranque", "Enciende la voz muy suave."),
             ("step_4", "4. Voz normal", "Continuo", "Sube al volumen cómodo."),
         ]
         cw, ch = 414, 108
@@ -677,7 +677,8 @@ def render_tutorial_frame(
             s_out = (56, 189, 248) if active else (50, 55, 72)
             draw.rounded_rectangle([sx1, sy1, sx1 + cw, sy1 + ch], radius=14, fill=s_fill, outline=s_out, width=3 if active else 1)
             draw.text((sx1 + 18, sy1 + 14), s_title, font=fonts["card_h"], fill=(240, 249, 255) if active else (203, 213, 225))
-            draw.text((sx1 + 278, sy1 + 18), s_time, font=fonts["badge"], fill=(56, 189, 248) if active else (148, 163, 184))
+            tw = draw.textbbox((0, 0), s_time, font=fonts["badge"])[2]
+            draw.text((sx1 + cw - 18 - tw, sy1 + 18), s_time, font=fonts["badge"], fill=(56, 189, 248) if active else (148, 163, 184))
             draw.text((sx1 + 18, sy1 + 60), s_desc, font=fonts["small"], fill=(186, 230, 253) if active else (148, 163, 184))
 
     elif phase_idx == 4:
@@ -688,7 +689,7 @@ def render_tutorial_frame(
         draw.text((px1 + 28, 326), f"PRÁCTICA GUIADA · REPETICIÓN {rep_num} DE 3", font=fonts["badge"], fill=(56, 189, 248))
 
         word_col = (52, 211, 153) if is_say else ((56, 189, 248) if is_imitate else (226, 232, 240))
-        hero_txt = "hhho-la"
+        hero_txt = "ooola"
         hb = draw.textbbox((0, 0), hero_txt, font=fonts["hero_lg"])
         hx = px1 + (900 - (hb[2] - hb[0])) // 2
         draw.text((hx, 378), hero_txt, font=fonts["hero_lg"], fill=word_col)
@@ -716,7 +717,9 @@ def render_tutorial_frame(
         draw.line(pts, fill=(52, 211, 153), width=5)
         draw.text((px1 + 36, 514), "Aire suave  →  Voz bajita  →  Voz normal", font=fonts["lead"], fill=(203, 213, 225))
         if phase_idx == 5:
-            draw.text((px1 + 36, 366), "Meta diaria: 5 repeticiones · Si hay bloqueo, pausa y suspira.", font=fonts["card_h"], fill=(236, 253, 245))
+            close_lines = _wrap_text(draw, "Meta diaria: 5 repeticiones · Si hay bloqueo, pausa y suspira.", fonts["card_h"], max_width=828)
+            for ci, cl in enumerate(close_lines[:2]):
+                draw.text((px1 + 36, 362 + ci * 34), cl, font=fonts["card_h"], fill=(236, 253, 245))
 
     # ZONA 4 (y=602..840): Tarjeta de subtítulos con ajuste de línea + palabra activa
     draw.rounded_rectangle([px1, 602, px2, 840], radius=20, fill=(18, 19, 26), outline=(45, 50, 68), width=2)

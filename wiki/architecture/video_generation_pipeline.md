@@ -367,6 +367,7 @@ Para impedir que un video con desfase audiovisual, sonoridad fuera de rango o re
      - Concordancia de género: `voz bajito` → `voz bajita` (SSML, subtítulo y tarjeta Fase 3).
      - Correspondencia 1:1 audio-subtítulo en los 16 segmentos hablados y ajuste de `rate="94%"` + pausas pedagógicas (`1.20 s` inhalación, `1.00 s` suspiro, `1.80 s` imitación × 3, `1.20 s` cierre).
      - Blindaje visual: `s_time` alineado al borde derecho en tarjetas de Fase 3 y *wrapping* en mensaje de Fase 5.
+   - *Nota:* En la auditoría ASR posterior (2026-12-27, commit `c099b1e`), `ooola` fue reemplazado por la palabra real `"Hola"` con `<prosody rate="60%" volume="-1dB">` al aplicarse la regla de cero respellings (ver punto 9 y Sección 11).
    - **Métricas finales recertificadas (`passed: true`):** `46.56 s` (audio `46.64 s`), `1,762,654 B` (`1721.3 KB`), `1920×1080` (`h264`, `yuv420p`, `aac@48000Hz`), `-16.13 LUFS`, `-1.55 dBFS`, `LSE-D = 10.030`, `LSE-C = 1.875`, `offset = -40 ms`, `ratio = 4.40×`, `mean_rest = 2.97 px`, `max_rest = 4.25 px`, `r = +0.526`.
 7. **Hallazgos Read-Only en los Otros 6 Videos de Estación (sin modificar en esta fase):**
    - `prolonged-speech` (`scripts/techniques_media_catalog.json` + `draw_widget_legato_wave` en `scripts/compose_cadensa_video.py`): `script_text` usa `"Hoooola... cooomo... eeeestaas..."` (y widget muestra `HOOOLA`, `COMO`, `ESTAAS` sin tildes), lo cual induce `H` o silabeo artificial en TTS y omite tildes en `cómo`/`estás`.
@@ -393,3 +394,18 @@ Para impedir que un video con desfase audiovisual, sonoridad fuera de rango o re
    - **SSML final verificado en `prolonged-speech`:** `'<speak><prosody rate="58%">hola</prosody><break time="350ms"/><prosody rate="66%">cómo</prosody><break time="350ms"/><prosody rate="66%">estás</prosody><break time="400ms"/><prosody rate="82%">voz continua, sin cortes.</prosody></speak>'` y cajas visuales `["HOLA", "CÓMO", "ESTÁS"]`.
    - **Validación ASR (`openai/whisper-small`, `9.22 s`):** `"Hola, ¿cómo estás? Vos continua sin cortes."` (cero deletreo).
    - **Quality Gate final (`passed: true`):** `9.16 s`, `1,039,933 B`, `-16.80 LUFS`, `-1.80 dBFS`, `LSE-D = 9.049`, `LSE-C = 0.918`, `offset = 0 ms`, `ratio = 6.64×`, `max_rest = 5.85 px`, `r = +0.497`.
+
+---
+
+## 11. Auditoría ASR Obligatoria, Generador Modular y Certificación 14/14 (2026-12-27, commit `c099b1e`)
+
+1. **Regla Obligatoria de Auditoría ASR (`openai/whisper-small`) + Textos:**
+   - Todo video nuevo o modificado (demostraciones de estación y tutoriales) debe someterse a **auditoría completa de textos** (ortografía, acentos UTF-8, lenguaje claro sin jerga sin traducir, correspondencia 1:1 audio-pantalla, cero truncamientos) y **transcripción ASR literal** antes y después del render.
+   - **Cero respellings fuera de diccionario en Google Cloud TTS (`es-US-Neural2-B`):** Prohibido usar `ooola`, `hhho-la`, `Hoooola`, `cooomo` o letras separadas; en español la `H` es muda. Se usan exclusivamente palabras reales en español con `<prosody rate="...">` lento para prolongar vocales.
+2. **Generador Modular de Tutoriales (`scripts/generate_technique_tutorials.py`):**
+   - Encapsula 6 guiones clínicos propios (`46–48 s`, 5 fases, Pillow TrueType UTF-8 con `_wrap_text`), ruta **SadTalker nativo (256px, batch 2) → remuestreo a `30 FPS` (`512×512`) antes de Wav2Lip GAN → vuelta a `25 FPS` → GFPGAN 2×**, compensación negativa en `_shift` mediante `atrim=start=...,asetpts=PTS-STARTPTS,apad`, y sellado labial selectivo (`t ≤ 2.05 s`, `practice_imitate` y pausas `≥ 0.249 s` con `dark_thresh = 50`).
+3. **Resultado de Certificación Integral (14/14 Videos en `public/media/techniques/`):**
+   - **7 demostraciones de estación (`*_avatar_final.mp4`):** 7/7 limpias en ASR y Quality Gate (`all_passed: true`, 0 iteraciones adicionales en este ciclo).
+   - **`easy-onset_tutorial.mp4` (iteración 2):** la auditoría ASR sobre el MP4 publicado detectó deletreo `"Oh oh oh, el ea"` / `"O-O-L-A"` por `ooola`. Se corrigió `scripts/generate_easy_onset_tutorial.py` usando `"Hola"` con `<prosody rate="60%" volume="-1dB">` y `atrim` en `_shift`, recertificando en `46.40 s`, `1,737,819 B`, `-16.33 LUFS`, `-1.64 dBFS`, `LSE-D = 9.568`, `LSE-C = 2.004`, `offset = -40 ms`, `ratio = 5.47×`, `max_rest = 4.32 px`, `r = +0.544`.
+   - **6 tutoriales nuevos (iteración 1 cada uno):** `syllable-timed-speech` (`46.12 s`, `1,781,500 B`, `LSE-D 9.635`, `r +0.543`), `light-contact` (`46.16 s`, `1,754,782 B`, `LSE-D 10.097`, `r +0.539`), `prolonged-speech` (`47.08 s`, `1,781,423 B`, `LSE-D 10.245`, `r +0.533`), `box-breathing` (`47.36 s`, `1,816,161 B`, `LSE-D 10.238`, `r +0.507`, evaluado bajo el gate completo de habla sin debilitar umbrales), `pull-out` (`46.84 s`, `1,770,623 B`, `LSE-D 9.934`, `r +0.498`) y `cancellation` (`46.16 s`, `1,749,779 B`, `LSE-D 10.118`, `r +0.550`).
+   - El detalle pedagógico, ejemplos imitables y enlace en UI de las 7 técnicas se documenta en [beginner_video_tutorials.md](../concepts/beginner_video_tutorials.md).

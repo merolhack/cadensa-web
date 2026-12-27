@@ -2,82 +2,74 @@
 title: "Entidad: Recursos Multimedia y Activos Audiovisuales de Técnicas"
 category: "entities"
 tags: [entities, media, video, thumbnails, assets, storage]
-last_updated: "2026-10-26"
+last_updated: "2026-12-27"
 sources:
   - "wiki/architecture/multimedia_and_video_facade.md"
+  - "wiki/architecture/video_generation_pipeline.md"
 related:
+  - "wiki/concepts/beginner_video_tutorials.md"
   - "wiki/concepts/clinical_techniques_overview.md"
   - "wiki/entities/cloudflare_pages.md"
 ---
 
 # Entidad: Recursos Multimedia de Técnicas Fonoaudiológicas
 
-Este documento define la estructura de almacenamiento, estándares de formato y ciclo de vida de los activos de video e imágenes asociados al catálogo clínico de Cadensa.
+Este documento define la estructura de almacenamiento, estándares de formato y contrato de datos de los **14 activos de video** (7 demostraciones de estación + 7 tutoriales para principiantes) y sus portadas en Cadensa.
 
 ---
 
 ## 1. Convención de Almacenamiento y Rutas
 
-Todos los activos multimedia estáticos residen bajo el directorio público de Next.js:
+Todos los activos multimedia estáticos publicados residen en `public/media/techniques/` (2 versiones certificadas por cada uno de los 7 slugs canónicos):
 
-```
+```text
 public/media/techniques/
-├── cadensa_sts_montaje_limpio_final.mp4   # Video demostrativo HD de la técnica STS (8.75 MB)
-└── cadensa_sts_portada.png               # Imagen de portada / poster 16:9 (4.14 MB)
+├── <slug>_avatar_final.mp4            # Demostración rápida de estación (7.48–16.00 s)
+├── <slug>_portada.webp / .png         # Portada 16:9 de la demostración
+├── <slug>_tutorial.mp4                # Tutorial paso a paso para principiantes (46.12–47.36 s)
+└── <slug>_tutorial_portada.webp / .png# Portada 16:9 del tutorial
 ```
 
-* **Ruta en desarrollo WSL:** `/home/merolhack/fl/cadensa-web/public/media/techniques/`
-* **Ruta en Windows UNC:** `\\wsl$\Ubuntu-20.04\home\merolhack\fl\cadensa-web\public\media\techniques\`
-* **URL servida en producción:** `/media/techniques/<nombre_archivo>`
+* **Slugs canónicos (7):** `syllable-timed-speech`, `easy-onset`, `light-contact`, `prolonged-speech`, `box-breathing`, `pull-out`, `cancellation`.
+* **Audios y timelines fuente (14 pares):** `public/media/audio/<slug>_sample.wav`, `<slug>_timeline.json`, `<slug>_tutorial_sample.wav`, `<slug>_tutorial_sample_48k.wav` y `<slug>_tutorial_timeline.json`.
+* **URL servida en producción:** `/media/techniques/<archivo>` (precacheados offline en `public/sw.js` `cadensa-v2.6.0`).
 
 ---
 
-## 2. Especificación Técnica de Archivos
+## 2. Especificación Técnica Canónica (Quality Gate)
 
-| Tipo de Recurso | Formato Canónico | Códec / Perfil | Relación de Aspecto | Resolución Estándar | Límite de Peso |
-|---|---|---|---|---|---|
-| **Video Demostrativo** | `.mp4` | H.264 (AVC) + Audio AAC estéreo | 16:9 | 1080p (1920×1080) o 720p | ≤ 25 MB |
-| **Portada / Poster** | `.png` o `.webp` | RGB 8-bit con compresión sin pérdidas | 16:9 | 1920×1080 o 1280×720 | ≤ 5 MB |
+| Tipo de Recurso | Formato | Códec / Perfil | Resolución | Límite de Peso (Gate) |
+|---|---|---|---|---|
+| **Video Estación (`*_avatar_final.mp4`)** | `.mp4` | H.264 (`yuv420p`) + AAC `48 kHz` | `1920 × 1080` (16:9) | `< 2.0 MB` (`657.9 KB`–`1.51 MB`) |
+| **Video Tutorial (`*_tutorial.mp4`)** | `.mp4` | H.264 (`yuv420p`) + AAC `48 kHz` | `1920 × 1080` (16:9) | `< 2.0 MB` (`1.70 MB`–`1.77 MB`) |
+| **Portada / Poster** | `.webp` / `.png` | RGB 8-bit 16:9 | `1920 × 1080` | `< 500 KB` (WebP) |
 
-### Justificación de Formatos:
-* **MP4 (H.264 / AAC):** Es el único contenedor y códec con compatibilidad garantizada al 100% en todos los motores de renderizado web (WebKit en iOS Safari, Blink en Android Chrome, Gecko en Firefox).
-* **16:9 Fijo:** Evita cualquier salto de diseño (*Layout Shift*) al cargar o alternar entre la portada y el reproductor de video.
+* **Justificación:** H.264 (`yuv420p`) + AAC `48 kHz` garantiza compatibilidad en WebKit (iOS Safari), Blink (Android/Chrome) y Gecko (Firefox), con `16:9` fijo para cero CLS (`0`).
 
 ---
 
 ## 3. Prevención de Contaminación por Metadatos de SO
 
-Al manipular archivos desde sistemas Windows sobre particiones WSL, se generan archivos de flujo alterno de metadatos NTFS que no deben ser versionados en el repositorio Git:
-
-1. **Patrones Excluidos:**
-   * `*:Zone.Identifier` (Marcas de origen web añadidas por Windows al descargar archivos).
-   * `Thumbs.db` (Caché de miniaturas de Windows Explorer).
-   * `desktop.ini` (Configuraciones de carpeta de Windows).
-2. **Blindaje en [`.gitignore`](file:///Ubuntu-20.04/home/merolhack/fl/cadensa-web/.gitignore#L26-L30):**
-   ```gitignore
-   *:Zone.Identifier
-   *.Zone.Identifier
-   Thumbs.db
-   desktop.ini
-   ```
+Al manipular archivos desde Windows sobre particiones WSL, se excluyen flujos alternos NTFS (`*:Zone.Identifier`, `*.Zone.Identifier`, `Thumbs.db`, `desktop.ini`) mediante `.gitignore` y `npm run ops:clean-ntfs`.
 
 ---
 
-## 4. Mapeo en el Modelo de Datos ([`src/lib/clinicalTechniques.ts`](file:///Ubuntu-20.04/home/merolhack/fl/cadensa-web/src/lib/clinicalTechniques.ts))
+## 4. Contrato en el Modelo de Datos ([`src/lib/clinicalTechniques.ts`](../../src/lib/clinicalTechniques.ts))
 
-Los recursos se vinculan de forma tipada dentro del catálogo de técnicas fonoaudiológicas:
+Cada técnica en `CLINICAL_TECHNIQUES` vincula ambas versiones de forma tipada:
 
 ```typescript
 export interface ClinicalTechnique {
   // ... campos clínicos previos ...
-  videoUrl?: string;       // Ruta al archivo MP4 relativo a public/
-  thumbnailUrl?: string;   // Ruta a la portada PNG/WebP relativa a public/
+  videoUrl?: string;
+  thumbnailUrl?: string;
+  videoDurationLabel?: string;
+  tutorialVideoUrl?: string;
+  tutorialThumbnailUrl?: string;
+  tutorialDurationLabel?: string;
+  tutorialDurationIso?: string;
+  tutorialSummary?: string;
 }
 ```
 
-Para la técnica canónica `sts`:
-```typescript
-videoUrl: '/media/techniques/cadensa_sts_montaje_limpio_final.mp4',
-thumbnailUrl: '/media/techniques/cadensa_sts_portada.png',
-```
-Si una técnica aún no cuenta con video producido, ambas propiedades permanecen como `undefined`, lo que activa automáticamente el modo de reserva (*placeholder*) institucional en el modal.
+Los detalles de síntesis TTS/ASR y Quality Gate residen en [`video_generation_pipeline.md`](../architecture/video_generation_pipeline.md), y la guía pedagógica y de UI en [`beginner_video_tutorials.md`](../concepts/beginner_video_tutorials.md).

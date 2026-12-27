@@ -1916,3 +1916,10 @@
   - Los **6 nuevos tutoriales** pasaron ASR y Quality Gate en la iteración 1 (syllable-timed-speech 46.12 s, light-contact 46.16 s, prolonged-speech 47.08 s, box-breathing 47.36 s, pull-out 46.84 s, cancellation 46.16 s).
 - **Enlace en UI & Offline PWA:** Actualizados src/lib/clinicalTechniques.ts, src/app/techniques/[slug]/page.tsx, public/sw.js (cadensa-v2.6.0 con 14 MP4 y 14 WebP), pruebas en tests/python/test_production_avatar_videos.py, src/app/techniques/page.test.tsx, src/components/TechniqueVideoModal.test.tsx y features/catalog_home_navigation.feature.
 - **[2026-12-27 08:16:32]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-27_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-27_syllable-timed-speech_production.md))
+
+---
+
+## [2026-12-27] Consolidación Modular de Wiki + Sincronización con Gemini Notebook (Post-c099b1e)
+
+- **Módulos Consolidados:** Actualizados sin duplicación wiki/architecture/video_generation_pipeline.md (Sección 11: auditoría ASR obligatoria, cero respellings, generador modular y resultados 14/14), wiki/concepts/beginner_video_tutorials.md (tabla 7/7, enlace UI y suites en verde), wiki/entities/technique_media.md (convención de 14 MP4s y contrato ClinicalTechnique) y wiki/index.md.
+- **Verificación CI/CD de c099b1e:** Cadensa CI (52121676618) y CI & Deploy to Cloudflare Pages (52121676653) en estado success.

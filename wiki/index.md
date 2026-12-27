@@ -1,7 +1,7 @@
 # Catálogo Maestro del LLM Wiki — Cadensa
 
 > **Índice de Contenidos y Navegación Rápida**  
-> Última actualización: 2026-12-25  
+> Última actualización: 2026-12-27  
 > Esquema de gobernanza: [SCHEMA.md](SCHEMA.md) | Bitácora de operaciones: [log.md](log.md)
 
 Este catálogo resume e indexa de forma modular todas las páginas del conocimiento persistente de Cadensa. Los agentes LLM deben consultar este índice como paso previo antes de explorar páginas individuales.
@@ -48,7 +48,7 @@ Este catálogo resume e indexa de forma modular todas las páginas del conocimie
 | [about_and_roadmap_sync.md](architecture/about_and_roadmap_sync.md) | Arquitectura de la página Acerca de (/about), perfil del autor Lenin Meza y regla mandatoria de sincronización de TODO/ROADMAP. | `about`, `roadmap`, `governance`, `author` |
 | [multimedia_and_video_facade.md](architecture/multimedia_and_video_facade.md) | Reproducción de video nativo con patrón Façade, cero CLS, lazy transfer y streaming HTTP 206. | `architecture`, `multimedia`, `video`, `player`, `performance` |
 | [ai_video_generation_mcp.md](architecture/ai_video_generation_mcp.md) | Pipeline de generación de video asistido por servidores MCP (Ollama, Gemini GenMedia y FFmpeg) para cadencia rítmica. | `architecture`, `multimedia`, `video-generation`, `mcp`, `ffmpeg`, `ollama` |
-| [video_generation_pipeline.md](architecture/video_generation_pipeline.md) | Pipeline parametrizado de video, Zero-Seam Lip-Morphing, locución fonoaudiológica y matriz de validación multimedia. | `architecture`, `multimedia`, `video-generation`, `lipsync`, `tts`, `ffmpeg`, `guardrails` |
+| [video_generation_pipeline.md](architecture/video_generation_pipeline.md) | Pipeline parametrizado (SadTalker 30 FPS + Wav2Lip + GFPGAN 2×), Pillow UTF-8, auditoría ASR obligatoria, Quality Gate y certificación 14/14 (`c099b1e`). | `architecture`, `multimedia`, `video-generation`, `lipsync`, `tts`, `ffmpeg`, `guardrails` |
 | [google_oauth_live_validation.md](architecture/google_oauth_live_validation.md) | Validación en vivo sin mocks de Google OAuth 2.0 (GCP cadensa-web-dev), 302 Handshake y adopción de sesiones huérfanas. | `architecture`, `auth`, `google-oauth`, `zero-trust`, `e2e` |
 | [client_error_telemetry_and_observability.md](architecture/client_error_telemetry_and_observability.md) | Arquitectura híbrida de observabilidad de cliente y telemetría de errores (GA4 exception + Supabase Zero Trust RLS). | `architecture`, `observability`, `telemetry`, `errors`, `ga4`, `supabase` |
 | [sitemap_and_gsc_indexing.md](architecture/sitemap_and_gsc_indexing.md) | Arquitectura de sitemap dinámico estático (11 URLs canónicas), robots.txt optimizado y alta en Google Search Console. | `architecture`, `seo`, `sitemap`, `search-console`, `indexing` |
@@ -88,7 +88,7 @@ Este catálogo resume e indexa de forma modular todas las páginas del conocimie
 | [virtual_slp_avatar.md](concepts/virtual_slp_avatar.md) | Agente Avatar de IA Fonoaudiológico 3D: motor facio-articular en cliente, modelado respiratorio y visemas de técnicas clínicas. | `clinical`, `virtual-slp`, `avatar`, `threejs`, `facio-articular` |
 | [phonetic_text_generator.md](concepts/phonetic_text_generator.md) | Generador dinámico de textos fonéticamente balanceados por dialecto (Client-Side NLP) clasificado por grupos consonánticos diana. | `clinical`, `nlp`, `phonetics`, `dialects`, `zero-trust` |
 | [emotional_checkin_act_cbt.md](concepts/emotional_checkin_act_cbt.md) | Autorregistro emocional (escala 1–5 + situación temida), defusión cognitiva ACT/CBT, tendencia semanal y sync Zero Trust RLS. | `clinical`, `act`, `cbt`, `emotional-regulation`, `zero-trust`, `rls` |
-| [beginner_video_tutorials.md](concepts/beginner_video_tutorials.md) | Metodología clínica y técnica de tutoriales para principiantes (46–48s, 5 fases sin castigo, Pillow UTF-8, presupuesto < 2 MB). | `clinical`, `tutorials`, `easy-onset`, `video-generation`, `non-punitive` |
+| [beginner_video_tutorials.md](concepts/beginner_video_tutorials.md) | Coherencia 7/7 en dos versiones, metodología en 5 fases sin castigo, enlace en UI (`/techniques/<slug>`, modal, catálogo, JSON-LD, SW) y evidencias (`c099b1e`). | `clinical`, `tutorials`, `video-generation`, `non-punitive`, `asr-validation` |
 
 ---
 
@@ -99,7 +99,7 @@ Este catálogo resume e indexa de forma modular todas las páginas del conocimie
 | [supabase.md](entities/supabase.md) | Instancia singleton del cliente, variables de entorno requeridas y flujo de Supabase CLI. | `entities`, `supabase`, `postgres`, `auth` |
 | [cloudflare_pages.md](entities/cloudflare_pages.md) | Infraestructura de edge hosting Anycast, configuración del action y distribución global. | `entities`, `cloudflare`, `hosting`, `edge` |
 | [profiles_table.md](entities/profiles_table.md) | Esquema de la tabla `public.profiles`, foreign keys en cascada, triggers y políticas RLS. | `entities`, `database`, `schema`, `profiles` |
-| [technique_media.md](entities/technique_media.md) | Estructura de activos de video y pósters (H.264/AAC, PNG/WebP 16:9), cuotas y blindaje contra archivos residuales de SO. | `entities`, `media`, `video`, `storage` |
+| [technique_media.md](entities/technique_media.md) | Contrato de los 14 activos MP4 (`*_avatar_final.mp4` + `*_tutorial.mp4`, `< 2.0 MB`), portadas WebP/PNG y campos tipados en `clinicalTechniques.ts`. | `entities`, `media`, `video`, `storage` |
 | [comfyui_local_environment.md](entities/comfyui_local_environment.md) | Topología de rutas híbrida (Windows ComfyUI Desktop y WSL), custom nodes (SadTalker, Wav2Lip), modelos y endpoints REST/WS. | `entities`, `comfyui`, `local-environment`, `windows`, `wsl`, `nodes` |
 | [google_cloud_tts.md](entities/google_cloud_tts.md) | Síntesis fonética silábica con Google Cloud Text-to-Speech, esquemas SSML con fonemas IPA y resiliencia offline. | `entities`, `gcp`, `tts`, `ssml`, `ipa`, `audio` |
 

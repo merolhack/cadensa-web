@@ -117,3 +117,16 @@ Then('la ficha de Inicio Vocal Suave debe referenciar el archivo {string} sin re
   assert.strictEqual(easyOnset.tutorialVideoUrl, tutorialPath);
   assert.strictEqual(easyOnset.videoUrl, '/media/techniques/easy-onset_avatar_final.mp4');
 });
+
+Given('que se consulta el catálogo maestro de 7 técnicas clínicas', function () {
+  assert.strictEqual(Object.keys(CLINICAL_TECHNIQUES).length, 7);
+});
+
+Then('las 7 técnicas deben contar con su demostración rápida y su tutorial para principiantes enlazados', function () {
+  for (const tech of Object.values(CLINICAL_TECHNIQUES)) {
+    assert.ok(tech.videoUrl?.endsWith('_avatar_final.mp4'), `Falta demostración rápida en ${tech.id}`);
+    assert.ok(tech.tutorialVideoUrl?.endsWith('_tutorial.mp4'), `Falta tutorial en ${tech.id}`);
+    assert.ok(tech.tutorialDurationLabel, `Falta duración de tutorial en ${tech.id}`);
+    assert.ok(tech.tutorialSummary, `Falta resumen de tutorial en ${tech.id}`);
+  }
+});

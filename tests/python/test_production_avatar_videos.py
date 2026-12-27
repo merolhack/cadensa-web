@@ -103,24 +103,36 @@ def test_quality_gate_box_breathing_active_voice_windows(mocker):
     assert any("LSE-C" in f for f in res_fail["failures"])
 
 
-def test_easy_onset_tutorial_video_and_timeline():
+TUTORIAL_SLUGS = [
+    "syllable-timed-speech",
+    "easy-onset",
+    "light-contact",
+    "prolonged-speech",
+    "box-breathing",
+    "pull-out",
+    "cancellation",
+]
+
+
+@pytest.mark.parametrize("slug", TUTORIAL_SLUGS)
+def test_all_7_tutorial_videos_and_timelines(slug: str):
     """
-    Valida que el tutorial certificado easy-onset_tutorial.mp4 (45-60s) cumpla formato/peso
-    y EBU R128 sin tocar el video de estación, que su timeline conserve 5 fases, 3
-    repeticiones de práctica 'ooola', preparación coherente ('Preparación · 2 s') y
-    ninguna H pronunciada ('hhh'/'hhho') en español.
+    Valida que cada uno de los 7 tutoriales certificados (<slug>_tutorial.mp4, 45-60s)
+    cumpla formato/peso (< 2.0 MB, 1920x1080, H.264, AAC 48kHz), EBU R128 y su timeline
+    conserve 5 fases, 3 repeticiones de práctica, 'Preparación · 2 s' y cero respellings
+    fuera de diccionario ('hhh', 'hhho', 'ooola').
     """
-    video_path = "public/media/techniques/easy-onset_tutorial.mp4"
-    timeline_path = "public/media/audio/easy-onset_tutorial_timeline.json"
+    video_path = f"public/media/techniques/{slug}_tutorial.mp4"
+    timeline_path = f"public/media/audio/{slug}_tutorial_timeline.json"
     assert os.path.exists(video_path), f"Falta el tutorial certificado: {video_path}"
     assert os.path.exists(timeline_path), f"Falta el timeline del tutorial: {timeline_path}"
 
     fmt = check_format_and_size(video_path)
-    assert fmt["passed"] is True, f"Formato/peso inválido en tutorial: {fmt['failures']}"
+    assert fmt["passed"] is True, f"Formato/peso inválido en {video_path}: {fmt['failures']}"
     assert 45.0 <= fmt["metrics"]["duration_sec"] <= 60.0
 
     loud = check_loudnorm(video_path)
-    assert loud["passed"] is True, f"Loudness inválido en tutorial: {loud['failures']}"
+    assert loud["passed"] is True, f"Loudness inválido en {video_path}: {loud['failures']}"
 
     with open(timeline_path, "r", encoding="utf-8") as f:
         tl = json.load(f)
@@ -135,12 +147,12 @@ def test_easy_onset_tutorial_video_and_timeline():
 
     for evt in events:
         combined = f"{evt.get('subtitle', '')} {evt.get('active_word', '')}".lower()
-        assert "hhh" not in combined and "hhho" not in combined, f"H pronunciada detectada en {evt.get('id')}: {combined}"
+        assert "hhh" not in combined and "hhho" not in combined and "ooola" not in combined, (
+            f"Respelling o H pronunciada detectada en {slug}/{evt.get('id')}: {combined}"
+        )
 
     say_events = [evt for evt in events if evt.get("mode") == "practice_say"]
     assert len(say_events) == 3
-    assert all(str(evt.get("active_word", "")).lower() == "ooola" for evt in say_events)
 
     imitate_events = [evt for evt in events if evt.get("mode") == "practice_imitate"]
     assert len(imitate_events) == 3
-    assert all("ooola" in str(evt.get("subtitle", "")).lower() for evt in imitate_events)

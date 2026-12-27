@@ -1904,3 +1904,15 @@
   - `/` (Catálogo y Estación de Práctica): badge `🎓 + Tutorial 46.56 s` en la tarjeta de Inicio Vocal Suave y selector accesible en `TechniqueVideoModal` para alternar entre `Demostración rápida (9.36 s)` y `Tutorial principiantes (46.56 s)`.
   - `public/sw.js`: precache offline de `easy-onset_tutorial.mp4` y `easy-onset_tutorial_portada.webp`.
 - **[2026-12-26 19:21:56]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_syllable-timed-speech_production.md))
+
+---
+
+## [2026-12-27] Coherencia 7/7 en Dos Versiones + Auditoría ASR Integral de los 14 Videos
+
+- **Generador Modular (scripts/generate_technique_tutorials.py):** Creado generador paramétrico con guiones clínicos independientes (46–48 s, 5 fases, español simple sin castigo, Pillow TrueType UTF-8, SadTalker -> 30 FPS -> Wav2Lip GAN -> 25 FPS -> GFPGAN 2x, atrim para compensación negativa y sellado labial validado) para las 6 técnicas faltantes.
+- **Auditoría ASR (openai/whisper-small) sobre los 14 MP4 finales:**
+  - Las **7 demostraciones de estación (*_avatar_final.mp4)** pasaron limpias sin deletreos ni respellings fuera de diccionario.
+  - En **easy-onset_tutorial.mp4**, la auditoría ASR detectó deletreo por ooola. Se corrigió scripts/generate_easy_onset_tutorial.py usando Hola con prosody rate=60%, se añadió atrim en _shift, y se recertificó (46.40 s, 1,737,819 B, LSE-D 9.568, LSE-C 2.004, offset -40 ms, r +0.544).
+  - Los **6 nuevos tutoriales** pasaron ASR y Quality Gate en la iteración 1 (syllable-timed-speech 46.12 s, light-contact 46.16 s, prolonged-speech 47.08 s, box-breathing 47.36 s, pull-out 46.84 s, cancellation 46.16 s).
+- **Enlace en UI & Offline PWA:** Actualizados src/lib/clinicalTechniques.ts, src/app/techniques/[slug]/page.tsx, public/sw.js (cadensa-v2.6.0 con 14 MP4 y 14 WebP), pruebas en tests/python/test_production_avatar_videos.py, src/app/techniques/page.test.tsx, src/components/TechniqueVideoModal.test.tsx y features/catalog_home_navigation.feature.
+- **[2026-12-27 08:16:32]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-27_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-27_syllable-timed-speech_production.md))

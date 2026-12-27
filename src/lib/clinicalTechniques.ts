@@ -52,6 +52,8 @@ export interface ClinicalTechnique {
   tutorialVideoUrl?: string;
   tutorialThumbnailUrl?: string;
   tutorialDurationLabel?: string;
+  tutorialDurationIso?: string;
+  tutorialSummary?: string;
 }
 
 export interface TechniqueFamily {
@@ -139,6 +141,13 @@ export const CLINICAL_TECHNIQUES: Record<TechniqueId, ClinicalTechnique> = {
     recommendedCategory: 'todas',
     videoUrl: '/media/techniques/syllable-timed-speech_avatar_final.mp4',
     thumbnailUrl: '/media/techniques/syllable-timed-speech_portada.webp',
+    videoDurationLabel: '7.48 s',
+    tutorialVideoUrl: '/media/techniques/syllable-timed-speech_tutorial.mp4',
+    tutorialThumbnailUrl: '/media/techniques/syllable-timed-speech_tutorial_portada.webp',
+    tutorialDurationLabel: '46.12 s',
+    tutorialDurationIso: 'PT46S',
+    tutorialSummary:
+      '¿Es tu primera vez con Habla Rítmica Silábica? Aprende paso a paso en 46.12 s: qué es, contraste entre hablar apurado y ritmo parejo, cuatro pasos con tiempos visibles y tres repeticiones de «ca-mi-na-mos» al pulso, sin prisa ni castigos.',
   },
 
   easy_onset: {
@@ -192,7 +201,10 @@ export const CLINICAL_TECHNIQUES: Record<TechniqueId, ClinicalTechnique> = {
     videoDurationLabel: '9.36 s',
     tutorialVideoUrl: '/media/techniques/easy-onset_tutorial.mp4',
     tutorialThumbnailUrl: '/media/techniques/easy-onset_tutorial_portada.webp',
-    tutorialDurationLabel: '46.56 s',
+    tutorialDurationLabel: '46.40 s',
+    tutorialDurationIso: 'PT46S',
+    tutorialSummary:
+      '¿Es tu primera vez con Inicio Vocal Suave? Aprende paso a paso en 46.40 s: qué es, contraste entre golpe duro e inicio suave, cuatro pasos con tiempos visibles y tres repeticiones suaves de «Hola» para imitar sin prisa ni castigos.',
   },
 
   light_contact: {
@@ -243,6 +255,13 @@ export const CLINICAL_TECHNIQUES: Record<TechniqueId, ClinicalTechnique> = {
     recommendedCategory: 'diadococinesia',
     videoUrl: '/media/techniques/light-contact_avatar_final.mp4',
     thumbnailUrl: '/media/techniques/light-contact_portada.webp',
+    videoDurationLabel: '7.48 s',
+    tutorialVideoUrl: '/media/techniques/light-contact_tutorial.mp4',
+    tutorialThumbnailUrl: '/media/techniques/light-contact_tutorial_portada.webp',
+    tutorialDurationLabel: '46.16 s',
+    tutorialDurationIso: 'PT46S',
+    tutorialSummary:
+      '¿Es tu primera vez con Contacto Ligero? Aprende paso a paso en 46.16 s: qué es, contraste entre apretar los labios y toque de pluma, cuatro pasos con tiempos visibles y tres repeticiones suaves de «puerta» sin presionar ni castigos.',
   },
 
   prolonged_speech: {
@@ -293,6 +312,13 @@ export const CLINICAL_TECHNIQUES: Record<TechniqueId, ClinicalTechnique> = {
     recommendedCategory: 'vocales',
     videoUrl: '/media/techniques/prolonged-speech_avatar_final.mp4',
     thumbnailUrl: '/media/techniques/prolonged-speech_portada.webp',
+    videoDurationLabel: '9.16 s',
+    tutorialVideoUrl: '/media/techniques/prolonged-speech_tutorial.mp4',
+    tutorialThumbnailUrl: '/media/techniques/prolonged-speech_tutorial_portada.webp',
+    tutorialDurationLabel: '47.08 s',
+    tutorialDurationIso: 'PT47S',
+    tutorialSummary:
+      '¿Es tu primera vez con Habla Prolongada? Aprende paso a paso en 47.08 s: qué es, contraste entre voz cortada y voz continua, cuatro pasos con tiempos visibles y tres repeticiones unidas de «Hola, cómo estás» sin cortes ni castigos.',
   },
 
   box_breathing: {
@@ -343,6 +369,13 @@ export const CLINICAL_TECHNIQUES: Record<TechniqueId, ClinicalTechnique> = {
     recommendedCategory: 'todas',
     videoUrl: '/media/techniques/box-breathing_avatar_final.mp4',
     thumbnailUrl: '/media/techniques/box-breathing_portada.webp',
+    videoDurationLabel: '16.00 s',
+    tutorialVideoUrl: '/media/techniques/box-breathing_tutorial.mp4',
+    tutorialThumbnailUrl: '/media/techniques/box-breathing_tutorial_portada.webp',
+    tutorialDurationLabel: '47.36 s',
+    tutorialDurationIso: 'PT47S',
+    tutorialSummary:
+      '¿Es tu primera vez con Respiración Cuadrada? Aprende paso a paso en 47.36 s: qué es, contraste entre respiración rápida en pecho y aire tranquilo al abdomen, los cuatro lados de 4 segundos y un ciclo guiado en calma sin castigos.',
   },
 
   pull_out: {
@@ -393,6 +426,13 @@ export const CLINICAL_TECHNIQUES: Record<TechniqueId, ClinicalTechnique> = {
     recommendedCategory: 'frases_complejas',
     videoUrl: '/media/techniques/pull-out_avatar_final.mp4',
     thumbnailUrl: '/media/techniques/pull-out_portada.webp',
+    videoDurationLabel: '9.36 s',
+    tutorialVideoUrl: '/media/techniques/pull-out_tutorial.mp4',
+    tutorialThumbnailUrl: '/media/techniques/pull-out_tutorial_portada.webp',
+    tutorialDurationLabel: '46.84 s',
+    tutorialDurationIso: 'PT47S',
+    tutorialSummary:
+      '¿Es tu primera vez con Salida Suave (Pull-Out)? Aprende paso a paso en 46.84 s: qué es, contraste entre empujar el bloqueo y aflojar la tensión, cuatro pasos claros y tres repeticiones deslizadas de «tiempo» sin forzar ni castigos.',
   },
 
   cancellation: {
@@ -443,6 +483,13 @@ export const CLINICAL_TECHNIQUES: Record<TechniqueId, ClinicalTechnique> = {
     recommendedCategory: 'frases_complejas',
     videoUrl: '/media/techniques/cancellation_avatar_final.mp4',
     thumbnailUrl: '/media/techniques/cancellation_portada.webp',
+    videoDurationLabel: '9.56 s',
+    tutorialVideoUrl: '/media/techniques/cancellation_tutorial.mp4',
+    tutorialThumbnailUrl: '/media/techniques/cancellation_tutorial_portada.webp',
+    tutorialDurationLabel: '46.16 s',
+    tutorialDurationIso: 'PT46S',
+    tutorialSummary:
+      '¿Es tu primera vez con Cancelación Consciente? Aprende paso a paso en 46.16 s: qué es, contraste entre seguir apurado tras trabarte y hacer una pausa de 2 segundos, cuatro pasos y tres repeticiones en calma de «camino» sin castigos.',
   },
 };
 

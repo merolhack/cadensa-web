@@ -1,5 +1,5 @@
-// Cadensa Progressive Web App (PWA) Service Worker v2.5.0
-const CACHE_NAME = 'cadensa-v2.5.0';
+// Cadensa Progressive Web App (PWA) Service Worker v2.6.0
+const CACHE_NAME = 'cadensa-v2.6.0';
 
 const STATIC_ASSETS = [
   '/',
@@ -9,27 +9,39 @@ const STATIC_ASSETS = [
   '/icons/icon-512x512.png',
   '/icons/icon-maskable-192x192.png',
   '/icons/icon-maskable-512x512.png',
-  // Portadas WebP de las 7 técnicas fonoaudiológicas
+  // Portadas WebP de las 7 técnicas fonoaudiológicas (estación + tutorial)
   '/media/techniques/syllable-timed-speech_portada.webp',
+  '/media/techniques/syllable-timed-speech_tutorial_portada.webp',
   '/media/techniques/easy-onset_portada.webp',
   '/media/techniques/easy-onset_tutorial_portada.webp',
   '/media/techniques/light-contact_portada.webp',
+  '/media/techniques/light-contact_tutorial_portada.webp',
   '/media/techniques/prolonged-speech_portada.webp',
+  '/media/techniques/prolonged-speech_tutorial_portada.webp',
   '/media/techniques/box-breathing_portada.webp',
+  '/media/techniques/box-breathing_tutorial_portada.webp',
   '/media/techniques/pull-out_portada.webp',
+  '/media/techniques/pull-out_tutorial_portada.webp',
   '/media/techniques/cancellation_portada.webp',
+  '/media/techniques/cancellation_tutorial_portada.webp',
 ];
 
-// Videos clínicos institucionales precacheados o en demanda offline
+// Videos clínicos institucionales precacheados o en demanda offline (14 MP4: 7 estaciones + 7 tutoriales)
 const CLINICAL_MEDIA = [
   '/media/techniques/syllable-timed-speech_avatar_final.mp4',
+  '/media/techniques/syllable-timed-speech_tutorial.mp4',
   '/media/techniques/easy-onset_avatar_final.mp4',
   '/media/techniques/easy-onset_tutorial.mp4',
   '/media/techniques/light-contact_avatar_final.mp4',
+  '/media/techniques/light-contact_tutorial.mp4',
   '/media/techniques/prolonged-speech_avatar_final.mp4',
+  '/media/techniques/prolonged-speech_tutorial.mp4',
   '/media/techniques/box-breathing_avatar_final.mp4',
+  '/media/techniques/box-breathing_tutorial.mp4',
   '/media/techniques/pull-out_avatar_final.mp4',
+  '/media/techniques/pull-out_tutorial.mp4',
   '/media/techniques/cancellation_avatar_final.mp4',
+  '/media/techniques/cancellation_tutorial.mp4',
 ];
 
 self.addEventListener('install', (event) => {

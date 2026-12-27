@@ -1,0 +1,379 @@
+{
+  "slug": "prolonged-speech_tutorial",
+  "tts_mode": "tutorial",
+  "tts_engine": "gcp_neural2",
+  "voice": "es-US-Neural2-B",
+  "total_duration": 47.184,
+  "breathing_intervals": [
+    [
+      0.0,
+      2.0
+    ]
+  ],
+  "audio_48k_path": "public/media/audio\\prolonged-speech_tutorial_sample_48k.wav",
+  "events": [
+    {
+      "id": "prep_breathing",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "prep",
+      "start": 0.0,
+      "end": 2.0,
+      "subtitle": "Respira hondo y relaja los hombros antes de empezar.",
+      "active_word": "Preparación · 2 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p1_intro",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "intro",
+      "start": 2.0,
+      "end": 6.464,
+      "subtitle": "El habla prolongada es alargar las vocales y unir las palabras en un hilo suave.",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p1_intro_pause",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "intro",
+      "start": 6.464,
+      "end": 6.714,
+      "subtitle": "El habla prolongada es alargar las vocales y unir las palabras en un hilo suave.",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_contrast_lead",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "contrast_intro",
+      "start": 6.714,
+      "end": 8.603,
+      "subtitle": "Esto evitamos, cortar el aire:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_contrast_lead_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "contrast_intro",
+      "start": 8.603,
+      "end": 8.753,
+      "subtitle": "Esto evitamos, cortar el aire:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_avoid_hard",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "avoid",
+      "start": 8.753,
+      "end": 10.024,
+      "subtitle": "«¡Hola! ¿Cómo estás?» — Ejemplo a evitar: cortar la voz entre palabras.",
+      "active_word": "Voz cortada",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_avoid_hard_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "avoid",
+      "start": 10.024,
+      "end": 10.374,
+      "subtitle": "«¡Hola! ¿Cómo estás?» — Ejemplo a evitar: cortar la voz entre palabras.",
+      "active_word": "Voz cortada",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_lead",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle_intro",
+      "start": 10.374,
+      "end": 11.613,
+      "subtitle": "Ahora en voz continua:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_lead_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle_intro",
+      "start": 11.613,
+      "end": 11.763,
+      "subtitle": "Ahora en voz continua:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_demo",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle",
+      "start": 11.763,
+      "end": 13.525,
+      "subtitle": "«Hola, cómo estás» — Vocales largas y palabras unidas.",
+      "active_word": "Hola, cómo estás",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_demo_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle",
+      "start": 13.525,
+      "end": 13.925,
+      "subtitle": "«Hola, cómo estás» — Vocales largas y palabras unidas.",
+      "active_word": "Hola, cómo estás",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step1",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_1",
+      "start": 13.925,
+      "end": 17.332,
+      "subtitle": "Cuatro pasos. Uno: inhala suave dos segundos.",
+      "active_word": "1. Inhala · 2 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step1_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_1",
+      "start": 17.332,
+      "end": 18.182,
+      "subtitle": "Cuatro pasos. Uno: inhala suave dos segundos.",
+      "active_word": "1. Inhala · 2 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step2",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_2",
+      "start": 18.182,
+      "end": 20.65,
+      "subtitle": "Dos: estira un poco la primera vocal.",
+      "active_word": "2. Alarga vocal",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step2_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_2",
+      "start": 20.65,
+      "end": 21.4,
+      "subtitle": "Dos: estira un poco la primera vocal.",
+      "active_word": "2. Alarga vocal",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step3",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_3",
+      "start": 21.4,
+      "end": 23.536,
+      "subtitle": "Tres: une una palabra con la otra.",
+      "active_word": "3. Une palabras",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step3_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_3",
+      "start": 23.536,
+      "end": 23.786,
+      "subtitle": "Tres: une una palabra con la otra.",
+      "active_word": "3. Une palabras",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step4",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_4",
+      "start": 23.786,
+      "end": 25.912,
+      "subtitle": "Cuatro: sostén el hilo hasta el final.",
+      "active_word": "4. Hilo continuo",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step4_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_4",
+      "start": 25.912,
+      "end": 26.262,
+      "subtitle": "Cuatro: sostén el hilo hasta el final.",
+      "active_word": "4. Hilo continuo",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_intro",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 26.262,
+      "end": 28.518,
+      "subtitle": "Practiquemos tres veces. Primera:",
+      "active_word": "Repetición 1/3",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_intro_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 28.518,
+      "end": 28.668,
+      "subtitle": "Practiquemos tres veces. Primera:",
+      "active_word": "Repetición 1/3",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_rep1",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 28.668,
+      "end": 30.43,
+      "subtitle": "«Hola, cómo estás» — Sin cortar el aire entre palabras.",
+      "active_word": "Hola, cómo estás",
+      "rep_num": 1
+    },
+    {
+      "id": "p4_rep1_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 30.43,
+      "end": 32.23,
+      "subtitle": "Tu turno: repite «Hola, cómo estás» unido (1 de 3).",
+      "active_word": "Tu turno (1/3)",
+      "rep_num": 1
+    },
+    {
+      "id": "p4_rep2_lead",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 32.23,
+      "end": 32.895,
+      "subtitle": "Segunda:",
+      "active_word": "Repetición 2/3",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2_lead_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 32.895,
+      "end": 32.995,
+      "subtitle": "Segunda:",
+      "active_word": "Repetición 2/3",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 32.995,
+      "end": 34.756,
+      "subtitle": "«Hola, cómo estás» — Vocales suaves y continuas.",
+      "active_word": "Hola, cómo estás",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 34.756,
+      "end": 36.556,
+      "subtitle": "Tu turno: repite «Hola, cómo estás» suave (2 de 3).",
+      "active_word": "Tu turno (2/3)",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep3_lead",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 36.556,
+      "end": 37.151,
+      "subtitle": "Tercera:",
+      "active_word": "Repetición 3/3",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3_lead_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 37.151,
+      "end": 37.251,
+      "subtitle": "Tercera:",
+      "active_word": "Repetición 3/3",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 37.251,
+      "end": 39.012,
+      "subtitle": "«Hola, cómo estás» — Un solo hilo tranquilo.",
+      "active_word": "Hola, cómo estás",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 39.012,
+      "end": 40.812,
+      "subtitle": "Tu turno: última repetición «Hola, cómo estás» (3 de 3).",
+      "active_word": "Tu turno (3/3)",
+      "rep_num": 3
+    },
+    {
+      "id": "p5_closing",
+      "phase_index": 5,
+      "phase_label": "5. Cierre",
+      "mode": "closing",
+      "start": 40.812,
+      "end": 46.284,
+      "subtitle": "Practica 5 frases al día. Si cortas el aire, retoma el hilo suave, sin castigo.",
+      "active_word": "5 frases · Voz continua",
+      "rep_num": 0
+    },
+    {
+      "id": "p5_closing_pause",
+      "phase_index": 5,
+      "phase_label": "5. Cierre",
+      "mode": "closing",
+      "start": 46.284,
+      "end": 47.184,
+      "subtitle": "Practica 5 frases al día. Si cortas el aire, retoma el hilo suave, sin castigo.",
+      "active_word": "5 frases · Voz continua",
+      "rep_num": 0
+    }
+  ]
+}

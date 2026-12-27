@@ -1,0 +1,379 @@
+{
+  "slug": "box-breathing_tutorial",
+  "tts_mode": "tutorial",
+  "tts_engine": "gcp_neural2",
+  "voice": "es-US-Neural2-B",
+  "total_duration": 47.427,
+  "breathing_intervals": [
+    [
+      0.0,
+      2.0
+    ]
+  ],
+  "audio_48k_path": "public/media/audio\\box-breathing_tutorial_sample_48k.wav",
+  "events": [
+    {
+      "id": "prep_breathing",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "prep",
+      "start": 0.0,
+      "end": 2.0,
+      "subtitle": "Respira hondo y relaja los hombros antes de empezar.",
+      "active_word": "Preparación · 2 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p1_intro",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "intro",
+      "start": 2.0,
+      "end": 7.178,
+      "subtitle": "La respiración cuadrada calma los nervios y relaja la garganta en cuatro tiempos iguales.",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p1_intro_pause",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "intro",
+      "start": 7.178,
+      "end": 7.428,
+      "subtitle": "La respiración cuadrada calma los nervios y relaja la garganta en cuatro tiempos iguales.",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_contrast_lead",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "contrast_intro",
+      "start": 7.428,
+      "end": 8.425,
+      "subtitle": "Esto evitamos:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_contrast_lead_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "contrast_intro",
+      "start": 8.425,
+      "end": 8.575,
+      "subtitle": "Esto evitamos:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_avoid_hard",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "avoid",
+      "start": 8.575,
+      "end": 10.942,
+      "subtitle": "Respirar rápido arriba del pecho aprieta la garganta.",
+      "active_word": "Pecho tenso",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_avoid_hard_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "avoid",
+      "start": 10.942,
+      "end": 11.292,
+      "subtitle": "Respirar rápido arriba del pecho aprieta la garganta.",
+      "active_word": "Pecho tenso",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_lead",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle_intro",
+      "start": 11.292,
+      "end": 12.078,
+      "subtitle": "Mejor así:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_lead_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle_intro",
+      "start": 12.078,
+      "end": 12.228,
+      "subtitle": "Mejor así:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_demo",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle",
+      "start": 12.228,
+      "end": 15.088,
+      "subtitle": "Aire lento hacia el abdomen para soltar los hombros.",
+      "active_word": "Abdomen relajado",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_demo_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle",
+      "start": 15.088,
+      "end": 15.438,
+      "subtitle": "Aire lento hacia el abdomen para soltar los hombros.",
+      "active_word": "Abdomen relajado",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step1",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_1",
+      "start": 15.438,
+      "end": 19.313,
+      "subtitle": "Cuatro lados. Uno: inhala por la nariz cuatro segundos.",
+      "active_word": "1. Inhala · 4 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step1_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_1",
+      "start": 19.313,
+      "end": 20.063,
+      "subtitle": "Cuatro lados. Uno: inhala por la nariz cuatro segundos.",
+      "active_word": "1. Inhala · 4 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step2",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_2",
+      "start": 20.063,
+      "end": 22.883,
+      "subtitle": "Dos: mantén sin apretar cuatro segundos.",
+      "active_word": "2. Mantén · 4 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step2_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_2",
+      "start": 22.883,
+      "end": 23.533,
+      "subtitle": "Dos: mantén sin apretar cuatro segundos.",
+      "active_word": "2. Mantén · 4 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step3",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_3",
+      "start": 23.533,
+      "end": 26.05,
+      "subtitle": "Tres: exhala lento cuatro segundos.",
+      "active_word": "3. Exhala · 4 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step3_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_3",
+      "start": 26.05,
+      "end": 26.3,
+      "subtitle": "Tres: exhala lento cuatro segundos.",
+      "active_word": "3. Exhala · 4 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step4",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_4",
+      "start": 26.3,
+      "end": 28.564,
+      "subtitle": "Cuatro: descansa cuatro segundos.",
+      "active_word": "4. Descansa · 4 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step4_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_4",
+      "start": 28.564,
+      "end": 28.914,
+      "subtitle": "Cuatro: descansa cuatro segundos.",
+      "active_word": "4. Descansa · 4 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_intro",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 28.914,
+      "end": 31.665,
+      "subtitle": "Hagamos juntos un ciclo guiado. Primero:",
+      "active_word": "Paso 1/3",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_intro_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 31.665,
+      "end": 31.815,
+      "subtitle": "Hagamos juntos un ciclo guiado. Primero:",
+      "active_word": "Paso 1/3",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_rep1",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 31.815,
+      "end": 32.832,
+      "subtitle": "«Inhala suave» — Llena el abdomen sin subir hombros.",
+      "active_word": "Inhala suave",
+      "rep_num": 1
+    },
+    {
+      "id": "p4_rep1_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 32.832,
+      "end": 34.632,
+      "subtitle": "Tu turno: inhala lento por la nariz (1 de 3).",
+      "active_word": "Tu turno (1/3)",
+      "rep_num": 1
+    },
+    {
+      "id": "p4_rep2_lead",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 34.632,
+      "end": 35.273,
+      "subtitle": "Segundo:",
+      "active_word": "Paso 2/3",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2_lead_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 35.273,
+      "end": 35.373,
+      "subtitle": "Segundo:",
+      "active_word": "Paso 2/3",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 35.373,
+      "end": 36.612,
+      "subtitle": "«Mantén tranquilo» — Sostén el aire sin apretar la garganta.",
+      "active_word": "Mantén tranquilo",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 36.612,
+      "end": 38.412,
+      "subtitle": "Tu turno: sostén con el cuerpo suelto (2 de 3).",
+      "active_word": "Tu turno (2/3)",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep3_lead",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 38.412,
+      "end": 38.989,
+      "subtitle": "Tercero:",
+      "active_word": "Paso 3/3",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3_lead_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 38.989,
+      "end": 39.089,
+      "subtitle": "Tercero:",
+      "active_word": "Paso 3/3",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 39.089,
+      "end": 40.151,
+      "subtitle": "«Exhala lento» — Suelta el aire despacio y descansa.",
+      "active_word": "Exhala lento",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 40.151,
+      "end": 41.951,
+      "subtitle": "Tu turno: suelta el aire lento y descansa (3 de 3).",
+      "active_word": "Tu turno (3/3)",
+      "rep_num": 3
+    },
+    {
+      "id": "p5_closing",
+      "phase_index": 5,
+      "phase_label": "5. Cierre",
+      "mode": "closing",
+      "start": 41.951,
+      "end": 46.777,
+      "subtitle": "Haz 3 ciclos antes de hablar. Si te mareas, respira normal, sin castigo.",
+      "active_word": "3 ciclos · En calma",
+      "rep_num": 0
+    },
+    {
+      "id": "p5_closing_pause",
+      "phase_index": 5,
+      "phase_label": "5. Cierre",
+      "mode": "closing",
+      "start": 46.777,
+      "end": 47.427,
+      "subtitle": "Haz 3 ciclos antes de hablar. Si te mareas, respira normal, sin castigo.",
+      "active_word": "3 ciclos · En calma",
+      "rep_num": 0
+    }
+  ]
+}

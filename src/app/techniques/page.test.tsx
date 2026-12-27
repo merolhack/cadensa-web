@@ -66,14 +66,14 @@ describe('Technique Dynamic SEO Pages (/techniques/[slug]) - Unit Tests', () => 
     expect(screen.getAllByRole('link', { name: /iniciar práctica|comenzar práctica/i }).length).toBeGreaterThan(0);
   });
 
-  it('renderiza tanto la demostración rápida (9.36 s) como el tutorial para principiantes (46.56 s) en /techniques/easy-onset', async () => {
+  it('renderiza tanto la demostración rápida (9.36 s) como el tutorial para principiantes (46.40 s) en /techniques/easy-onset', async () => {
     const jsx = await TechniquePage({
       params: Promise.resolve({ slug: 'easy-onset' }),
     });
     render(jsx);
 
     expect(screen.getByText(/Demostración rápida \(9\.36 s\)/i)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /Tutorial para principiantes \(46\.56 s\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Tutorial para principiantes \(46\.40 s\)/i })).toBeInTheDocument();
 
     const demoVideo = screen.getByTitle(/Demostración clínica de Inicio Vocal Suave/i);
     expect(demoVideo).toHaveAttribute('src', '/media/techniques/easy-onset_avatar_final.mp4');
@@ -81,6 +81,22 @@ describe('Technique Dynamic SEO Pages (/techniques/[slug]) - Unit Tests', () => 
     const tutorialVideo = screen.getByTitle(/Tutorial para principiantes de Inicio Vocal Suave/i);
     expect(tutorialVideo).toHaveAttribute('src', '/media/techniques/easy-onset_tutorial.mp4');
     expect(tutorialVideo).toHaveAttribute('poster', '/media/techniques/easy-onset_tutorial_portada.webp');
+  });
+
+  it('las 7 páginas /techniques/[slug] renderizan tanto la demostración rápida como el tutorial para principiantes', async () => {
+    const params = generateStaticParams();
+    for (const { slug } of params) {
+      const jsx = await TechniquePage({
+        params: Promise.resolve({ slug }),
+      });
+      const { unmount } = render(jsx);
+      const demo = screen.getByTitle(/Demostración clínica de/i);
+      const tutorial = screen.getByTitle(/Tutorial para principiantes de/i);
+      expect(demo).toHaveAttribute('src', `/media/techniques/${slug}_avatar_final.mp4`);
+      expect(tutorial).toHaveAttribute('src', `/media/techniques/${slug}_tutorial.mp4`);
+      expect(tutorial).toHaveAttribute('poster', `/media/techniques/${slug}_tutorial_portada.webp`);
+      unmount();
+    }
   });
 
   it('llama a notFound() si el slug proporcionado no corresponde a ninguna técnica', async () => {

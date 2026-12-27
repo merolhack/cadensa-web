@@ -47,14 +47,16 @@ describe('PWA Manifest & Asset Verification', () => {
     expect(stat512.size).toBeGreaterThan(100);
   });
 
-  it('debe verificar la presencia del Service Worker en public/sw.js con la versión v2.5.0', () => {
+  it('debe verificar la presencia del Service Worker en public/sw.js con la versión v2.6.0 y los 14 videos', () => {
     const swPath = path.resolve(process.cwd(), 'public/sw.js');
     expect(fs.existsSync(swPath)).toBe(true);
 
     const swContent = fs.readFileSync(swPath, 'utf-8');
-    expect(swContent).toContain('cadensa-v2.5.0');
+    expect(swContent).toContain('cadensa-v2.6.0');
     expect(swContent).toContain('/media/techniques/syllable-timed-speech_avatar_final.mp4');
     expect(swContent).toContain('/media/techniques/box-breathing_avatar_final.mp4');
+    expect(swContent).toContain('/media/techniques/syllable-timed-speech_tutorial.mp4');
+    expect(swContent).toContain('/media/techniques/cancellation_tutorial.mp4');
   });
 
   it('debe definir id canónico y shortcuts PWA válidos para ?quick=60s, ?quick=challenge y ?quick=kids', () => {

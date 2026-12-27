@@ -22,5 +22,9 @@ Característica: Navegación de Página de Inicio, Catálogo de Técnicas y Moda
 
   Escenario: Acceso al tutorial para principiantes de Inicio Vocal Suave
     Dado que el usuario abre el modal de video de Inicio Vocal Suave
-    Entonces el modal debe distinguir entre "Demostración rápida (9.36 s)" y "Tutorial principiantes (46.56 s)"
+    Entonces el modal debe distinguir entre "Demostración rápida (9.36 s)" y "Tutorial principiantes (46.40 s)"
     Y la ficha de Inicio Vocal Suave debe referenciar el archivo "/media/techniques/easy-onset_tutorial.mp4" sin reemplazar la demostración corta
+
+  Escenario: Coherencia de dos versiones de video en las 7 técnicas clínicas
+    Dado que se consulta el catálogo maestro de 7 técnicas clínicas
+    Entonces las 7 técnicas deben contar con su demostración rápida y su tutorial para principiantes enlazados

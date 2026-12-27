@@ -1,0 +1,379 @@
+{
+  "slug": "pull-out_tutorial",
+  "tts_mode": "tutorial",
+  "tts_engine": "gcp_neural2",
+  "voice": "es-US-Neural2-B",
+  "total_duration": 46.899,
+  "breathing_intervals": [
+    [
+      0.0,
+      2.0
+    ]
+  ],
+  "audio_48k_path": "public/media/audio\\pull-out_tutorial_sample_48k.wav",
+  "events": [
+    {
+      "id": "prep_breathing",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "prep",
+      "start": 0.0,
+      "end": 2.0,
+      "subtitle": "Respira hondo y relaja los hombros antes de empezar.",
+      "active_word": "Preparación · 2 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p1_intro",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "intro",
+      "start": 2.0,
+      "end": 7.283,
+      "subtitle": "La salida suave es notar un bloqueo mientras hablas, aflojar la tensión y deslizar la palabra.",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p1_intro_pause",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "intro",
+      "start": 7.283,
+      "end": 7.533,
+      "subtitle": "La salida suave es notar un bloqueo mientras hablas, aflojar la tensión y deslizar la palabra.",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_contrast_lead",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "contrast_intro",
+      "start": 7.533,
+      "end": 9.61,
+      "subtitle": "Esto evitamos, empujar el bloqueo:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_contrast_lead_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "contrast_intro",
+      "start": 9.61,
+      "end": 9.76,
+      "subtitle": "Esto evitamos, empujar el bloqueo:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_avoid_hard",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "avoid",
+      "start": 9.76,
+      "end": 12.011,
+      "subtitle": "Empujar con fuerza contra el bloqueo solo aprieta más la garganta.",
+      "active_word": "Empujar (tensión)",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_avoid_hard_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "avoid",
+      "start": 12.011,
+      "end": 12.361,
+      "subtitle": "Empujar con fuerza contra el bloqueo solo aprieta más la garganta.",
+      "active_word": "Empujar (tensión)",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_lead",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle_intro",
+      "start": 12.361,
+      "end": 13.812,
+      "subtitle": "Ahora afloja y desliza:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_lead_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle_intro",
+      "start": 13.812,
+      "end": 13.962,
+      "subtitle": "Ahora afloja y desliza:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_demo",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle",
+      "start": 13.962,
+      "end": 14.647,
+      "subtitle": "«Tiempo» — Sueltas la presión sin parar y deslizas el sonido.",
+      "active_word": "Tiempo",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_demo_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle",
+      "start": 14.647,
+      "end": 15.047,
+      "subtitle": "«Tiempo» — Sueltas la presión sin parar y deslizas el sonido.",
+      "active_word": "Tiempo",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step1",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_1",
+      "start": 15.047,
+      "end": 18.409,
+      "subtitle": "Cuatro pasos. Uno: nota dónde se tensó la boca.",
+      "active_word": "1. Nota el bloqueo",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step1_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_1",
+      "start": 18.409,
+      "end": 19.559,
+      "subtitle": "Cuatro pasos. Uno: nota dónde se tensó la boca.",
+      "active_word": "1. Nota el bloqueo",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step2",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_2",
+      "start": 19.559,
+      "end": 21.426,
+      "subtitle": "Dos: quédate ahí sin empujar.",
+      "active_word": "2. Sin empujar",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step2_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_2",
+      "start": 21.426,
+      "end": 22.426,
+      "subtitle": "Dos: quédate ahí sin empujar.",
+      "active_word": "2. Sin empujar",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step3",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_3",
+      "start": 22.426,
+      "end": 25.245,
+      "subtitle": "Tres: afloja labios y lengua poco a poco.",
+      "active_word": "3. Afloja suave",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step3_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_3",
+      "start": 25.245,
+      "end": 25.495,
+      "subtitle": "Tres: afloja labios y lengua poco a poco.",
+      "active_word": "3. Afloja suave",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step4",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_4",
+      "start": 25.495,
+      "end": 27.843,
+      "subtitle": "Cuatro: desliza la voz hasta terminar.",
+      "active_word": "4. Desliza la voz",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step4_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_4",
+      "start": 27.843,
+      "end": 28.193,
+      "subtitle": "Cuatro: desliza la voz hasta terminar.",
+      "active_word": "4. Desliza la voz",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_intro",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 28.193,
+      "end": 31.061,
+      "subtitle": "Practiquemos tres veces con «tiempo». Primera:",
+      "active_word": "Repetición 1/3",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_intro_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 31.061,
+      "end": 31.21,
+      "subtitle": "Practiquemos tres veces con «tiempo». Primera:",
+      "active_word": "Repetición 1/3",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_rep1",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 31.21,
+      "end": 31.896,
+      "subtitle": "«Tiempo» — Afloja la lengua y desliza la palabra.",
+      "active_word": "Tiempo",
+      "rep_num": 1
+    },
+    {
+      "id": "p4_rep1_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 31.896,
+      "end": 33.696,
+      "subtitle": "Tu turno: repite «tiempo» aflojando la tensión (1 de 3).",
+      "active_word": "Tu turno (1/3)",
+      "rep_num": 1
+    },
+    {
+      "id": "p4_rep2_lead",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 33.696,
+      "end": 34.361,
+      "subtitle": "Segunda:",
+      "active_word": "Repetición 2/3",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2_lead_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 34.361,
+      "end": 34.461,
+      "subtitle": "Segunda:",
+      "active_word": "Repetición 2/3",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 34.461,
+      "end": 35.146,
+      "subtitle": "«Tiempo» — Sin retroceder ni forzar.",
+      "active_word": "Tiempo",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 35.146,
+      "end": 36.946,
+      "subtitle": "Tu turno: repite «tiempo» deslizando suave (2 de 3).",
+      "active_word": "Tu turno (2/3)",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep3_lead",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 36.946,
+      "end": 37.541,
+      "subtitle": "Tercera:",
+      "active_word": "Repetición 3/3",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3_lead_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 37.541,
+      "end": 37.641,
+      "subtitle": "Tercera:",
+      "active_word": "Repetición 3/3",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 37.641,
+      "end": 38.326,
+      "subtitle": "«Tiempo» — Sueltas y sigues adelante.",
+      "active_word": "Tiempo",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 38.326,
+      "end": 40.126,
+      "subtitle": "Tu turno: última repetición «tiempo» (3 de 3).",
+      "active_word": "Tu turno (3/3)",
+      "rep_num": 3
+    },
+    {
+      "id": "p5_closing",
+      "phase_index": 5,
+      "phase_label": "5. Cierre",
+      "mode": "closing",
+      "start": 40.126,
+      "end": 45.699,
+      "subtitle": "Practica 5 palabras al día. Cada vez que aflojas sin empujar, avanzas, sin castigo.",
+      "active_word": "5 palabras · Sin empujar",
+      "rep_num": 0
+    },
+    {
+      "id": "p5_closing_pause",
+      "phase_index": 5,
+      "phase_label": "5. Cierre",
+      "mode": "closing",
+      "start": 45.699,
+      "end": 46.899,
+      "subtitle": "Practica 5 palabras al día. Cada vez que aflojas sin empujar, avanzas, sin castigo.",
+      "active_word": "5 palabras · Sin empujar",
+      "rep_num": 0
+    }
+  ]
+}

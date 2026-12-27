@@ -142,7 +142,7 @@ describe('TechniqueVideoModal Component - Unit Tests', () => {
     expect(onReportIssue).toHaveBeenCalledWith(technique);
   });
 
-  it('permite alternar entre demostración rápida (9.36 s) y tutorial para principiantes (46.56 s) en Inicio Vocal Suave', () => {
+  it('permite alternar entre demostración rápida (9.36 s) y tutorial para principiantes (46.40 s) en Inicio Vocal Suave', () => {
     render(
       <TechniqueVideoModal
         technique={technique}
@@ -153,7 +153,7 @@ describe('TechniqueVideoModal Component - Unit Tests', () => {
     );
 
     const demoBtn = screen.getByRole('button', { name: /Demostración rápida \(9\.36 s\)/i });
-    const tutorialBtn = screen.getByRole('button', { name: /Tutorial principiantes \(46\.56 s\)/i });
+    const tutorialBtn = screen.getByRole('button', { name: /Tutorial principiantes \(46\.40 s\)/i });
     expect(demoBtn).toHaveAttribute('aria-pressed', 'true');
     expect(tutorialBtn).toHaveAttribute('aria-pressed', 'false');
 
@@ -169,5 +169,21 @@ describe('TechniqueVideoModal Component - Unit Tests', () => {
 
     const videoEl = screen.getByRole('dialog').querySelector('video');
     expect(videoEl).toHaveAttribute('src', '/media/techniques/easy-onset_tutorial.mp4');
+  });
+
+  it('muestra selector de demostración rápida y tutorial para principiantes en las 7 técnicas', () => {
+    for (const tech of Object.values(CLINICAL_TECHNIQUES)) {
+      const { unmount } = render(
+        <TechniqueVideoModal
+          technique={tech}
+          isOpen={true}
+          onClose={vi.fn()}
+          onStartPractice={vi.fn()}
+        />
+      );
+      expect(screen.getByRole('button', { name: /Demostración rápida/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Tutorial principiantes/i })).toBeInTheDocument();
+      unmount();
+    }
   });
 });

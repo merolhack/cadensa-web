@@ -1,0 +1,379 @@
+{
+  "slug": "syllable-timed-speech_tutorial",
+  "tts_mode": "tutorial",
+  "tts_engine": "gcp_neural2",
+  "voice": "es-US-Neural2-B",
+  "total_duration": 46.19,
+  "breathing_intervals": [
+    [
+      0.0,
+      2.0
+    ]
+  ],
+  "audio_48k_path": "public/media/audio\\syllable-timed-speech_tutorial_sample_48k.wav",
+  "events": [
+    {
+      "id": "prep_breathing",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "prep",
+      "start": 0.0,
+      "end": 2.0,
+      "subtitle": "Respira hondo y relaja los hombros antes de empezar.",
+      "active_word": "Preparación · 2 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p1_intro",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "intro",
+      "start": 2.0,
+      "end": 6.683,
+      "subtitle": "El habla rítmica silábica da el mismo tiempo a cada sílaba, como pasos parejos.",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p1_intro_pause",
+      "phase_index": 1,
+      "phase_label": "1. Qué es",
+      "mode": "intro",
+      "start": 6.683,
+      "end": 6.933,
+      "subtitle": "El habla rítmica silábica da el mismo tiempo a cada sílaba, como pasos parejos.",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_contrast_lead",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "contrast_intro",
+      "start": 6.933,
+      "end": 8.834,
+      "subtitle": "Esto evitamos, hablar apurado:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_contrast_lead_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "contrast_intro",
+      "start": 8.834,
+      "end": 8.984,
+      "subtitle": "Esto evitamos, hablar apurado:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_avoid_hard",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "avoid",
+      "start": 8.984,
+      "end": 9.563,
+      "subtitle": "«¡Vamos ya!» — Ejemplo a evitar: correr y atropellar las sílabas.",
+      "active_word": "¡VAMOS YA! (apurado)",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_avoid_hard_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "avoid",
+      "start": 9.563,
+      "end": 9.913,
+      "subtitle": "«¡Vamos ya!» — Ejemplo a evitar: correr y atropellar las sílabas.",
+      "active_word": "¡VAMOS YA! (apurado)",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_lead",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle_intro",
+      "start": 9.913,
+      "end": 11.319,
+      "subtitle": "Ahora con ritmo parejo:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_lead_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle_intro",
+      "start": 11.319,
+      "end": 11.469,
+      "subtitle": "Ahora con ritmo parejo:",
+      "active_word": "",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_demo",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle",
+      "start": 11.469,
+      "end": 12.615,
+      "subtitle": "«Ca-mi-na-mos» — Cada sílaba dura lo mismo, sin correr.",
+      "active_word": "Ca-mi-na-mos",
+      "rep_num": 0
+    },
+    {
+      "id": "p2_gentle_demo_pause",
+      "phase_index": 2,
+      "phase_label": "2. Contraste",
+      "mode": "gentle",
+      "start": 12.615,
+      "end": 13.015,
+      "subtitle": "«Ca-mi-na-mos» — Cada sílaba dura lo mismo, sin correr.",
+      "active_word": "Ca-mi-na-mos",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step1",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_1",
+      "start": 13.015,
+      "end": 16.058,
+      "subtitle": "Cuatro pasos. Uno: elige un pulso lento.",
+      "active_word": "1. Pulso · 75 BPM",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step1_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_1",
+      "start": 16.058,
+      "end": 17.208,
+      "subtitle": "Cuatro pasos. Uno: elige un pulso lento.",
+      "active_word": "1. Pulso · 75 BPM",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step2",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_2",
+      "start": 17.208,
+      "end": 19.508,
+      "subtitle": "Dos: inhala suave dos segundos.",
+      "active_word": "2. Inhala · 2 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step2_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_2",
+      "start": 19.508,
+      "end": 20.508,
+      "subtitle": "Dos: inhala suave dos segundos.",
+      "active_word": "2. Inhala · 2 s",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step3",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_3",
+      "start": 20.508,
+      "end": 23.073,
+      "subtitle": "Tres: une cada sílaba con cada pulso.",
+      "active_word": "3. Sílaba y pulso",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step3_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_3",
+      "start": 23.073,
+      "end": 23.323,
+      "subtitle": "Tres: une cada sílaba con cada pulso.",
+      "active_word": "3. Sílaba y pulso",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step4",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_4",
+      "start": 23.323,
+      "end": 25.84,
+      "subtitle": "Cuatro: mantén tu voz uniforme y suave.",
+      "active_word": "4. Voz uniforme",
+      "rep_num": 0
+    },
+    {
+      "id": "p3_step4_pause",
+      "phase_index": 3,
+      "phase_label": "3. Pasos",
+      "mode": "step_4",
+      "start": 25.84,
+      "end": 26.19,
+      "subtitle": "Cuatro: mantén tu voz uniforme y suave.",
+      "active_word": "4. Voz uniforme",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_intro",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 26.19,
+      "end": 28.993,
+      "subtitle": "Practiquemos tres veces «caminamos». Primera:",
+      "active_word": "Repetición 1/3",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_intro_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 28.993,
+      "end": 29.143,
+      "subtitle": "Practiquemos tres veces «caminamos». Primera:",
+      "active_word": "Repetición 1/3",
+      "rep_num": 0
+    },
+    {
+      "id": "p4_rep1",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 29.143,
+      "end": 30.288,
+      "subtitle": "«Ca-mi-na-mos» — Cuatro sílabas del mismo tamaño.",
+      "active_word": "Ca-mi-na-mos",
+      "rep_num": 1
+    },
+    {
+      "id": "p4_rep1_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 30.288,
+      "end": 32.088,
+      "subtitle": "Tu turno: repite «ca-mi-na-mos» al pulso (1 de 3).",
+      "active_word": "Tu turno (1/3)",
+      "rep_num": 1
+    },
+    {
+      "id": "p4_rep2_lead",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 32.088,
+      "end": 32.753,
+      "subtitle": "Segunda:",
+      "active_word": "Repetición 2/3",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2_lead_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 32.753,
+      "end": 32.853,
+      "subtitle": "Segunda:",
+      "active_word": "Repetición 2/3",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 32.853,
+      "end": 33.998,
+      "subtitle": "«Ca-mi-na-mos» — Sin correr entre sílabas.",
+      "active_word": "Ca-mi-na-mos",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep2_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 33.998,
+      "end": 35.798,
+      "subtitle": "Tu turno: repite «ca-mi-na-mos» parejo (2 de 3).",
+      "active_word": "Tu turno (2/3)",
+      "rep_num": 2
+    },
+    {
+      "id": "p4_rep3_lead",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 35.798,
+      "end": 36.393,
+      "subtitle": "Tercera:",
+      "active_word": "Repetición 3/3",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3_lead_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_intro",
+      "start": 36.393,
+      "end": 36.493,
+      "subtitle": "Tercera:",
+      "active_word": "Repetición 3/3",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_say",
+      "start": 36.493,
+      "end": 37.639,
+      "subtitle": "«Ca-mi-na-mos» — Pasos tranquilos y parejos.",
+      "active_word": "Ca-mi-na-mos",
+      "rep_num": 3
+    },
+    {
+      "id": "p4_rep3_pause",
+      "phase_index": 4,
+      "phase_label": "4. Práctica",
+      "mode": "practice_imitate",
+      "start": 37.639,
+      "end": 39.439,
+      "subtitle": "Tu turno: última repetición «ca-mi-na-mos» (3 de 3).",
+      "active_word": "Tu turno (3/3)",
+      "rep_num": 3
+    },
+    {
+      "id": "p5_closing",
+      "phase_index": 5,
+      "phase_label": "5. Cierre",
+      "mode": "closing",
+      "start": 39.439,
+      "end": 44.99,
+      "subtitle": "Practica 5 frases al día. Si te apuras, detente y vuelve al pulso, sin castigo.",
+      "active_word": "5 frases · Sin apuro",
+      "rep_num": 0
+    },
+    {
+      "id": "p5_closing_pause",
+      "phase_index": 5,
+      "phase_label": "5. Cierre",
+      "mode": "closing",
+      "start": 44.99,
+      "end": 46.19,
+      "subtitle": "Practica 5 frases al día. Si te apuras, detente y vuelve al pulso, sin castigo.",
+      "active_word": "5 frases · Sin apuro",
+      "rep_num": 0
+    }
+  ]
+}

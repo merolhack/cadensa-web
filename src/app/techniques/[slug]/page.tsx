@@ -100,12 +100,14 @@ export default async function TechniquePage({ params }: PageProps) {
             {
               '@type': 'VideoObject',
               name: `Tutorial para Principiantes: ${technique.name}`,
-              description: `Guía paso a paso de 46.56 s para principiantes sobre cómo practicar ${technique.name}.`,
+              description:
+                technique.tutorialSummary ??
+                `Guía paso a paso de ${technique.tutorialDurationLabel ?? '46.40 s'} para principiantes sobre cómo practicar ${technique.name}.`,
               thumbnailUrl: [
                 `https://cadensa-web.pages.dev${technique.tutorialThumbnailUrl || '/media/techniques/easy-onset_tutorial_portada.webp'}`,
               ],
-              uploadDate: '2026-12-25T20:40:00Z',
-              duration: 'PT47S',
+              uploadDate: '2026-12-27T12:00:00Z',
+              duration: technique.tutorialDurationIso ?? 'PT47S',
               contentUrl: `https://cadensa-web.pages.dev${technique.tutorialVideoUrl}`,
               embedUrl: `${canonicalUrl}#tutorial-principiantes`,
             },
@@ -236,7 +238,8 @@ export default async function TechniquePage({ params }: PageProps) {
               </h2>
 
               <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                ¿Es tu primera vez con esta técnica? Aprende paso a paso en {technique.tutorialDurationLabel ?? '46.56 s'}: qué es, contraste entre golpe duro e inicio suave, cuatro pasos con tiempos visibles y tres repeticiones para imitar sin prisa ni castigos.
+                {technique.tutorialSummary ??
+                  `¿Es tu primera vez con esta técnica? Aprende paso a paso en ${technique.tutorialDurationLabel ?? '46.40 s'}: qué es, contraste práctico, cuatro pasos con tiempos visibles y repeticiones para imitar sin prisa ni castigos.`}
               </p>
 
               <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-cyan-500/30 bg-zinc-900 shadow-[0_0_30px_rgba(6,182,212,0.12)]">

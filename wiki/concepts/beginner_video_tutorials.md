@@ -1,36 +1,45 @@
 ---
-title: "Tutoriales Audiovisuales para Principiantes (Metodología Clínica y Técnica)"
+title: "Tutoriales Audiovisuales para Principiantes (Metodología Clínica y Coherencia 7/7)"
 category: "concepts"
-tags: [clinical, tutorials, easy-onset, video-generation, accessibility, non-punitive]
-last_updated: "2026-12-25"
+tags: [clinical, tutorials, video-generation, accessibility, non-punitive, asr-validation]
+last_updated: "2026-12-27"
 ---
 
-# Tutoriales Audiovisuales para Principiantes
+# Tutoriales Audiovisuales para Principiantes (Coherencia 7/7)
 
-## 1. Hallazgo Clínico-Pedagógico
-Los videos cortos de estación (`7.5–16.0 s`, como `easy-onset_avatar_final.mp4` de `9.36 s`) cumplen la función de **demostración rápida**, pero no bastan para que una persona principiante con tartamudez comprenda qué hacer con la respiración, la laringe y el volumen al practicar por primera vez.
+## 1. Hallazgo Clínico-Pedagógico y Coherencia en Dos Versiones
+Los videos cortos de estación (`7.48–16.00 s`) cumplen la función de **demostración rápida**, pero no bastan para que una persona principiante con tartamudez comprenda qué hacer con la respiración, la laringe y el volumen al practicar por primera vez.
 
-Para cubrir esa brecha sin reemplazar los videos de estación, se define un formato complementario de **tutorial guiado (`45–60 s`, óptimo `46–48 s`)** enfocado en enseñar paso a paso.
+Para cubrir esa brecha con coherencia total en toda la aplicación, las **7 técnicas clínicas** cuentan con **dos versiones certificadas y enlazadas** en `/techniques/<slug>`, en el modal de la Home (`TechniqueVideoModal.tsx`), en las tarjetas del catálogo (`TechniquesCatalogHome.tsx`) y en el Service Worker (`public/sw.js`):
+
+| Técnica (`slug`) | Estación (`*_avatar_final.mp4`) | Tutorial (`*_tutorial.mp4`) | Ejemplo Imitable (ASR Limpio) |
+|---|---|---|---|
+| `syllable-timed-speech` | `7.48 s` | `46.12 s` (`1.74 MB`) | `Caminamos.` (sílabas parejas) |
+| `easy-onset` | `9.36 s` | `46.40 s` (`1.70 MB`) | `Hola.` (inicio suave sin golpe duro) |
+| `light-contact` | `7.48 s` | `46.16 s` (`1.71 MB`) | `Puerta.` (roce de pluma) |
+| `prolonged-speech` | `9.16 s` | `47.08 s` (`1.74 MB`) | `Hola, cómo estás.` (hilo continuo) |
+| `box-breathing` | `16.00 s` | `47.36 s` (`1.77 MB`) | `Inhala suave / Mantén tranquilo / Exhala lento` |
+| `pull-out` | `9.36 s` | `46.84 s` (`1.73 MB`) | `Tiempo.` (aflojar y deslizar) |
+| `cancellation` | `9.56 s` | `46.16 s` (`1.71 MB`) | `Camino.` (pausa 2 s y repite suave) |
 
 ---
 
 ## 2. Estructura Obligatoria en 5 Fases (Español Llano, Sin Castigos)
-1. **Qué es (1 frase simple):** Explicar el mecanismo físico sin jerga clínica sin traducir (*"empezar a hablar con aire tibio, sin apretar la garganta"*).
-2. **Contraste breve no burlesco:** Mostrar lado a lado el *golpe duro* (marcado explícitamente como `EJEMPLO A EVITAR`) frente al *inicio suave* (`INICIO SUAVE · Aire + voz`), sin tono de burla.
-3. **Paso a paso con tiempos visibles:** Tarjetas numeradas con duración explícita (p. ej. `1. Inhala · 2 s`, `2. Suspiro · 1 s`, `3. Voz bajito`, `4. Voz normal`).
-4. **Ejemplo imitable × 3 con pausa:** Palabra concreta iniciada en vocal/aspiración suave (`hhho-la`) visible en tamaño focal justo cuando suena, seguida de una pausa cronometrada (`1.20 s`) con barra de turno para imitar junto al avatar.
-5. **Cierre sin castigo:** Meta diaria acotada (*"repite 5 veces, sin prisa"*) e instrucción explícita de autocuidado ante bloqueo (*"si te bloqueas, pausa y vuelve al suspiro, sin castigo"*).
+1. **Qué es (1 frase simple):** Explicar el mecanismo físico sin jerga clínica sin traducir.
+2. **Contraste breve no burlesco:** Mostrar lado a lado el patrón a evitar (`EJEMPLO A EVITAR`) frente a la ejecución recomendada (`FORMA RECOMENDADA`), sin tono de burla.
+3. **Paso a paso con tiempos visibles:** Tarjetas numeradas con duración explícita (`2 s`, `4 s`, `75 BPM`, etc.).
+4. **Ejemplo imitable × 3 con pausa:** Palabra o frase concreta visible en tamaño focal justo cuando suena, seguida de una pausa cronometrada (`1.80 s`) con barra de turno para imitar junto al avatar.
+5. **Cierre sin castigo:** Meta diaria acotada e instrucción explícita de autocuidado ante bloqueo (*"sin castigo"*).
 
 ---
 
-## 3. Estándares Visuales y de Compresión (`< 2.0 MB`)
-- **Tipografía UTF-8 real:** Renderizado del panel derecho con **Pillow TrueType** (`segoeui.ttf` / `segoeuib.ttf`) para preservar acentos españoles (`á, é, í, ó, ú, ñ, ¿, ¡`), evitando `cv2.putText` ASCII.
-- **Cero solapes ni cortes:** Zonas verticales fijas para barra de 5 fases, tarjeta didáctica, subtítulos con ajuste automático de línea (`_wrap_text`) y barra de progreso temporal.
-- **Presupuesto de duración vs bitrate:** Bajo el tope estricto de `2.0 MB` del Quality Gate (`1920×1080`, AAC `48 kHz`), una duración de **`46–48 s`** con audio mono `64 kbps` libera bitrate de video (`~265–310 kbps`) respecto a clips de `~59 s`.
-- **Alineación Wav2Lip 30 → 25 FPS:** Generar la base facial en reposo cerrado a `30 FPS` (`512×512`) para empatar `mel_idx_multiplier = 80./30` de `wav2lip_node.py` antes de re-muestrear a `25 FPS`.
+## 3. Reglas de Oro de TTS, ASR y Quality Gate
+- **Cero respellings fuera de diccionario en Google Cloud TTS (`es-US-Neural2-B`):** Prohibido usar `ooola`, `hhho-la`, `Hoooola` o letras separadas. En español la `H` es muda. Durante la auditoría ASR con `openai/whisper-small` se detectó que `ooola` en `easy-onset_tutorial.mp4` provocaba deletreo literal (`"Oh oh oh, el ea"` / `"O-O-L-A"`), por lo que se reemplazó por la palabra real `"Hola"` con `<prosody rate="60%" volume="-1dB">Hola.</prosody>` y se recertificó completo.
+- **Validación ASR obligatoria de los 14 MP4 finales:** Todo audio nuevo o editado debe transcribirse con `openai/whisper-small` antes y después del render para garantizar pronunciación continua y correspondencia 1:1 con subtítulos y tarjetas en pantalla.
+- **Tipografía UTF-8 y presupuesto `< 2.0 MB`:** Renderizado con **Pillow TrueType** (`segoeui.ttf` / `segoeuib.ttf`), duración `46–48 s`, SadTalker nativo → `30 FPS` → Wav2Lip GAN → `25 FPS` → GFPGAN 2×, sellado labial solo en reposo (`t ≤ 2.05 s`, `practice_imitate` y pausas `≥ 0.249 s` con `dark_thresh = 50`), y Quality Gate completo (`LSE-D ≤ 11.0`, `LSE-C ≥ 0.25`, `|offset_ms| ≤ 120`, `r ≥ +0.40`, `max_rest ≤ 8.0 px`, `LUFS -16 ± 1.5`, `TP ≤ -1.5 dBFS`).
 
 ---
 
 ## Referencias
 - [Pipeline de Generación de Video y Quality Gate](../architecture/video_generation_pipeline.md)
-- [Inicio Vocal Suave (Easy Onset)](easy_onset.md)
+- [Bitácora de Operaciones](../log.md)

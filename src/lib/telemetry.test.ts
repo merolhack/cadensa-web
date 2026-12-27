@@ -4,6 +4,8 @@ import {
   trackTechniqueViewed,
   trackVideoPlayed,
   trackPracticeStarted,
+  trackQuickPracticeStarted,
+  trackQuickPracticeCompleted,
   trackVideoPlaybackError,
   trackRuntimeError,
 } from './telemetry';
@@ -55,14 +57,37 @@ describe('Telemetry Service - Privacy-First & Zero Trust', () => {
     });
   });
 
-  it('helper trackVideoPlayed registra el estado del audio', () => {
-    const res = trackVideoPlayed('easy_onset', 'Inicio Vocal Suave', false);
+  it('helper trackVideoPlayed registra el estado del audio, variante y superficie', () => {
+    const res = trackVideoPlayed('easy_onset', 'Inicio Vocal Suave', false, 'tutorial', 'detail_page');
     expect(res.event).toBe('video_played');
     expect(res.properties).toEqual({
       techniqueId: 'easy_onset',
       techniqueName: 'Inicio Vocal Suave',
       isMuted: false,
+      video_variant: 'tutorial',
+      surface: 'detail_page',
     });
+  });
+
+  it('envía eventos sanitizados a window.gtag cuando está disponible sin PII ni datos de voz', () => {
+    const gtagMock = vi.fn();
+    (window as Window & { gtag?: (...args: unknown[]) => void }).gtag = gtagMock;
+
+    trackQuickPracticeStarted('quick_modal', 60);
+    trackQuickPracticeCompleted(60, 25);
+
+    expect(gtagMock).toHaveBeenCalledWith('event', 'quick_practice_started', {
+      source: 'quick_modal',
+      durationSec: 60,
+      non_interaction: false,
+    });
+    expect(gtagMock).toHaveBeenCalledWith('event', 'quick_practice_completed', {
+      durationSec: 60,
+      earnedXp: 25,
+      non_interaction: false,
+    });
+
+    delete (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
   });
 
   it('helper trackPracticeStarted registra el inicio de sesión', () => {

@@ -11,6 +11,8 @@ export type TelemetryEvent =
   | 'technique_viewed'
   | 'video_played'
   | 'practice_started'
+  | 'quick_practice_started'
+  | 'quick_practice_completed'
   | 'video_playback_error'
   | 'runtime_error';
 
@@ -90,7 +92,22 @@ export function trackEvent(event: TelemetryEvent, properties?: Record<string, un
     }
   }
 
-  // 2. Envío desatendido no bloqueante vía sendBeacon si existe endpoint configurado
+  // 2. Despacho directo a Google Analytics 4 (gtag) sin PII ni datos de voz
+  if (typeof window !== 'undefined') {
+    const w = window as Window & { gtag?: (...args: unknown[]) => void };
+    if (typeof w.gtag === 'function') {
+      try {
+        w.gtag('event', event, {
+          ...payload.properties,
+          non_interaction: false,
+        });
+      } catch {
+        // Ignorar errores de gtag sin afectar la UI
+      }
+    }
+  }
+
+  // 3. Envío desatendido no bloqueante vía sendBeacon si existe endpoint configurado
   if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
     const telemetryEndpoint = process.env.NEXT_PUBLIC_TELEMETRY_ENDPOINT;
     if (telemetryEndpoint) {
@@ -111,12 +128,32 @@ export function trackTechniqueViewed(techniqueId: string, techniqueName: string,
   return trackEvent('technique_viewed', { techniqueId, techniqueName, source });
 }
 
-export function trackVideoPlayed(techniqueId: string, techniqueName: string, isMuted: boolean) {
-  return trackEvent('video_played', { techniqueId, techniqueName, isMuted });
+export function trackVideoPlayed(
+  techniqueId: string,
+  techniqueName: string,
+  isMuted: boolean,
+  videoVariant: 'demo' | 'tutorial' = 'demo',
+  surface: 'modal' | 'detail_page' = 'modal'
+) {
+  return trackEvent('video_played', {
+    techniqueId,
+    techniqueName,
+    isMuted,
+    video_variant: videoVariant,
+    surface,
+  });
 }
 
 export function trackPracticeStarted(techniqueId: string, techniqueName: string) {
   return trackEvent('practice_started', { techniqueId, techniqueName });
+}
+
+export function trackQuickPracticeStarted(source: string = 'home', durationSec: number = 60) {
+  return trackEvent('quick_practice_started', { source, durationSec });
+}
+
+export function trackQuickPracticeCompleted(durationSec: number = 60, earnedXp: number = 25) {
+  return trackEvent('quick_practice_completed', { durationSec, earnedXp });
 }
 
 export function trackVideoPlaybackError(techniqueId: string, errorMessage?: string) {

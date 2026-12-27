@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { triggerHapticFeedback } from '@/lib/voiceDetection';
+import { trackQuickPracticeStarted, trackQuickPracticeCompleted } from '@/lib/telemetry';
 
 interface QuickStartExerciseProps {
   isOpen: boolean;
@@ -66,10 +67,28 @@ export const QuickStartExercise: React.FC<QuickStartExerciseProps> = ({
 
   const audioCtxRef = useRef<AudioContext | null>(null);
 
+  const unlockAudioContext = useCallback(() => {
+    try {
+      const AudioContextClass =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioContextClass();
+      }
+      if (audioCtxRef.current.state === 'suspended') {
+        audioCtxRef.current.resume().catch(() => {});
+      }
+    } catch {
+      // Ignorar silenciosamente si Web Audio no está disponible
+    }
+  }, []);
+
   const notifyComplete = useCallback((xp: number, duration: number) => {
     if (hapticActiveRef.current) {
       triggerHapticFeedback([35, 50, 35]);
     }
+    trackQuickPracticeCompleted(duration, xp);
     if (onComplete) onComplete(xp, duration);
     if (onCompleteSession) onCompleteSession(xp, duration);
   }, [onComplete, onCompleteSession]);
@@ -83,6 +102,7 @@ export const QuickStartExercise: React.FC<QuickStartExerciseProps> = ({
         setPrepSeconds((prev) => {
           if (prev <= 1) {
             setPhase('active');
+            trackQuickPracticeStarted('quick_modal', 60);
             return 0;
           }
           return prev - 1;
@@ -168,6 +188,7 @@ export const QuickStartExercise: React.FC<QuickStartExerciseProps> = ({
       aria-modal="true"
       aria-labelledby="quick-start-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-zinc-950/85 backdrop-blur-md animate-fade-in"
+      onPointerDown={unlockAudioContext}
     >
       <div className="relative w-full max-w-lg bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl overflow-hidden space-y-6 text-center">
         {/* Botón Cerrar */}

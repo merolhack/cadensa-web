@@ -138,3 +138,18 @@ related:
 | **3. Optimización PWA y Accesos Directos Móviles (Web App Manifest Shortcuts)** | `public/manifest.json`<br>`src/lib/pwaManifest.ts` | Agrega accesos directos en el icono de la app para "Iniciar Metrónomo" y "Frase de Desafío" directamente desde la pantalla de inicio del teléfono. | **P1 (Siguiente Sprint)** |
 | **4. Vinculación de Dominio Personalizado TLD y Activación AdSense** | Cloudflare DNS<br>`next.config.ts`<br>`public/_headers` | Transición de `cadensa-web.pages.dev` a dominio de marca personalizado para desbloquear indexación SEO de alta prioridad y aprobación formal en Google AdSense. | **P1 (Siguiente Sprint)** |
 | **5. Desensibilización Fóbica en Realidad Virtual WebXR** | `src/components/WebXRSimulator.tsx`<br>`src/app/simulador/page.tsx` | Exposición gradual en navegador a situaciones sociales reales con metrónomo háptico/auditivo de fondo. | **P2** |
+
+---
+
+## 5. Auditoría Real de Telemetría GA4 e Indexación GSC / Bing (2026-12-27)
+
+### 5.1 Eventos GA4 (Property `560646502`, ventana `2026-11-27` a `2026-12-27`)
+- **Eventos observados en API antes del ajuste:** `page_view` (371 / 242 usuarios), `session_start` (335 / 239), `first_visit` (236 / 236), `user_engagement` (48 / 48), `form_start` (26 / 26), `scroll` (25 / 20), `metronome_start` (10 / 3), `technique_select` (10 / 4), `metronome_stop` (8 / 2), `click` (3 / 2), `voice_tap_recorded` (1 / 1).
+- **Brecha corregida (2026-12-27):** `src/lib/telemetry.ts` no invocaba `window.gtag('event', ...)`. Se añadió despacho directo a `window.gtag` (sanitizado Zero-PII, sin voz), extendiendo `video_played` con `video_variant` (`demo` | `tutorial`) y `surface` (`modal` | `detail_page`, vía `TrackedTechniqueVideo.tsx`), más `quick_practice_started` y `quick_practice_completed` en `QuickStartExercise.tsx`.
+
+### 5.2 Estado de Indexación por Ruta (`/techniques/<slug>`, consultado `2026-12-27`)
+- **Google Search Console (`searchAnalytics` 2026-11-27..2026-12-27):** Solo `/` registra tráfico (`1` clic, `13` impresiones, `CTR 7.7%`, posición `7.6`).
+- **GSC URL Inspection API:**
+  - `/techniques/easy-onset`: **`Enviada e indexada`** (`INDEXING_ALLOWED`), último rastreo `2026-12-19T10:56:21Z`, Rich Result **`Vídeos: PASS`** (`VideoObject` detectado).
+  - `/techniques/syllable-timed-speech`, `light-contact`, `prolonged-speech`, `box-breathing`, `pull-out`, `cancellation`: **`Google no reconoce esta URL`** (`INDEXING_STATE_UNSPECIFIED`, `lastCrawlTime: None`). *Pendiente:* solicitar indexación manual en GSC o esperar rastreo del `sitemap.xml`.
+- **Bing Webmaster API:** `GetRankAndTrafficStats` (`61` filas) reporta `0` clics / `0` impresiones recientes. `GetUrlInfo` muestra descubrimiento (`2026-11-05`) y rastreo reciente (ej. `pull-out` `2026-12-26`), con `IsPageInIndex: None`.

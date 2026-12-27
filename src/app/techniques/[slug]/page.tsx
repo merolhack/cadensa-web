@@ -7,6 +7,7 @@ import {
   TECHNIQUE_FAMILIES,
 } from '@/lib/clinicalTechniques';
 import { TechniqueFeedbackButton } from '@/components/TechniqueFeedbackButton';
+import { TrackedTechniqueVideo } from '@/components/TrackedTechniqueVideo';
 import { Footer } from '@/components/Footer';
 import { Disclosure } from '@/components/ui';
 
@@ -194,12 +195,12 @@ export default async function TechniquePage({ params }: PageProps) {
                 </div>
               )}
               <div className="relative w-full aspect-video rounded-3xl overflow-hidden border border-zinc-800 shadow-[0_0_40px_rgba(16,185,129,0.15)] bg-zinc-900">
-                <video
+                <TrackedTechniqueVideo
+                  techniqueId={technique.id}
+                  techniqueName={technique.name}
+                  variant="demo"
                   src={technique.videoUrl}
                   poster={technique.thumbnailUrl}
-                  controls
-                  preload="metadata"
-                  playsInline
                   className="w-full h-full object-cover"
                   title={`Demostración clínica de ${technique.name}`}
                 />
@@ -243,12 +244,12 @@ export default async function TechniquePage({ params }: PageProps) {
               </p>
 
               <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-cyan-500/30 bg-zinc-900 shadow-[0_0_30px_rgba(6,182,212,0.12)]">
-                <video
+                <TrackedTechniqueVideo
+                  techniqueId={technique.id}
+                  techniqueName={technique.name}
+                  variant="tutorial"
                   src={technique.tutorialVideoUrl}
                   poster={technique.tutorialThumbnailUrl}
-                  controls
-                  preload="metadata"
-                  playsInline
                   className="w-full h-full object-cover"
                   title={`Tutorial para principiantes de ${technique.name}`}
                 />

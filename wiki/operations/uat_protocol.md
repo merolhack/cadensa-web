@@ -122,7 +122,7 @@ Este protocolo establece los criterios de aceptación rigurosos para validar en 
 *Objetivo:* Certificar que la terapia diaria puede continuar en áreas rurales, vuelos o sin cobertura de datos.
 
 - [ ] **7.1 Activación del Service Worker:**
-  - Tras navegar por la aplicación una vez con conexión a Internet, el Service Worker descarga y almacena en caché (`cadensa-v2.5.0`) los assets críticos y videos.
+  - Tras navegar por la aplicación una vez con conexión a Internet, el Service Worker descarga y almacena en caché (`cadensa-v2.6.0`: `0.75 MB` en shell + 14 WebPs de forma atómica, y `18.71 MB` en 14 MP4s de forma resiliente con `Promise.allSettled`, total `19.46 MB`).
 - [ ] **7.2 Modo Avión / Desconexión de Red:**
   - Activar el "Modo Avión" o apagar la conexión Wi-Fi y datos celulares del dispositivo.
   - Recargar la página `https://cadensa-web.pages.dev/`.
@@ -158,4 +158,18 @@ Este protocolo establece los criterios de aceptación rigurosos para validar en 
 
 ## 5. Criterio de Pase Final (Sign-Off Clínico)
 
-Para declarar la versión 2.5.0 formalmente aceptada por el comité clínico, deben cumplirse el 100% de los escenarios críticos (Escenarios 1, 3, 4, 5 y 7).
+Para declarar la versión 2.6.0 formalmente aceptada por el comité clínico, deben cumplirse el 100% de los escenarios críticos (Escenarios 1, 3, 4, 5 y 7).
+
+---
+
+## 6. Protocolo Breve UAT para Teléfono Real (iOS Safari y Android Chrome — Pendiente de Hardware Físico)
+
+> **Nota de evidencia:** Las pruebas de caché PWA `cadensa-v2.6.0`, flujo `Demostración / Tutorial` y `Quick Practice` (`tests/e2e/mobile_pwa_uat.spec.ts`) corren en CI (`ubuntu-latest` Playwright Chromium/WebKit), ya que WSL2 Ubuntu 20.04 no soporta binarios de Playwright 1.64. Los siguientes pasos deben ejecutarse manualmente en teléfono físico real:
+
+1. **Android Chrome (PWA):**
+   - Abrir `https://cadensa-web.pages.dev/` con Wi-Fi, esperar 15 s y verificar en Chrome DevTools remoto (`Application → Cache Storage → cadensa-v2.6.0`) la presencia de los **14 MP4s** y **14 WebPs** (`~19.46 MB` total).
+   - Activar **Modo Avión**, abrir `/?quick=60s`, tocar la pantalla para confirmar **sonido de metrónomo + vibración háptica**, y reproducir un video de demostración y un tutorial en `/techniques/easy-onset` sin conexión.
+2. **iOS Safari (iPhone físico):**
+   - Abrir `https://cadensa-web.pages.dev/`, agregar a pantalla de inicio (*Compartir → Añadir a pantalla de inicio*) y abrir la PWA instalada.
+   - Comprobar que `cadensa-v2.6.0` no excede la cuota de Storage de iOS Safari (~50 MB por origen; `19.46 MB` queda por debajo del límite) y que el app shell + portadas cargan en **Modo Avión**.
+   - Probar `/?quick=60s` con el interruptor lateral de silencio desactivado: verificar que tras el primer toque se escucha el pulso del metrónomo (`AudioContext.resume()`) y que al reproducir el tutorial de `/techniques/prolonged-speech` el audio suena sin error.

@@ -169,7 +169,7 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
     setVideoError(false);
     setIsMuted(false);
     setPlayingTechniqueId(activeTech.id);
-    trackVideoPlayed(activeTech.id, activeTech.name, false);
+    trackVideoPlayed(activeTech.id, activeTech.name, false, isTutorialMode ? 'tutorial' : 'demo', 'modal');
   };
 
   const handleToggleMute = () => {
@@ -187,7 +187,7 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
     setPlayingTechniqueId(t.id);
     setIsMuted(false);
     trackTechniqueViewed(t.id, t.name, 'modal_selector');
-    trackVideoPlayed(t.id, t.name, false);
+    trackVideoPlayed(t.id, t.name, false, 'demo', 'modal');
   };
 
   const handleVideoError = () => {
@@ -299,6 +299,9 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
               onClick={() => {
                 setVideoVariant('demo');
                 setVideoError(false);
+                if (isPlayingVideo && activeTech) {
+                  trackVideoPlayed(activeTech.id, activeTech.name, isMuted, 'demo', 'modal');
+                }
               }}
               aria-pressed={!isTutorialMode}
               className={`flex-1 min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
@@ -315,6 +318,9 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
               onClick={() => {
                 setVideoVariant('tutorial');
                 setVideoError(false);
+                if (isPlayingVideo && activeTech) {
+                  trackVideoPlayed(activeTech.id, activeTech.name, isMuted, 'tutorial', 'modal');
+                }
               }}
               aria-pressed={isTutorialMode}
               className={`flex-1 min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${

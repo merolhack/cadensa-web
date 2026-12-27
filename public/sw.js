@@ -46,9 +46,15 @@ const CLINICAL_MEDIA = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      // Precarga de assets estáticos, portadas y videos de técnicas
-      return cache.addAll([...STATIC_ASSETS, ...CLINICAL_MEDIA]);
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // 1. Precarga atómica del app shell y las 14 portadas WebP (~0.75 MB)
+      await cache.addAll(STATIC_ASSETS);
+      // 2. Precarga resiliente de los 14 MP4s (~18.71 MB) sin abortar la instalación por cuota o red móvil lenta
+      await Promise.allSettled(
+        CLINICAL_MEDIA.map((url) =>
+          cache.add(url).catch(() => null)
+        )
+      );
     })
   );
   self.skipWaiting();

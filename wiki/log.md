@@ -1923,3 +1923,12 @@
 
 - **Módulos Consolidados:** Actualizados sin duplicación wiki/architecture/video_generation_pipeline.md (Sección 11: auditoría ASR obligatoria, cero respellings, generador modular y resultados 14/14), wiki/concepts/beginner_video_tutorials.md (tabla 7/7, enlace UI y suites en verde), wiki/entities/technique_media.md (convención de 14 MP4s y contrato ClinicalTechnique) y wiki/index.md.
 - **Verificación CI/CD de c099b1e:** Cadensa CI (52121676618) y CI & Deploy to Cloudflare Pages (52121676653) en estado success.
+- **[2026-12-27 09:21:16]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-27_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-27_syllable-timed-speech_production.md))
+
+---
+
+## [2026-12-27] P0 Móvil PWA v2.6.0, Telemetría GA4 (Demo/Tutorial/Quick 60s) y Auditoría GSC/Bing
+
+- **PWA & Audio Móvil:** Actualizado public/sw.js (cadensa-v2.6.0: precache atómico de 0.75 MB en app shell + 14 WebPs y resiliente con Promise.allSettled para 14 MP4s = 18.71 MB, total 19.46 MB). Añadido unlockAudioContext en QuickStartExercise.tsx para iOS/Android. Añadido tests/e2e/mobile_pwa_uat.spec.ts.
+- **Telemetría GA4 Zero Trust:** Conectado window.gtag en src/lib/telemetry.ts; video_played ahora incluye video_variant (demo|tutorial) y surface (modal|detail_page) vía TechniqueVideoModal.tsx y TrackedTechniqueVideo.tsx; añadidos quick_practice_started y quick_practice_completed.
+- **Auditoría Real GSC / Bing (2026-12-27):** Documentada en wiki/roadmap/platform_telemetry_and_seo_plan.md y protocolo de teléfono físico en wiki/operations/uat_protocol.md.

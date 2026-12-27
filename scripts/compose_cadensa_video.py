@@ -408,9 +408,9 @@ def draw_widget_legato_wave(
             cv2.line(canvas, pts[i], pts[i+1], accent_color, 3, cv2.LINE_AA)
 
     if text_ops is not None:
-        text_ops.append((center_right_x, wave_cy + 70, "VOZ CONTINUA (LEGATO) · ENLACE SUAVE SIN CORTES", _load_utf8_font(False, 16), accent_color, "mm"))
+        text_ops.append((center_right_x, wave_cy + 70, "VOZ CONTINUA (LEGATO) · ALARGA CADA VOCAL SIN CORTES", _load_utf8_font(False, 16), accent_color, "mm"))
 
-    words = ["OOOLA", "CÓMO", "ESTÁS"]
+    words = ["HOLA", "CÓMO", "ESTÁS"]
     box_w, box_h = 135, 80
     box_gap = 36
     total_w = len(words) * box_w + (len(words) - 1) * box_gap

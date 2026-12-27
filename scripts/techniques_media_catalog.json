@@ -72,7 +72,7 @@
       "bpm": null,
       "tts_mode": "guided_phrase",
       "syllables": null,
-      "script_text": "<speak><prosody rate=\"80%\">ooola<break time=\"350ms\"/>cómo<break time=\"350ms\"/>estás<break time=\"400ms\"/>voz continua, sin cortes.</prosody></speak>",
+      "script_text": "<speak><prosody rate=\"58%\">hola</prosody><break time=\"350ms\"/><prosody rate=\"66%\">cómo</prosody><break time=\"350ms\"/><prosody rate=\"66%\">estás</prosody><break time=\"400ms\"/><prosody rate=\"82%\">voz continua, sin cortes.</prosody></speak>",
       "prep_silence_sec": 2.5,
       "post_silence_sec": 2.0,
       "visual_widget": "legato_wave",

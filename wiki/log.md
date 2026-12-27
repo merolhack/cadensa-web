@@ -1888,3 +1888,11 @@
 - **Estado global:** **7/7 videos de estación + 1 tutorial (`easy-onset_tutorial.mp4`) certificados (`all_passed: true`)** con Pillow TrueType UTF-8 y sin `H` pronunciada.
 - **[2026-12-26 18:37:41]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_syllable-timed-speech_production.md))
 - **[2026-12-26 18:38:32]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_syllable-timed-speech_production.md))
+- **[2026-12-26 19:09:03]** comfyui-batch | Técnica: `prolonged-speech` (Habla Prolongada (Voz Continua)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_prolonged-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_prolonged-speech_production.md))
+
+## [2026-12-27] Corrección de Pronunciación en Habla Prolongada (Cero Deletreo O-O-L-A)
+- **Causa raíz:** `ooola` en Google Cloud TTS (`es-US-Neural2-B`) provocaba deletreo (`ASR: "O-O-L-A, como estás..."`).
+- **Corrección SSML y pantalla:** `<speak><prosody rate="58%">hola</prosody><break time="350ms"/><prosody rate="66%">cómo</prosody><break time="350ms"/><prosody rate="66%">estás</prosody><break time="400ms"/><prosody rate="82%">voz continua, sin cortes.</prosody></speak>` y cajas `["HOLA", "CÓMO", "ESTÁS"]` en `scripts/compose_cadensa_video.py`.
+- **Validación ASR (`openai/whisper-small`, `9.22 s`):** `"Hola, ¿cómo estás? Vos continua sin cortes."` (cero deletreo).
+- **Quality Gate (`passed: true`):** `9.16 s`, `1,039,933 B`, `-16.80 LUFS`, `-1.80 dBFS`, `LSE-D = 9.049`, `LSE-C = 0.918`, `offset = 0 ms`, `ratio = 6.64×`, `max_rest = 5.85 px`, `r = +0.497`.
+- **[2026-12-26 19:10:21]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_syllable-timed-speech_production.md))

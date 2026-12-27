@@ -95,6 +95,22 @@ export default async function TechniquePage({ params }: PageProps) {
             },
           ]
         : []),
+      ...(technique.tutorialVideoUrl
+        ? [
+            {
+              '@type': 'VideoObject',
+              name: `Tutorial para Principiantes: ${technique.name}`,
+              description: `Guía paso a paso de 46.56 s para principiantes sobre cómo practicar ${technique.name}.`,
+              thumbnailUrl: [
+                `https://cadensa-web.pages.dev${technique.tutorialThumbnailUrl || '/media/techniques/easy-onset_tutorial_portada.webp'}`,
+              ],
+              uploadDate: '2026-12-25T20:40:00Z',
+              duration: 'PT47S',
+              contentUrl: `https://cadensa-web.pages.dev${technique.tutorialVideoUrl}`,
+              embedUrl: `${canonicalUrl}#tutorial-principiantes`,
+            },
+          ]
+        : []),
     ],
   };
 
@@ -165,6 +181,16 @@ export default async function TechniquePage({ params }: PageProps) {
           {/* Reproductor de Video HD Incrustado para Googlebot y Pacientes */}
           {technique.videoUrl && (
             <div className="space-y-2 pt-2">
+              {technique.tutorialVideoUrl && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <span className="text-xs font-bold text-emerald-300">
+                    🎬 Demostración rápida ({technique.videoDurationLabel ?? '9.36 s'})
+                  </span>
+                  <span className="text-xs text-zinc-400">
+                    Muestra corta para repasar la técnica antes de practicar.
+                  </span>
+                </div>
+              )}
               <div className="relative w-full aspect-video rounded-3xl overflow-hidden border border-zinc-800 shadow-[0_0_40px_rgba(16,185,129,0.15)] bg-zinc-900">
                 <video
                   src={technique.videoUrl}
@@ -176,7 +202,7 @@ export default async function TechniquePage({ params }: PageProps) {
                   title={`Demostración clínica de ${technique.name}`}
                 />
               </div>
-              <div className="flex items-center justify-between text-xs text-zinc-400 px-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 px-1">
                 <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
                   <span>🎬</span>
                   <span>Avatar IA Fonoaudiológico 1080p con Biofeedback en Tiempo Real</span>
@@ -184,6 +210,47 @@ export default async function TechniquePage({ params }: PageProps) {
                 <span className="font-mono text-[11px] text-zinc-500">Audio Neuronal GCP TTS</span>
               </div>
             </div>
+          )}
+
+          {/* Bloque Dedicado de Tutorial para Principiantes (cuando está disponible) */}
+          {technique.tutorialVideoUrl && (
+            <section
+              id="tutorial-principiantes"
+              aria-labelledby="tutorial-principiantes-heading"
+              className="mt-4 p-4 sm:p-6 rounded-3xl bg-cyan-950/20 border border-cyan-500/30 space-y-3"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold uppercase tracking-wider">
+                  🎓 Tutorial paso a paso · Principiantes
+                </span>
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-900 text-zinc-300 border border-zinc-700 font-mono">
+                  {technique.tutorialDurationLabel ?? '46.56 s'}
+                </span>
+              </div>
+
+              <h2
+                id="tutorial-principiantes-heading"
+                className="text-lg sm:text-xl font-bold text-zinc-50"
+              >
+                Tutorial para principiantes ({technique.tutorialDurationLabel ?? '46.56 s'})
+              </h2>
+
+              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                ¿Es tu primera vez con esta técnica? Aprende paso a paso en {technique.tutorialDurationLabel ?? '46.56 s'}: qué es, contraste entre golpe duro e inicio suave, cuatro pasos con tiempos visibles y tres repeticiones para imitar sin prisa ni castigos.
+              </p>
+
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-cyan-500/30 bg-zinc-900 shadow-[0_0_30px_rgba(6,182,212,0.12)]">
+                <video
+                  src={technique.tutorialVideoUrl}
+                  poster={technique.tutorialThumbnailUrl}
+                  controls
+                  preload="metadata"
+                  playsInline
+                  className="w-full h-full object-cover"
+                  title={`Tutorial para principiantes de ${technique.name}`}
+                />
+              </div>
+            </section>
           )}
         </section>
 

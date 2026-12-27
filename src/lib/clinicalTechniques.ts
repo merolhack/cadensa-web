@@ -48,6 +48,10 @@ export interface ClinicalTechnique {
   recommendedCategory: ClinicalCategory | 'todas';
   videoUrl?: string;
   thumbnailUrl?: string;
+  videoDurationLabel?: string;
+  tutorialVideoUrl?: string;
+  tutorialThumbnailUrl?: string;
+  tutorialDurationLabel?: string;
 }
 
 export interface TechniqueFamily {
@@ -185,6 +189,10 @@ export const CLINICAL_TECHNIQUES: Record<TechniqueId, ClinicalTechnique> = {
     recommendedCategory: 'vocales',
     videoUrl: '/media/techniques/easy-onset_avatar_final.mp4',
     thumbnailUrl: '/media/techniques/easy-onset_portada.webp',
+    videoDurationLabel: '9.36 s',
+    tutorialVideoUrl: '/media/techniques/easy-onset_tutorial.mp4',
+    tutorialThumbnailUrl: '/media/techniques/easy-onset_tutorial_portada.webp',
+    tutorialDurationLabel: '46.56 s',
   },
 
   light_contact: {

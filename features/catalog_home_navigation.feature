@@ -19,3 +19,8 @@ Característica: Navegación de Página de Inicio, Catálogo de Técnicas y Moda
     Dado que el usuario solicita ver el video explicativo de una técnica clínica
     Entonces el sistema debe desplegar el modal interactivo de video con el protocolo fisiológico
     Y debe permitir comenzar el entrenamiento directamente desde el modal
+
+  Escenario: Acceso al tutorial para principiantes de Inicio Vocal Suave
+    Dado que el usuario abre el modal de video de Inicio Vocal Suave
+    Entonces el modal debe distinguir entre "Demostración rápida (9.36 s)" y "Tutorial principiantes (46.56 s)"
+    Y la ficha de Inicio Vocal Suave debe referenciar el archivo "/media/techniques/easy-onset_tutorial.mp4" sin reemplazar la demostración corta

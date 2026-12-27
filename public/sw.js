@@ -12,6 +12,7 @@ const STATIC_ASSETS = [
   // Portadas WebP de las 7 técnicas fonoaudiológicas
   '/media/techniques/syllable-timed-speech_portada.webp',
   '/media/techniques/easy-onset_portada.webp',
+  '/media/techniques/easy-onset_tutorial_portada.webp',
   '/media/techniques/light-contact_portada.webp',
   '/media/techniques/prolonged-speech_portada.webp',
   '/media/techniques/box-breathing_portada.webp',
@@ -23,6 +24,7 @@ const STATIC_ASSETS = [
 const CLINICAL_MEDIA = [
   '/media/techniques/syllable-timed-speech_avatar_final.mp4',
   '/media/techniques/easy-onset_avatar_final.mp4',
+  '/media/techniques/easy-onset_tutorial.mp4',
   '/media/techniques/light-contact_avatar_final.mp4',
   '/media/techniques/prolonged-speech_avatar_final.mp4',
   '/media/techniques/box-breathing_avatar_final.mp4',

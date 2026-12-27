@@ -141,4 +141,33 @@ describe('TechniqueVideoModal Component - Unit Tests', () => {
     fireEvent.click(reportBtn);
     expect(onReportIssue).toHaveBeenCalledWith(technique);
   });
+
+  it('permite alternar entre demostración rápida (9.36 s) y tutorial para principiantes (46.56 s) en Inicio Vocal Suave', () => {
+    render(
+      <TechniqueVideoModal
+        technique={technique}
+        isOpen={true}
+        onClose={vi.fn()}
+        onStartPractice={vi.fn()}
+      />
+    );
+
+    const demoBtn = screen.getByRole('button', { name: /Demostración rápida \(9\.36 s\)/i });
+    const tutorialBtn = screen.getByRole('button', { name: /Tutorial principiantes \(46\.56 s\)/i });
+    expect(demoBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(tutorialBtn).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(tutorialBtn);
+    expect(tutorialBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(demoBtn).toHaveAttribute('aria-pressed', 'false');
+
+    const tutorialPoster = screen.getByAltText(/Portada del tutorial para principiantes de Inicio Vocal Suave/i);
+    expect(tutorialPoster).toHaveAttribute('src', '/media/techniques/easy-onset_tutorial_portada.webp');
+
+    const playBtn = screen.getByRole('button', { name: /reproducir video demostrativo/i });
+    fireEvent.click(playBtn);
+
+    const videoEl = screen.getByRole('dialog').querySelector('video');
+    expect(videoEl).toHaveAttribute('src', '/media/techniques/easy-onset_tutorial.mp4');
+  });
 });

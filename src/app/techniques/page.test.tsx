@@ -66,6 +66,23 @@ describe('Technique Dynamic SEO Pages (/techniques/[slug]) - Unit Tests', () => 
     expect(screen.getAllByRole('link', { name: /iniciar práctica|comenzar práctica/i }).length).toBeGreaterThan(0);
   });
 
+  it('renderiza tanto la demostración rápida (9.36 s) como el tutorial para principiantes (46.56 s) en /techniques/easy-onset', async () => {
+    const jsx = await TechniquePage({
+      params: Promise.resolve({ slug: 'easy-onset' }),
+    });
+    render(jsx);
+
+    expect(screen.getByText(/Demostración rápida \(9\.36 s\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Tutorial para principiantes \(46\.56 s\)/i })).toBeInTheDocument();
+
+    const demoVideo = screen.getByTitle(/Demostración clínica de Inicio Vocal Suave/i);
+    expect(demoVideo).toHaveAttribute('src', '/media/techniques/easy-onset_avatar_final.mp4');
+
+    const tutorialVideo = screen.getByTitle(/Tutorial para principiantes de Inicio Vocal Suave/i);
+    expect(tutorialVideo).toHaveAttribute('src', '/media/techniques/easy-onset_tutorial.mp4');
+    expect(tutorialVideo).toHaveAttribute('poster', '/media/techniques/easy-onset_tutorial_portada.webp');
+  });
+
   it('llama a notFound() si el slug proporcionado no corresponde a ninguna técnica', async () => {
     await TechniquePage({
       params: Promise.resolve({ slug: 'tecnica-inexistente-xyz' }),

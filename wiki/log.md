@@ -1896,3 +1896,11 @@
 - **Validación ASR (`openai/whisper-small`, `9.22 s`):** `"Hola, ¿cómo estás? Vos continua sin cortes."` (cero deletreo).
 - **Quality Gate (`passed: true`):** `9.16 s`, `1,039,933 B`, `-16.80 LUFS`, `-1.80 dBFS`, `LSE-D = 9.049`, `LSE-C = 0.918`, `offset = 0 ms`, `ratio = 6.64×`, `max_rest = 5.85 px`, `r = +0.497`.
 - **[2026-12-26 19:10:21]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_syllable-timed-speech_production.md))
+
+## [2026-12-27] Vinculación en UI del Tutorial de Inicio Vocal Suave (`easy-onset_tutorial.mp4`)
+- **Archivos tocados:** `src/lib/clinicalTechniques.ts`, `public/sw.js`, `src/app/techniques/[slug]/page.tsx`, `src/components/TechniqueVideoModal.tsx`, `src/components/TechniquesCatalogHome.tsx`, `src/app/techniques/page.test.tsx`, `src/components/TechniqueVideoModal.test.tsx`, `features/catalog_home_navigation.feature`.
+- **Rutas y pantallas:**
+  - `/techniques/easy-onset`: muestra tanto la demostración rápida (`9.36 s`, `easy-onset_avatar_final.mp4`) como el bloque dedicado `#tutorial-principiantes` (`46.56 s`, `easy-onset_tutorial.mp4`) y ambos `VideoObject` en JSON-LD.
+  - `/` (Catálogo y Estación de Práctica): badge `🎓 + Tutorial 46.56 s` en la tarjeta de Inicio Vocal Suave y selector accesible en `TechniqueVideoModal` para alternar entre `Demostración rápida (9.36 s)` y `Tutorial principiantes (46.56 s)`.
+  - `public/sw.js`: precache offline de `easy-onset_tutorial.mp4` y `easy-onset_tutorial_portada.webp`.
+- **[2026-12-26 19:21:56]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_syllable-timed-speech_production.md))

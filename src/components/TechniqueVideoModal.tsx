@@ -29,6 +29,7 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
   // Estado para la técnica actualmente visualizada (permite alternar entre las 7 técnicas dentro del modal)
   const [selectedTechnique, setSelectedTechnique] = useState<ClinicalTechnique | null>(null);
   const [playingTechniqueId, setPlayingTechniqueId] = useState<string | null>(null);
+  const [videoVariant, setVideoVariant] = useState<'demo' | 'tutorial'>('demo');
   const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
   // Audio directo: por defecto el audio se activa al presionar Play
   const [isMuted, setIsMuted] = useState<boolean>(false);
@@ -40,6 +41,10 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
   const activeTech = selectedTechnique || technique;
+  const hasTutorial = Boolean(activeTech?.tutorialVideoUrl);
+  const isTutorialMode = hasTutorial && videoVariant === 'tutorial';
+  const currentVideoUrl = isTutorialMode ? activeTech?.tutorialVideoUrl : activeTech?.videoUrl;
+  const currentThumbnailUrl = (isTutorialMode ? activeTech?.tutorialThumbnailUrl : activeTech?.thumbnailUrl) || activeTech?.thumbnailUrl;
   const isPlayingVideo = Boolean(isOpen && activeTech && playingTechniqueId === activeTech.id);
 
   const handleClose = useCallback(() => {
@@ -48,6 +53,7 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
     }
     setSelectedTechnique(null);
     setPlayingTechniqueId(null);
+    setVideoVariant('demo');
     setIsMuted(false);
     setVideoError(false);
     onClose();
@@ -156,7 +162,7 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
         });
       }
     }
-  }, [isPlayingVideo, isMuted, activeTech?.id, videoError]);
+  }, [isPlayingVideo, isMuted, activeTech?.id, videoVariant, videoError]);
 
   const handleStartPlay = () => {
     if (!activeTech) return;
@@ -176,6 +182,7 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
 
   const handleSelectTechnique = (t: ClinicalTechnique) => {
     setSelectedTechnique(t);
+    setVideoVariant('demo');
     setVideoError(false);
     setPlayingTechniqueId(t.id);
     setIsMuted(false);
@@ -280,6 +287,48 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
           </div>
         </div>
 
+        {/* Selector entre demostración corta y tutorial para principiantes cuando está disponible */}
+        {hasTutorial && (
+          <div
+            role="group"
+            aria-label="Tipo de video disponible"
+            className="flex flex-col sm:flex-row gap-2"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setVideoVariant('demo');
+                setVideoError(false);
+              }}
+              aria-pressed={!isTutorialMode}
+              className={`flex-1 min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
+                !isTutorialMode
+                  ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
+                  : 'bg-zinc-800/60 hover:bg-zinc-800 border-zinc-700/60 text-zinc-300'
+              }`}
+            >
+              <span aria-hidden="true">🎬</span>
+              <span>Demostración rápida ({activeTech.videoDurationLabel ?? '9.36 s'})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setVideoVariant('tutorial');
+                setVideoError(false);
+              }}
+              aria-pressed={isTutorialMode}
+              className={`flex-1 min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
+                isTutorialMode
+                  ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.2)]'
+                  : 'bg-zinc-800/60 hover:bg-zinc-800 border-zinc-700/60 text-zinc-300'
+              }`}
+            >
+              <span aria-hidden="true">🎓</span>
+              <span>Tutorial principiantes ({activeTech.tutorialDurationLabel ?? '46.56 s'})</span>
+            </button>
+          </div>
+        )}
+
         {/* Reproductor o Contenedor de Video (Façade Pattern + Lazy Loading + Error Fallback) */}
         <div
           ref={containerRef}
@@ -309,13 +358,14 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
                 Comenzar Práctica Guiada
               </button>
             </div>
-          ) : activeTech.videoUrl ? (
+          ) : currentVideoUrl ? (
             isPlayingVideo && isInViewport ? (
               <div className="relative w-full h-full">
                 <video
+                  key={currentVideoUrl}
                   ref={videoRef}
-                  src={activeTech.videoUrl}
-                  poster={activeTech.thumbnailUrl}
+                  src={currentVideoUrl}
+                  poster={currentThumbnailUrl}
                   preload="metadata"
                   autoPlay
                   controls
@@ -323,7 +373,11 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
                   muted={isMuted}
                   onError={handleVideoError}
                   className="w-full h-full object-contain bg-black rounded-2xl"
-                  aria-label={`Video demostrativo con avatar de ${activeTech.name}`}
+                  aria-label={
+                    isTutorialMode
+                      ? `Tutorial para principiantes de ${activeTech.name}`
+                      : `Video demostrativo con avatar de ${activeTech.name}`
+                  }
                 />
                 {/* Control interactivo de audio */}
                 <button
@@ -344,10 +398,14 @@ export const TechniqueVideoModal: React.FC<TechniqueVideoModalProps> = ({
                 onClick={handleStartPlay}
                 className="relative w-full h-full cursor-pointer group overflow-hidden"
               >
-                {activeTech.thumbnailUrl ? (
+                {currentThumbnailUrl ? (
                   <Image
-                    src={activeTech.thumbnailUrl}
-                    alt={`Portada del video demostrativo de ${activeTech.name}`}
+                    src={currentThumbnailUrl}
+                    alt={
+                      isTutorialMode
+                        ? `Portada del tutorial para principiantes de ${activeTech.name}`
+                        : `Portada del video demostrativo de ${activeTech.name}`
+                    }
                     width={960}
                     height={540}
                     unoptimized

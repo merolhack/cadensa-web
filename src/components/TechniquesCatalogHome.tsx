@@ -729,6 +729,11 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
                           <span className="text-base font-black pl-0.5" aria-hidden="true">▶</span>
                         </div>
                       </div>
+                      {technique.tutorialVideoUrl && (
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-cyan-950/90 text-[10px] font-mono text-cyan-200 border border-cyan-400/40 backdrop-blur-sm">
+                          🎓 + Tutorial {technique.tutorialDurationLabel ?? '46.56 s'}
+                        </span>
+                      )}
                       <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-zinc-950/85 text-[10px] font-mono text-emerald-300 border border-emerald-500/30 backdrop-blur-sm">
                         🎬 Video HD
                       </span>

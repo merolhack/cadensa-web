@@ -94,3 +94,26 @@ Then('debe permitir comenzar el entrenamiento directamente desde el modal', func
     'El modal no ofrece la acción para iniciar el entrenamiento guiado'
   );
 });
+
+Given('que el usuario abre el modal de video de Inicio Vocal Suave', function () {
+  const easyOnset = CLINICAL_TECHNIQUES.easy_onset;
+  const element = React.createElement(TechniqueVideoModal, {
+    technique: easyOnset,
+    isOpen: true,
+    onClose: () => {},
+    onStartPractice: () => {},
+  });
+  videoModalHtml = renderToString(element);
+});
+
+Then('el modal debe distinguir entre {string} y {string}', function (opDemo: string, opTutorial: string) {
+  const normalizedHtml = videoModalHtml.replace(/<!--\s*-->/g, '');
+  assert.ok(normalizedHtml.includes(opDemo), `Falta opción de demostración: ${opDemo}`);
+  assert.ok(normalizedHtml.includes(opTutorial), `Falta opción de tutorial: ${opTutorial}`);
+});
+
+Then('la ficha de Inicio Vocal Suave debe referenciar el archivo {string} sin reemplazar la demostración corta', function (tutorialPath: string) {
+  const easyOnset = CLINICAL_TECHNIQUES.easy_onset;
+  assert.strictEqual(easyOnset.tutorialVideoUrl, tutorialPath);
+  assert.strictEqual(easyOnset.videoUrl, '/media/techniques/easy-onset_avatar_final.mp4');
+});

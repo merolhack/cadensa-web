@@ -1953,3 +1953,8 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
   - Sincronización de [src/app/about/page.tsx](../src/app/about/page.tsx) (Regla 7 de `AGENTS.md`).
   - Adición de escenario BDD permanente en `features/production_ga4_telemetry.feature` y `features/step_definitions/production_ga4_steps.ts` validando los 6 eventos GA4 (`video_played` demo/tutorial × modal/detail_page, `quick_practice_started`, `quick_practice_completed`) sin PII ni voz.
   - Verificación en vivo: `GA4 Realtime API` (`properties/560646502:runRealtimeReport`) respondió `HTTP 200`; Chrome DevTools MCP (c99444fa) expiró tras 60s esperando aprobación del diálogo "Allow remote debugging?" en Chrome.
+
+## [2026-12-27] audit | Verificacion en vivo 3 fuentes (GA4, GSC, Bing) y confirmacion de eventos nuevos
+- **GA4 (560646502, 2026-12-27 18:48 UTC):** Confirmados en vivo video_played (6 en Realtime, 2 hoy), technique_viewed (2 Realtime, 1 hoy) y quick_practice_started (1 en Realtime) tras la prueba de produccion; quick_practice_completed en 0 porque la sesion no concluyo los 60s (cableado verificado en QuickStartExercise.tsx).
+- **GSC y Bing:** GSC mantiene / (PASS) y /techniques/easy-onset (PASS + VideoObject) indexadas, con 6 rutas /techniques/<slug> pendientes (INDEXING_STATE_UNSPECIFIED); Bing rastrea las 8 rutas y sitemap.xml (Success, 19 URLs) sin impresiones aun.
+- **Documentacion:** Actualizados [wiki/roadmap/platform_telemetry_and_seo_plan.md](roadmap/platform_telemetry_and_seo_plan.md) (Seccion 5) y TODO.md.

@@ -2,7 +2,7 @@
 title: "Auditoría Multi-Plataforma y Plan de Remediación (GA4, GSC, AdSense, Bing, Cloudflare)"
 category: "roadmap"
 tags: [roadmap, analytics, ga4, gsc, adsense, bing, cloudflare, seo, remediation]
-last_updated: "2026-11-19"
+last_updated: "2026-12-27"
 sources:
   - "scripts/deep_audit_telemetry.cjs"
   - "reports/deep_telemetry_and_server_audit.json"
@@ -141,15 +141,24 @@ related:
 
 ---
 
-## 5. Auditoría Real de Telemetría GA4 e Indexación GSC / Bing (2026-12-27)
+## 5. Auditoría Real de Telemetría GA4 e Indexación GSC / Bing (2026-12-27 18:48 UTC)
 
-### 5.1 Eventos GA4 (Property `560646502`, ventana `2026-11-27` a `2026-12-27`)
-- **Eventos observados en API antes del ajuste:** `page_view` (371 / 242 usuarios), `session_start` (335 / 239), `first_visit` (236 / 236), `user_engagement` (48 / 48), `form_start` (26 / 26), `scroll` (25 / 20), `metronome_start` (10 / 3), `technique_select` (10 / 4), `metronome_stop` (8 / 2), `click` (3 / 2), `voice_tap_recorded` (1 / 1).
-- **Brecha corregida (2026-12-27):** `src/lib/telemetry.ts` no invocaba `window.gtag('event', ...)`. Se añadió despacho directo a `window.gtag` (sanitizado Zero-PII, sin voz), extendiendo `video_played` con `video_variant` (`demo` | `tutorial`) y `surface` (`modal` | `detail_page`, vía `TrackedTechniqueVideo.tsx`), más `quick_practice_started` y `quick_practice_completed` en `QuickStartExercise.tsx`.
+### 5.1 Eventos GA4 (Property `560646502`, consultado `2026-12-27T18:48:06Z`)
+- **Últimos 30 días (`30daysAgo..today`):** `page_view` (`422` / `290` usuarios), `session_start` (`382` / `286`), `first_visit` (`283` / `283`), `user_engagement` (`57` / `57`), `form_start` (`31` / `31`), `scroll` (`30` / `25`), `metronome_start` (`10` / `3`), `technique_select` (`10` / `4`), `metronome_stop` (`8` / `2`), `click` (`3` / `2`), `video_played` (`2` / `1`), `technique_viewed` (`1` / `1`), `voice_tap_recorded` (`1` / `1`).
+- **Hoy (`today..today`) y Tiempo Real (`runRealtimeReport`, `20` usuarios activos):**
+  - En Realtime tras la prueba de producción (`~13:43` Cancún): **`video_played` = `6`**, **`technique_viewed` = `2`**, **`quick_practice_started` = `1`**, `page_view` = `25`, `session_start` = `19`, `first_visit` = `18`, `user_engagement` = `6`, `scroll` = `3`, `form_start` = `2`.
+  - En reporte estándar de hoy ya consolidaron `video_played` (`2` / `1` usuario) y `technique_viewed` (`1` / `1`); el resto permanece en ventana Realtime con latencia estándar GA4 (24–48h).
+  - **`quick_practice_completed` = `0`:** Comportamiento esperado al iniciar Quick Practice sin finalizar los 60s; `QuickStartExercise.tsx` despacha `trackQuickPracticeCompleted` tanto al completar 60s como al pulsar "Terminar y guardar".
 
-### 5.2 Estado de Indexación por Ruta (`/techniques/<slug>`, consultado `2026-12-27`)
-- **Google Search Console (`searchAnalytics` 2026-11-27..2026-12-27):** Solo `/` registra tráfico (`1` clic, `13` impresiones, `CTR 7.7%`, posición `7.6`).
-- **GSC URL Inspection API:**
-  - `/techniques/easy-onset`: **`Enviada e indexada`** (`INDEXING_ALLOWED`), último rastreo `2026-12-19T10:56:21Z`, Rich Result **`Vídeos: PASS`** (`VideoObject` detectado).
-  - `/techniques/syllable-timed-speech`, `light-contact`, `prolonged-speech`, `box-breathing`, `pull-out`, `cancellation`: **`Google no reconoce esta URL`** (`INDEXING_STATE_UNSPECIFIED`, `lastCrawlTime: None`). *Pendiente:* solicitar indexación manual en GSC o esperar rastreo del `sitemap.xml`.
-- **Bing Webmaster API:** `GetRankAndTrafficStats` (`61` filas) reporta `0` clics / `0` impresiones recientes. `GetUrlInfo` muestra descubrimiento (`2026-11-05`) y rastreo reciente (ej. `pull-out` `2026-12-26`), con `IsPageInIndex: None`.
+### 5.2 Google Search Console (`https://cadensa-web.pages.dev/`, `2026-11-27` a `2026-12-27`)
+- **Search Analytics:** Consulta `cadensa` (`0` clics, `9` impresiones, `CTR 0%`, pos. `6.89`). Página `/` (`1` clic, `13` impresiones, `CTR 7.69%`, pos. `7.62`).
+- **Sitemap (`sitemap.xml`):** Enviado `2026-10-30`, `isPending: true`, `0` errores, `0` advertencias.
+- **URL Inspection API (8 rutas):**
+  - `/` (`PASS`, `Enviada e indexada`, último rastreo `2026-12-18T11:38:13Z`) y `/techniques/easy-onset` (`PASS`, `Enviada e indexada`, último rastreo `2026-12-19T10:56:21Z`, Rich Result **`Vídeos: PASS`** con `VideoObject` válido).
+  - Las otras 6 rutas (`/techniques/syllable-timed-speech`, `light-contact`, `prolonged-speech`, `box-breathing`, `pull-out`, `cancellation`) permanecen en `NEUTRAL` (`Google no reconoce esta URL`, `INDEXING_STATE_UNSPECIFIED`, `lastCrawlTime: None`) y requieren solicitud manual de indexación en GSC UI.
+
+### 5.3 Bing Webmaster Tools (`https://cadensa-web.pages.dev/`)
+- **Rank & Traffic (`2026-10-26` a `2026-12-25` UTC):** `0` clics, `0` impresiones; `GetQueryStats`: `[]`; `GetPageStats`: `[]`; `GetCrawlIssues`: `[]`.
+- **Crawl Stats (`2026-10-28` a `2026-12-26` UTC):** `836` `Code2xx`, `1` `Code4xx`, `0` `Code5xx`, `0` bloqueos `robots.txt`, `2` `CrawlErrors`, `Max InIndex: 0`.
+- **Sitemap (`GetFeeds`):** `sitemap.xml` en estado `Success`, `19` URLs, último rastreo `2026-12-27 18:41 UTC`.
+- **URL Info (`8` rutas):** Todas descubiertas (`2026-10-25` a `2026-11-05`) y rastreadas (`home` `2026-11-21`, `syllable-timed-speech` `2026-12-15`, `prolonged-speech` `2026-12-14`, `pull-out` `2026-12-26`, resto `2026-11-05`).

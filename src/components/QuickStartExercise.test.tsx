@@ -129,4 +129,68 @@ describe('QuickStartExercise Component - Unit Tests', () => {
     fireEvent.click(hapticBtn);
     expect(onToggleHapticMock).toHaveBeenCalledWith(false);
   });
+
+  it('debe completar los 60 segundos completos y despachar quick_practice_started y quick_practice_completed a gtag', () => {
+    const gtagMock = vi.fn();
+    (window as Window & { gtag?: (...args: unknown[]) => void }).gtag = gtagMock;
+    const onCompleteMock = vi.fn();
+
+    render(
+      <QuickStartExercise
+        isOpen={true}
+        onClose={vi.fn()}
+        onComplete={onCompleteMock}
+      />
+    );
+
+    for (let i = 0; i < 64; i++) {
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+    }
+
+    expect(onCompleteMock).toHaveBeenCalledWith(25, 60);
+    expect(screen.getByText(/¡Excelente sesión!/i)).toBeInTheDocument();
+    expect(gtagMock).toHaveBeenCalledWith(
+      'event',
+      'quick_practice_started',
+      expect.objectContaining({ source: 'quick_modal', durationSec: 60 })
+    );
+    expect(gtagMock).toHaveBeenCalledWith(
+      'event',
+      'quick_practice_completed',
+      expect.objectContaining({ durationSec: 60, earnedXp: 25 })
+    );
+
+    delete (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+  });
+
+  it('debe registrar la duración real al terminar anticipadamente con Terminar sesión después de 10s', () => {
+    const gtagMock = vi.fn();
+    (window as Window & { gtag?: (...args: unknown[]) => void }).gtag = gtagMock;
+
+    render(
+      <QuickStartExercise
+        isOpen={true}
+        onClose={vi.fn()}
+        onComplete={vi.fn()}
+      />
+    );
+
+    for (let i = 0; i < 13; i++) {
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+    }
+
+    fireEvent.click(screen.getByText(/Terminar sesión/i));
+
+    expect(gtagMock).toHaveBeenCalledWith(
+      'event',
+      'quick_practice_completed',
+      expect.objectContaining({ durationSec: 10, earnedXp: 25 })
+    );
+
+    delete (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+  });
 });

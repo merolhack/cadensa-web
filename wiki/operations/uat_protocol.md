@@ -173,3 +173,38 @@ Para declarar la versión 2.6.0 formalmente aceptada por el comité clínico, de
    - Abrir `https://cadensa-web.pages.dev/`, agregar a pantalla de inicio (*Compartir → Añadir a pantalla de inicio*) y abrir la PWA instalada.
    - Comprobar que `cadensa-v2.6.0` no excede la cuota de Storage de iOS Safari (~50 MB por origen; `19.46 MB` queda por debajo del límite) y que el app shell + portadas cargan en **Modo Avión**.
    - Probar `/?quick=60s` con el interruptor lateral de silencio desactivado: verificar que tras el primer toque se escucha el pulso del metrónomo (`AudioContext.resume()`) y que al reproducir el tutorial de `/techniques/prolonged-speech` el audio suena sin error.
+
+---
+
+## 7. Plan UAT Gratuito por Capas (CI, Emulador Local y Dispositivos Reales con Trial)
+
+> **Regla de autorización:** No se crean cuentas nuevas ni se activan pruebas gratuitas (*trials*) sin autorización explícita del usuario. Este plan queda listo para ejecutarse en cuanto se autorice.
+
+### 7.1 Comparativa de Opciones de Prueba y Límites Gratuitos
+| Capa / Servicio | Límite gratuito exacto | Rol en Cadensa | Veredicto |
+| :--- | :--- | :--- | :---: |
+| **Capa 1A — Playwright CI** (`tests/e2e/mobile_pwa_uat.spec.ts`) | Ilimitado dentro de cuota GitHub Actions (`ubuntu-latest`) | Emulación Pixel (Android Chrome) e iPhone (iOS WebKit) permanente en cada push a `main` | ✅ **Base permanente activa** |
+| **Capa 1B — Emulador Android local (AVD)** | Ilimitado local (Android Studio / SDK) | Verificación local de instalación PWA Chrome, caché `19.46 MB` y modo offline en emulador | ✅ **Base local gratuita** |
+| **Capa 2A — BrowserStack App Automate / Live (Trial)** | **100 minutos** en trial gratuito | **Opción principal en nube** para probar **iPhone (Safari real) y Android (Chrome real)** en la red física de dispositivos | ✅ **Principal (pendiente autorización)** |
+| **Capa 2B — Firebase Test Lab (Plan Spark)** | **5 corridas físicas diarias** + **10 corridas virtuales diarias** | Orientado a **apps nativas (APK/IPA)**; útil en fase **Capacitor (P3)**, no para PWA directa en iOS Safari | 🔄 **Alternativa nativa (P3)** |
+| **Capa 2C — LambdaTest (Plan gratuito)** | **5 sesiones de 2 minutos** cada una | Insuficiente: 2 minutos no alcanzan para precarga `19.46 MB` + Modo Avión + video + Quick Practice 60s | ❌ **Descartado** |
+| **Capa 3 — Teléfono físico propio (iOS / Android)** | Sin límite | Hardware real: interruptor físico de silencio iOS, vibración háptica real, cuota Safari iOS (~50 MB) y audio en altavoz/auriculares | ✅ **Cierre físico obligatorio** |
+
+### 7.2 Matriz de Qué se Prueba en Cada Capa
+| Capacidad / Flujo | Capa 1 (Playwright CI + AVD) | Capa 2 (BrowserStack 100 min) | Capa 3 (Teléfono físico propio) |
+| :--- | :---: | :---: | :---: |
+| **Caché offline `cadensa-v2.6.0` (`19.46 MB`: 14 MP4s + 14 WebPs)** | ✅ Automatizado (SW + Cache Storage) | ✅ Validación en Chrome/Safari real | ✅ Validación en almacenamiento real |
+| **Modo Avión / Offline (`/?quick=60s` y `/techniques/<slug>`)** | ✅ Simulado (`context.setOffline(true)`) | ⚠️ Limitado por túnel remoto | ✅ **Real (Wi-Fi + datos apagados)** |
+| **Audio (`AudioContext.resume()` en primer toque + MP4)** | ⚠️ Sin salida acústica real | ✅ Audio remoto básico | ✅ **Real (altavoz, auriculares e interruptor silencio iOS)** |
+| **Vibración háptica (`navigator.vibrate`)** | ⚠️ Mock / verificación de llamada API | ❌ No perceptible remotamente | ✅ **Real (motor háptico físico)** |
+| **Cuota Safari iOS (~50 MB por origen vs `19.46 MB`)** | ⚠️ WebKit desktop (no límite iOS real) | ✅ Verificable en iPhone real | ✅ **Real (PWA instalada en iOS)** |
+| **Demostración + Tutorial en 7 técnicas y Quick Practice 60s** | ✅ En CI por push | ✅ Recorrido guiado manual | ✅ Aceptación clínica final |
+
+### 7.3 Pasos Exactos de Ejecución (Cuando se Autorice Capa 2/3)
+1. **Capa 1 (Automática / Local sin cuenta nueva):**
+   - CI ejecuta `tests/e2e/mobile_pwa_uat.spec.ts` en Pixel/iPhone emulados.
+   - En AVD local: abrir Chrome → `https://cadensa-web.pages.dev/` → esperar precarga `cadensa-v2.6.0` → activar modo avión en barra rápida → abrir `/?quick=60s` y `/techniques/easy-onset`.
+2. **Capa 2 (BrowserStack Trial 100 min — solo con autorización):**
+   - Iniciar sesión en dispositivo real **iPhone (iOS Safari)** y **Android (Chrome)**: abrir `https://cadensa-web.pages.dev/`, esperar `15 s` para caché `cadensa-v2.6.0`, verificar cuota y reproducir demostración + tutorial de `/techniques/easy-onset` y `/?quick=60s` completo (`60s` o `"Terminar sesión"`). Consumir `<= 25 min` del trial por ronda (iOS + Android).
+3. **Capa 3 (Teléfono físico propio):**
+   - Instalar PWA en pantalla de inicio, activar **Modo Avión** real, probar interruptor lateral de silencio en iOS, sentir vibración háptica en `/?quick=60s` y verificar enlace `/privacy` sin scroll horizontal.

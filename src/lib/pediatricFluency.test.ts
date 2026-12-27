@@ -6,6 +6,8 @@ import {
   playKidsSyllableTone,
   playKidsFanfare,
   playKidsApplauseSound,
+  recordPediatricContingency,
+  getPediatricContingencySummary,
 } from './pediatricFluency';
 
 describe('pediatricFluency engine', () => {
@@ -46,5 +48,16 @@ describe('pediatricFluency engine', () => {
     expect(() => playKidsSyllableTone(3)).not.toThrow();
     expect(() => playKidsFanfare()).not.toThrow();
     expect(() => playKidsApplauseSound()).not.toThrow();
+  });
+
+  it('registra contingencias verbales positivas no punitivas (Lidcombe / RESTART-DCM)', () => {
+    localStorage.clear();
+    recordPediatricContingency('elogio_suave');
+    recordPediatricContingency('elogio_suave');
+    recordPediatricContingency('turno_pausado');
+    const summary = getPediatricContingencySummary();
+    expect(summary.elogio_suave).toBe(2);
+    expect(summary.turno_pausado).toBe(1);
+    expect(summary.peticion_calma).toBe(0);
   });
 });

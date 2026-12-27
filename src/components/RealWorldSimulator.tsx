@@ -4,6 +4,11 @@ import React, { useState } from 'react';
 import { REAL_WORLD_SCENARIOS, SimulationScenario } from '@/lib/realWorldScenarios';
 import { CLINICAL_TECHNIQUES, ClinicalTechnique } from '@/lib/clinicalTechniques';
 import { trackClinicalEvent } from '@/lib/analytics';
+import { recordEmotionalCheckin, TensionLevel } from '@/lib/emotionalCheckinService';
+import {
+  isExperimentalFlagEnabled,
+  WEBXR_EXPOSURE_FLAG_KEY,
+} from '@/lib/experimentalBiofeedback';
 
 interface RealWorldSimulatorProps {
   isOpen: boolean;
@@ -17,16 +22,25 @@ export const RealWorldSimulator: React.FC<RealWorldSimulatorProps> = ({
   onSelectPracticePhrase,
 }) => {
   const [activeScenario, setActiveScenario] = useState<SimulationScenario>(REAL_WORLD_SCENARIOS[0]);
+  const [preTensionLevel, setPreTensionLevel] = useState<TensionLevel>(3);
+  const [webxrEnabled] = useState<boolean>(() => isExperimentalFlagEnabled(WEBXR_EXPOSURE_FLAG_KEY));
 
   if (!isOpen) return null;
 
   const recommendedTech = CLINICAL_TECHNIQUES[activeScenario.recommendedTechniqueId] || CLINICAL_TECHNIQUES.sts;
 
   const handleStartResponse = (phrase: string) => {
+    void recordEmotionalCheckin({
+      tensionLevel: preTensionLevel,
+      fearedSituation: activeScenario.title,
+      techniqueId: recommendedTech.id,
+    });
     trackClinicalEvent('simulator_scenario_start', {
       scenario_id: activeScenario.id,
       technique_id: recommendedTech.id,
       bpm: activeScenario.recommendedBpm,
+      pre_tension_level: preTensionLevel,
+      webxr_flag: webxrEnabled,
     });
     onSelectPracticePhrase(phrase, activeScenario.recommendedBpm, recommendedTech);
     onClose();
@@ -89,6 +103,35 @@ export const RealWorldSimulator: React.FC<RealWorldSimulatorProps> = ({
           <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800/80 text-sm sm:text-base text-zinc-100 italic">
             &ldquo;{activeScenario.contextPrompt}&rdquo;
           </div>
+
+          {/* Escala previa de tensión ACT/CBT (1-5, local-first) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span className="text-[11px] text-zinc-300 font-medium">
+              Tensión percibida antes de responder (1–5):
+            </span>
+            <div className="flex items-center gap-1" role="group" aria-label="Tensión percibida previa 1 a 5">
+              {([1, 2, 3, 4, 5] as TensionLevel[]).map((lvl) => (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => setPreTensionLevel(lvl)}
+                  aria-pressed={preTensionLevel === lvl}
+                  className={`w-8 h-8 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                    preTensionLevel === lvl
+                      ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200'
+                      : 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  {lvl}
+                </button>
+              ))}
+            </div>
+          </div>
+          {webxrEnabled && (
+            <p className="text-[11px] text-cyan-300 font-mono">
+              🥽 Modo exposición WebXR experimental activo (flag local).
+            </p>
+          )}
         </div>
 
         {/* Respuestas Guiadas para Practicar */}

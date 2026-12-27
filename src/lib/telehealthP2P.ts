@@ -11,6 +11,7 @@ export type TelehealthMessageType =
   | 'METRONOME_STOP'
   | 'BEAT_PULSE'
   | 'ACCURACY_FEEDBACK'
+  | 'DUO_METRICS_SYNC'
   | 'PING'
   | 'PONG';
 
@@ -25,6 +26,9 @@ export interface TelehealthMessage {
     diffMs?: number;
     label?: string;
     rttMs?: number;
+    f1Hz?: number;
+    f2Hz?: number;
+    ddkRateSylPerSec?: number;
   };
 }
 
@@ -111,6 +115,31 @@ export function createAccuracyFeedbackMessage(
       score,
       diffMs,
       label,
+    },
+  };
+}
+
+/**
+ * Crea un paquete de sincronización clínica en Modo Dúo (BPM, formantes F1/F2 y tasa DDK).
+ */
+export function createDuoMetricsSyncMessage(
+  role: TelehealthRole,
+  metrics: {
+    bpm: number;
+    f1Hz?: number;
+    f2Hz?: number;
+    ddkRateSylPerSec?: number;
+  }
+): TelehealthMessage {
+  return {
+    type: 'DUO_METRICS_SYNC',
+    senderRole: role,
+    timestamp: Date.now(),
+    payload: {
+      bpm: metrics.bpm,
+      f1Hz: metrics.f1Hz,
+      f2Hz: metrics.f2Hz,
+      ddkRateSylPerSec: metrics.ddkRateSylPerSec,
     },
   };
 }

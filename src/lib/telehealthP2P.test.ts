@@ -6,6 +6,7 @@ import {
   calculateRoundTripLatency,
   createBeatPulseMessage,
   createAccuracyFeedbackMessage,
+  createDuoMetricsSyncMessage,
 } from './telehealthP2P';
 
 describe('telehealthP2P engine', () => {
@@ -45,6 +46,19 @@ describe('telehealthP2P engine', () => {
     expect(msg.senderRole).toBe('patient');
     expect(msg.payload?.score).toBe(95);
     expect(msg.payload?.diffMs).toBe(25);
+  });
+
+  it('debe empaquetar métricas clínicas de Modo Dúo (BPM, F1/F2 y DDK)', () => {
+    const duo = createDuoMetricsSyncMessage('therapist', {
+      bpm: 80,
+      f1Hz: 620,
+      f2Hz: 1450,
+      ddkRateSylPerSec: 5.4,
+    });
+    expect(duo.type).toBe('DUO_METRICS_SYNC');
+    expect(duo.payload?.bpm).toBe(80);
+    expect(duo.payload?.f1Hz).toBe(620);
+    expect(duo.payload?.ddkRateSylPerSec).toBe(5.4);
   });
 });
 

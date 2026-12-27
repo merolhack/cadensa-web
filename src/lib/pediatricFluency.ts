@@ -261,3 +261,56 @@ export function playKidsApplauseSound(): void {
   }
 }
 
+export type PediatricContingencyKind = 'elogio_suave' | 'peticion_calma' | 'turno_pausado';
+
+export interface PediatricContingencyEntry {
+  id: string;
+  kind: PediatricContingencyKind;
+  timestamp: string;
+}
+
+const PEDIATRIC_CONTINGENCY_KEY = 'cadensa_kids_contingencies_v1';
+
+/**
+ * Registra contingencias verbales positivas no punitivas para padres (Lidcombe / RESTART-DCM).
+ */
+export function recordPediatricContingency(kind: PediatricContingencyKind): PediatricContingencyEntry[] {
+  const entry: PediatricContingencyEntry = {
+    id: `kid_${Date.now()}`,
+    kind,
+    timestamp: new Date().toISOString(),
+  };
+  if (typeof window === 'undefined') return [entry];
+  try {
+    const raw = localStorage.getItem(PEDIATRIC_CONTINGENCY_KEY);
+    const list: PediatricContingencyEntry[] = raw ? JSON.parse(raw) : [];
+    const next = [...list.slice(-49), entry];
+    localStorage.setItem(PEDIATRIC_CONTINGENCY_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    return [entry];
+  }
+}
+
+export function getPediatricContingencySummary(): Record<PediatricContingencyKind, number> {
+  const summary: Record<PediatricContingencyKind, number> = {
+    elogio_suave: 0,
+    peticion_calma: 0,
+    turno_pausado: 0,
+  };
+  if (typeof window === 'undefined') return summary;
+  try {
+    const raw = localStorage.getItem(PEDIATRIC_CONTINGENCY_KEY);
+    const list: PediatricContingencyEntry[] = raw ? JSON.parse(raw) : [];
+    for (const item of list) {
+      if (item.kind in summary) {
+        summary[item.kind] += 1;
+      }
+    }
+  } catch {
+    // Ignorar errores de almacenamiento local
+  }
+  return summary;
+}
+
+

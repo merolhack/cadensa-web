@@ -32,5 +32,6 @@ El motor en `src/lib/telehealthP2P.ts` estructura paquetes binarios o JSON míni
 * `METRONOME_START` / `METRONOME_STOP`: Control remoto del reloj acústico por el terapeuta.
 * `BEAT_PULSE`: Marca temporal del pulso maestro (`bpm`, `beatIndex`).
 * `ACCURACY_FEEDBACK`: Envío reactivo del desfase temporal en milisegundos (`score`, `diffMs`) desde el paciente para monitoreo en vivo en la pantalla del clínico.
+* `DUO_METRICS_SYNC` (P2, commit `c4f7ab2`): Sincronización en Modo Dúo de `bpm`, formantes `f1Hz`/`f2Hz` y tasa `ddkRateSylPerSec` (`/pa-ta-ka/`).
 * `PING` / `PONG`: Medición continua de latencia de red (RTT).
 

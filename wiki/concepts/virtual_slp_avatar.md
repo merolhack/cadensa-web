@@ -66,6 +66,7 @@ Para evolucionar más allá de los videos MP4 estáticos hacia cualquier frase y
 ### 4.3 Sincronización FACS con AudioWorklet y Web Speech API
 - `phonemeToFacsViseme` y `buildPhraseVisemeTimeline` traducen sílabas en español a visemas (`PP`, `FF`, `DD`, `kk`, `SS`, `rr`, `aa`, `E`, `I`, `O`, `U`) y Action Units FACS (`au25LipsPart`, `au26JawDrop`, `au22LipFunneler`, `au20LipStretcher`, `au23LipTightener`, `tongueElevation`) a cualquier BPM (`50–180`).
 - `modulateVisemeWithAudioRms` acopla la apertura labial/mandibular a la energía RMS del `AudioWorklet`, y el botón de escucha sincroniza `SpeechSynthesisUtterance` al tempo elegido.
+- **Calibración P1 (`CERTIFIED_MP4_CALIBRATION` y `calibrateVisemeWeights`, commit `49c4151`):** acota el reposo (`au25LipsPart ≤ 0.08`, `au26JawDrop ≤ 0.06` cuando `RMS < 0.04`) frente a las métricas de los 14 MP4 certificados (reposo medio `2.29 px`, fonación `12.11 px`, ratio `≥ 3.5×`). `WebGLAvatar3DCanvas.tsx` maneja `webglcontextlost`/`webglcontextrestored` con fallback seguro a Canvas 2D; el flag `cadensa_flag_webgl_avatar` sigue apagado por defecto.
 
 ---
 

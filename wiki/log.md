@@ -1932,3 +1932,12 @@
 - **PWA & Audio Móvil:** Actualizado public/sw.js (cadensa-v2.6.0: precache atómico de 0.75 MB en app shell + 14 WebPs y resiliente con Promise.allSettled para 14 MP4s = 18.71 MB, total 19.46 MB). Añadido unlockAudioContext en QuickStartExercise.tsx para iOS/Android. Añadido tests/e2e/mobile_pwa_uat.spec.ts.
 - **Telemetría GA4 Zero Trust:** Conectado window.gtag en src/lib/telemetry.ts; video_played ahora incluye video_variant (demo|tutorial) y surface (modal|detail_page) vía TechniqueVideoModal.tsx y TrackedTechniqueVideo.tsx; añadidos quick_practice_started y quick_practice_completed.
 - **Auditoría Real GSC / Bing (2026-12-27):** Documentada en wiki/roadmap/platform_telemetry_and_seo_plan.md y protocolo de teléfono físico en wiki/operations/uat_protocol.md.
+
+---
+
+## [2026-12-27] Implementación P1 a P3 con Feature Flags Seguros (Commits 49c4151, c4f7ab2, fa47cd2)
+
+- **P1 (commit 49c4151):** Calibración FACS contra los 14 MP4 certificados (CERTIFIED_MP4_CALIBRATION, calibrateVisemeWeights) y manejo webglcontextlost/restored en WebGLAvatar3DCanvas.tsx; flag cadensa_flag_webgl_avatar en false por defecto.
+- **P2 (commit c4f7ab2):** Escala previa ACT/CBT 1-5 en RealWorldSimulator.tsx, experimentalBiofeedback.ts (flags cadensa_flag_webxr_exposure, cadensa_flag_rppg_webcam, cadensa_flag_ble_emg en false por defecto), DUO_METRICS_SYNC en telehealthP2P.ts y contingencias Lidcombe/RESTART-DCM en pediatricFluency.ts.
+- **P3 (commit fa47cd2):** Preparación SMART on FHIR PKCE S256 (smartOnFhir.ts), diccionario ES/PT/EN detrás de cadensa_flag_i18n_beta apagado por defecto (i18n.ts), configuración offline-first capacitor.config.ts y escenarios BDD P1-P3 (129/129 escenarios, 492/492 pasos, Vitest 92/92 / 437 pruebas).
+- **[2026-12-27 09:39:04]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-27_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-27_syllable-timed-speech_production.md))

@@ -28,3 +28,6 @@ El recurso exportado cumple con el perfil FHIR:
 ## 4. Exportación Segura en el Cliente
 La generación del archivo JSON (`application/fhir+json`) se ejecuta mediante un `Blob` instanciado en el navegador, preservando la confidencialidad del paciente bajo el modelo Zero Trust.
 
+## 5. Preparación SMART on FHIR PKCE y Bundle EHR (P3, commit `fa47cd2`)
+El módulo `src/lib/smartOnFhir.ts` prepara la integración hospitalaria sin credenciales hardcodeadas ni llamadas externas automáticas: `generatePkceCodeVerifier`, `generatePkceCodeChallenge` (S256), `buildSmartAuthorizeUrl`, `validateSmartCapabilityStatement` y `bundleFhirReportForEhr` (`Bundle` tipo `transaction`).
+

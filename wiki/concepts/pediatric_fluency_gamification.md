@@ -28,4 +28,6 @@ El tratamiento de la tartamudez en niños de 4 a 10 años requiere un marco peda
    - 🐦 **Colibrí Cantor (75 BPM)**: Fonación suave sin compresión laríngea.
 3. **Refuerzo Positivo Inmediato**:
    - Recompensas con estrellas mágicas (1 a 3) y retroalimentación verbal alentadora para incentivar el hábito diario sin frustración.
+4. **Contingencias Positivas Lidcombe / RESTART-DCM (P2, commit `c4f7ab2`)**:
+   - `recordPediatricContingency` y `getPediatricContingencySummary` en `src/lib/pediatricFluency.ts` registran en `localStorage` elogios suaves (`elogio_suave`), peticiones de calma (`peticion_calma`) y turnos pausados (`turno_pausado`), sin contadores punitivos.
 

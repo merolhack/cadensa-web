@@ -1878,3 +1878,13 @@
 - **En staging (1/7):** `prolonged-speech` (`reports/staging/prolonged-speech_candidate.mp4`, `9.60 s`, `LSE-D 10.458`, `LSE-C 0.334`, `r +0.511`) falló `syncnet` por `offset_ms = -280 ms` (`> ±120 ms`). Se conserva publicado el `prolonged-speech_avatar_final.mp4` previo (`8.12 s`, `offset +40 ms`).
 - **[2026-12-26 07:27:47]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_syllable-timed-speech_production.md))
 - **[2026-12-26 07:28:44]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_syllable-timed-speech_production.md))
+- **[2026-12-26 18:35:12]** comfyui-batch | Técnica: `prolonged-speech` (Habla Prolongada (Voz Continua)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_prolonged-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_prolonged-speech_production.md))
+
+## [2026-12-26] Certificación 7/7 Estación + Tutorial: Habla Prolongada (`ooola cómo estás`) con 30 FPS Wav2Lip
+- **Operación:** Corrección de `scripts/generate_all_techniques.py` (SadTalker -> 30 FPS 512px -> Wav2Lip -> 25 FPS -> GFPGAN 2×) y `scripts/compose_cadensa_video.py` (`_apply_itsoffset` con `atrim` real para `sec < 0` + prueba invertida).
+- **Iteraciones `prolonged-speech`:**
+  - *Intento 1 (25 FPS -> Wav2Lip):* `9.60 s`, `1,138,691 B`, `LSE-D = 10.458`, `LSE-C = 0.334`, `r = +0.511`, falló `syncnet` (`offset = -280 ms`).
+  - *Intento 2 (30 FPS -> Wav2Lip -> 25 FPS):* **aprobado y promovido** (`9.56 s`, `1,203,127 B`, `-16.32 LUFS`, `-1.79 dBFS`, `LSE-D = 9.038`, `LSE-C = 1.229`, `offset = -40 ms`, `ratio = 7.46×`, `max_rest = 6.03 px`, `r = +0.635`).
+- **Estado global:** **7/7 videos de estación + 1 tutorial (`easy-onset_tutorial.mp4`) certificados (`all_passed: true`)** con Pillow TrueType UTF-8 y sin `H` pronunciada.
+- **[2026-12-26 18:37:41]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_syllable-timed-speech_production.md))
+- **[2026-12-26 18:38:32]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-26_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-26_syllable-timed-speech_production.md))

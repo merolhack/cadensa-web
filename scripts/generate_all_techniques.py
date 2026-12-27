@@ -250,16 +250,45 @@ def run_full_neural_pipeline_for_technique(
     # Liberar memoria de GPU
     purge_comfyui_vram(server_url)
 
-    # FASE 2: Sincronización Labial Precisa con Wav2Lip GAN (en carpeta de trabajo no pública)
-    print("\n[PIPELINE NEURONAL 2/3: Wav2Lip GAN (Sincronización Labial Fonética)]")
+    # FASE 2: Sincronización Labial Precisa con Wav2Lip GAN a 30 FPS (mel_idx_multiplier=80/30)
+    print("\n[PIPELINE NEURONAL 2/3: Wav2Lip GAN (Base 30fps 512px -> Wav2Lip -> 25fps)]")
     os.makedirs(INTERMEDIATE_DIR, exist_ok=True)
     from scripts.wav2lip_runner import run_wav2lip_inference
+    from scripts.build_clinical_audio import get_ffmpeg_bin
+    ffmpeg_bin = get_ffmpeg_bin()
     wav2lip_output = os.path.join(INTERMEDIATE_DIR, f"{slug}_wav2lip.mp4")
-    run_wav2lip_inference(
-        face_video_path=sadtalker_video,
-        audio_path=audio_wav,
-        output_video_path=wav2lip_output
-    )
+
+    if os.path.exists(sadtalker_video) and os.path.getsize(sadtalker_video) > 1024:
+        sadtalker_30fps = os.path.join(INTERMEDIATE_DIR, f"{slug}_sadtalker_30fps.mp4")
+        subprocess.check_call([
+            ffmpeg_bin, "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
+            "-i", sadtalker_video,
+            "-r", "30",
+            "-vf", "scale=512:512",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
+            "-an", sadtalker_30fps,
+        ])
+        wav2lip_30fps = os.path.join(INTERMEDIATE_DIR, f"{slug}_wav2lip_30fps.mp4")
+        run_wav2lip_inference(
+            face_video_path=sadtalker_30fps,
+            audio_path=audio_wav,
+            output_video_path=wav2lip_30fps,
+        )
+        if os.path.exists(wav2lip_30fps) and os.path.getsize(wav2lip_30fps) > 1024:
+            subprocess.check_call([
+                ffmpeg_bin, "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
+                "-i", wav2lip_30fps,
+                "-r", "25",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
+                "-c:a", "copy",
+                wav2lip_output,
+            ])
+    else:
+        run_wav2lip_inference(
+            face_video_path=sadtalker_video,
+            audio_path=audio_wav,
+            output_video_path=wav2lip_output,
+        )
 
     # FASE 3: Restauración Facial Neuronal con GFPGANv1.4 + Supersampling
     print(f"\n[PIPELINE NEURONAL 3/3: GFPGANv1.4 (Restauración de Labios, Dientes y Piel - Upscale {gfpgan_upscale}x)]")

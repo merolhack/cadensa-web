@@ -3,26 +3,26 @@
   "tts_mode": "guided_phrase",
   "prep_silence_sec": 2.5,
   "post_silence_sec": 2.0,
-  "total_duration": 8.139,
+  "total_duration": 9.616,
   "breathing_intervals": [
     [
       0.0,
       2.5
     ],
     [
-      6.139,
-      8.139
+      7.616,
+      9.616
     ]
   ],
   "syllable_events": [
     {
-      "syllable": "Hoooola... cooomo......",
+      "syllable": "ooola cómo estás voz...",
       "time": 2.5,
-      "duration": 3.639,
+      "duration": 5.116,
       "box_index": 0
     }
   ],
-  "script_text": "Hoooola... cooomo... eeeestaas... fonación continua sin cortes.",
+  "script_text": "ooola cómo estás voz continua, sin cortes.",
   "tts_engine": "gcp_neural2",
   "audio_48k_path": "public/media/audio\\prolonged-speech_sample_48k.wav"
 }

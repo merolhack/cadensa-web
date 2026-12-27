@@ -1012,10 +1012,10 @@ def compose_video(
                     else:
                         cmd_s = [
                             ffmpeg_bin, "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
-                            "-itsoffset", f"{abs(sec):.3f}", "-i", src_vid,
                             "-i", src_vid,
-                            "-map", "0:v", "-map", "1:a",
+                            "-map", "0:v", "-map", "0:a",
                             "-c:v", "copy",
+                            "-af", f"atrim=start={abs(sec):.3f},asetpts=PTS-STARTPTS,apad",
                             "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                             "-shortest", dst_vid,
                         ]
@@ -1031,6 +1031,18 @@ def compose_video(
                 post_offset_ms = int(post_sync.get("offset_ms", 0))
                 post_lse_c = float(post_sync.get("lse_c", 0.0))
                 print(f"   ⏱️ Compensación automática -itsoffset aplicada ({offset_ms:+d} ms -> {post_offset_ms:+d} ms, LSE-C={post_lse_c:.3f}).")
+
+                if abs(post_offset_ms) >= abs(offset_ms):
+                    inv_tmp = os.path.join(temp_dir, "inv_sync.mp4")
+                    _apply_itsoffset(pre_shift_tmp, inv_tmp, -delta_sec)
+                    inv_sync = evaluate_video_syncnet(inv_tmp)
+                    inv_offset_ms = int(inv_sync.get("offset_ms", 999))
+                    inv_lse_c = float(inv_sync.get("lse_c", 0.0))
+                    if (abs(inv_offset_ms) <= 120 and inv_lse_c >= 0.25) or abs(inv_offset_ms) < abs(post_offset_ms):
+                        shutil.move(inv_tmp, output_path)
+                        post_offset_ms = inv_offset_ms
+                        post_lse_c = inv_lse_c
+                        print(f"   ⏱️ Ajuste invertido ({-delta_sec:+.3f}s) seleccionado -> {post_offset_ms:+d} ms (LSE-C={post_lse_c:.3f}).")
 
                 if abs(post_offset_ms) > 120 or post_lse_c < 0.25:
                     damped_sec = delta_sec * 0.75

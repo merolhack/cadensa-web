@@ -77,6 +77,7 @@ export const WebGLAvatar3DCanvas: React.FC<WebGLAvatar3DCanvasProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [supported] = useState<boolean>(() => detectWebGLSupport());
+  const [contextLost, setContextLost] = useState<boolean>(false);
   const weightsRef = useRef(visemeWeights);
   const chestRef = useRef(chestExpansion);
   const toneRef = useRef(tensionTone);
@@ -196,9 +197,21 @@ export const WebGLAvatar3DCanvas: React.FC<WebGLAvatar3DCanvasProps> = ({
       }
     };
 
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      setContextLost(true);
+    };
+    const handleContextRestored = () => {
+      setContextLost(false);
+    };
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored);
+
     rafId = requestAnimationFrame(render);
     return () => {
       cancelAnimationFrame(rafId);
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
       gl.deleteBuffer(posBuf);
       gl.deleteBuffer(normBuf);
       gl.deleteProgram(program);
@@ -207,7 +220,7 @@ export const WebGLAvatar3DCanvas: React.FC<WebGLAvatar3DCanvasProps> = ({
     };
   }, [supported, isPlaying]);
 
-  if (!supported) {
+  if (!supported || contextLost) {
     return (
       <div
         role="status"

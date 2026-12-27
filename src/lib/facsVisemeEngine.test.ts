@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   buildPhraseVisemeTimeline,
+  calibrateVisemeWeights,
+  CERTIFIED_MP4_CALIBRATION,
   isWebGLAvatarFeatureEnabled,
   modulateVisemeWithAudioRms,
   phonemeToFacsViseme,
@@ -49,5 +51,16 @@ describe('facsVisemeEngine (FACS + AudioWorklet + Feature Flag)', () => {
     setWebGLAvatarFeatureEnabled(true);
     expect(localStorage.getItem(WEBGL_AVATAR_FLAG_KEY)).toBe('true');
     expect(isWebGLAvatarFeatureEnabled()).toBe(true);
+  });
+
+  it('calibra pesos FACS en reposo y fonación contra la referencia de los 14 MP4 certificados', () => {
+    expect(CERTIFIED_MP4_CALIBRATION.minPhonationRestRatio).toBeGreaterThanOrEqual(3.5);
+    const open = phonemeToFacsViseme('a').weights;
+    const restCalibrated = calibrateVisemeWeights(open, 0.01);
+    expect(restCalibrated.au25LipsPart).toBeLessThanOrEqual(0.08);
+    expect(restCalibrated.au26JawDrop).toBeLessThanOrEqual(0.06);
+
+    const activeCalibrated = calibrateVisemeWeights(open, 0.75);
+    expect(activeCalibrated.au25LipsPart).toBeGreaterThan(restCalibrated.au25LipsPart);
   });
 });

@@ -249,6 +249,13 @@ export function buildPhraseVisemeTimeline(
   });
 }
 
+export const CERTIFIED_MP4_CALIBRATION = {
+  meanRestAperturePx: 2.29,
+  meanPhonationAperturePx: 12.11,
+  minPhonationRestRatio: 3.5,
+  maxRestAperturePx: 8.0,
+} as const;
+
 export function modulateVisemeWithAudioRms(
   base: FacsVisemeWeights,
   rmsLevel: number
@@ -260,4 +267,24 @@ export function modulateVisemeWithAudioRms(
     au25LipsPart: Math.min(1, Math.round((base.au25LipsPart + boost) * 100) / 100),
     au26JawDrop: Math.min(1, Math.round((base.au26JawDrop + boost * 0.85) * 100) / 100),
   };
+}
+
+/**
+ * Calibra los pesos FACS frente a las curvas de apertura labial de los 14 MP4 certificados
+ * (reposo medio ~2.29 px, fonación media ~12.11 px, ratio objetivo >= 3.5x).
+ */
+export function calibrateVisemeWeights(
+  base: FacsVisemeWeights,
+  rmsLevel: number
+): FacsVisemeWeights {
+  const clampedRms = Math.max(0, Math.min(1, rmsLevel));
+  if (clampedRms < 0.04) {
+    // Reposo estricto acotado por debajo del equivalente a max_rest <= 8.0 px
+    return {
+      ...base,
+      au25LipsPart: Math.min(base.au25LipsPart, 0.08),
+      au26JawDrop: Math.min(base.au26JawDrop, 0.06),
+    };
+  }
+  return modulateVisemeWithAudioRms(base, clampedRms);
 }

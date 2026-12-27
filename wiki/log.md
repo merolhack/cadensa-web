@@ -1710,7 +1710,8 @@
 - **[2026-11-03 10:49:13]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-11-03_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-11-03_syllable-timed-speech_production.md))
 - **[2026-11-03 10:52:00]** audit-fase-b | Fase B completada: Regeneración GPU en lote a 512px (batch 1, GFPGAN 2x, 0 swapping VRAM), normalización EBU R128 de 2 pasadas (-16 LUFS, True Peak -1.5 dBFS), benchmark H.264 (CRF 23 vs 20), sincronización web de 7 técnicas en /media/techniques/, y suites de validación 100% verdes.
 - **[2026-11-03 11:16:54]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-11-03_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-11-03_syllable-timed-speech_production.md))
- 
+
+ 
  - **[2026-11-03 11:20:00]** audit-fase-c | Fase C y Remediacion de Reposo: Integracion de SyncNet VGG oficial (LSE-D y LSE-C en 7 tecnicas), avatar-maestro neutro con boca cerrada (MAR inner 0.0000), sellado labial fonoaudiologico en compositor (box-breathing pasa al 98% de boca cerrada en reposo, PASSED en pytest), recompuestas 7 tecnicas y suites 100% verdes (28 passed, 2 xfail honestos, 297 unitarios, 104 BDD).
 - **[2026-11-03 12:06:09]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-11-03_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-11-03_syllable-timed-speech_production.md))
 - **[2026-11-03 12:11:08]** comfyui-batch | Técnica: `light-contact` (Contacto Articular Suave (Light Contact)) | Estado: ✅ Éxito | Detalle: [[2026-11-03_light-contact_production]] (ver [historial](raw/comfyui/history/2026-11-03_light-contact_production.md))
@@ -1793,13 +1794,15 @@
   - **Registro en Biblioteca MCP:** Registrado el cuaderno oficial \Cadensa: Fluidez y Terapia del Habla\ (\cadensa-fluidez-y-terapia-del\) en otebooklm-mcp\.
   - **Saneamiento Masivo de Fuentes:** Auditadas las 301 fuentes originales y eliminadas 94 fuentes sin valor o duplicadas vía RPC batch \	GMBJ\ (27 páginas bloqueadas por reCAPTCHA/403/1020, 13 duplicados exactos o ediciones clínicas obsoletas, 53 fuentes fuera de dominio como vacantes laborales, apps de idiomas/fintech/afasia y spam comercial, y 1 resumen legado \CADENSA_MASTER_SUMMARY.md\).
   - **Automatización de Sincronización:** Creados \scripts/sync-wiki-to-notebook.mjs\ (con compilación determinista SHA-256 y regla estricta \	ype: 'text'\), \scripts/purge-failed-notebook-sources.mjs\ y comandos NPM \wiki:sync-notebook\, \wiki:sync-notebook:if-changed\ y otebook:purge\.
-  - **Documentación y Pruebas:** Creado \wiki/operations/gemini_notebook_integration.md\, actualizados \wiki/index.md\ y \AGENTS.md\, y agregadas pruebas unitarias (\src/tests/wiki_notebook_sync.test.ts\) y escenarios BDD (\eatures/gemini_notebook_integration.feature\).
+  - **Documentación y Pruebas:** Creado \wiki/operations/gemini_notebook_integration.md\, actualizados \wiki/index.md\ y \AGENTS.md\, y agregadas pruebas unitarias (\src/tests/wiki_notebook_sync.test.ts\) y escenarios BDD (\
+eatures/gemini_notebook_integration.feature\).
 
 - **[2026-11-19 19:36:00]** ingest-roadmap-and-rule-11 | Ingesta modular del Roadmap Priorizado P0-P3 de Gemini Notebook y Regla 11 (Límite <= 300 fuentes):
   - **Ingesta Modular en ROADMAP:** Creado \wiki/roadmap/gemini_notebook_prioritized_roadmap.md\ con los 4 horizontes (P0 Core Loop móvil ético sin penalización clínica + Dominio TLD; P1 Avatar 3D FACS + NLP dialectal + Módulo emocional ACT/CBT; P2 WebXR exposición social + Modo Dúo WebRTC + Cadensa Kids Lidcombe/RESTART-DCM; P3 SMART on FHIR + Piloto AMTTM/INR/IMSS + Capacitor + Multilingüe), enlazado desde \wiki/roadmap/next_steps_plan.md\ y \wiki/index.md\.
   - **Sincronización Mandatoria de /about (Regla 7):** Actualizado \src/app/about/page.tsx\ reflejando la integración con Gemini Notebook y los nuevos hitos P0/P1 del roadmap.
   - **Regla 11 en Gobernanza:** Agregada la regla estricta en \AGENTS.md\, \wiki/SCHEMA.md\ (Operación 4: Publish/Sync) y \wiki/operations/gemini_notebook_integration.md\ obligando ingesta modular en \wiki/\ y publicación en Gemini Notebook respetando el límite máximo de 300 fuentes (\MAX_NOTEBOOK_SOURCES = 300\, umbral preventivo \>= 270\) validado programáticamente en \scripts/sync-wiki-to-notebook.mjs\.
-  - **Pruebas:** Ampliadas \src/tests/wiki_notebook_sync.test.ts\ y \eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fuentes y presencia de Regla 11.
+  - **Pruebas:** Ampliadas \src/tests/wiki_notebook_sync.test.ts\ y \
+eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fuentes y presencia de Regla 11.
 
 - **[2026-12-23 15:10:00]** p0-core-loop-mobile-non-punitive | Endurecimiento del Core Loop Móvil sin Penalización Clínica (P0.1):
   - **Motor No Punitivo (`src/lib/streaks.ts`):** Implementados `evaluateStreakWithFreeze` (hasta 2 protectores Streak Freeze, ganancia de +1 cada 3 días consecutivos, cero pérdida de XP o insignias ante pausas) y `computeAdaptiveDailyGoal` (metas `Suave` 1 min, `Constante` 3 min, `Avanzada` 5 min según historial de 7 días).
@@ -1941,3 +1944,12 @@
 - **P2 (commit c4f7ab2):** Escala previa ACT/CBT 1-5 en RealWorldSimulator.tsx, experimentalBiofeedback.ts (flags cadensa_flag_webxr_exposure, cadensa_flag_rppg_webcam, cadensa_flag_ble_emg en false por defecto), DUO_METRICS_SYNC en telehealthP2P.ts y contingencias Lidcombe/RESTART-DCM en pediatricFluency.ts.
 - **P3 (commit fa47cd2):** Preparación SMART on FHIR PKCE S256 (smartOnFhir.ts), diccionario ES/PT/EN detrás de cadensa_flag_i18n_beta apagado por defecto (i18n.ts), configuración offline-first capacitor.config.ts y escenarios BDD P1-P3 (129/129 escenarios, 492/492 pasos, Vitest 92/92 / 437 pruebas).
 - **[2026-12-27 09:39:04]** comfyui-batch | Técnica: `syllable-timed-speech` (Habla Rítmica Silábica (STS)) | Estado: ✅ Éxito | Detalle: [[2026-12-27_syllable-timed-speech_production]] (ver [historial](raw/comfyui/history/2026-12-27_syllable-timed-speech_production.md))
+
+## [2026-12-27] triage | Triage TODO.md vs Roadmap (Gemini Notebook + Multi-Modelo) y BDD GA4
+- **Contexto:** Cierre de iteración P0–P3; herramienta multi-modelo (`videa/Nim` `Groq Cloud` `Ollama local`) ingestada en [wiki/roadmap/multi_model_next_steps_review.md](roadmap/multi_model_next_steps_review.md) y evaluada por Gemini Notebook contra el estado real del repo/wiki.
+- **Acciones:**
+  - Creación de `TODO.md` en la raíz con 6 ítems accionables de corto plazo (UAT físico Android/iOS, indexación manual GSC de 6 rutas `/techniques/<slug>`, verificación en vivo GA4 propiedad `560646502`, reconexión amigable WebRTC sin TURN pago, UX mínima/privacidad móvil).
+  - Actualización de [wiki/roadmap/gemini_notebook_prioritized_roadmap.md](roadmap/gemini_notebook_prioritized_roadmap.md) con 5 ítems de mediano/largo plazo (encendido progresivo de flags P1–P3, Capacitor, SMART on FHIR) y tabla explícita de descartes (dominio propio diferido, TURN pago, HLS/DASH, encendido por defecto sin UAT).
+  - Sincronización de [src/app/about/page.tsx](../src/app/about/page.tsx) (Regla 7 de `AGENTS.md`).
+  - Adición de escenario BDD permanente en `features/production_ga4_telemetry.feature` y `features/step_definitions/production_ga4_steps.ts` validando los 6 eventos GA4 (`video_played` demo/tutorial × modal/detail_page, `quick_practice_started`, `quick_practice_completed`) sin PII ni voz.
+  - Verificación en vivo: `GA4 Realtime API` (`properties/560646502:runRealtimeReport`) respondió `HTTP 200`; Chrome DevTools MCP (c99444fa) expiró tras 60s esperando aprobación del diálogo "Allow remote debugging?" en Chrome.

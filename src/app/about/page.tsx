@@ -437,6 +437,10 @@ export default function AboutPage() {
                   <span className="text-emerald-400 font-bold">✓</span>
                   <span><strong>Integración Bidireccional con Gemini Notebook y Regla 11 (Límite ≤ 300 Fuentes):</strong> Sincronización automatizada de la LLM Wiki local de 3 capas (`CADENSA-LLM-WIKI-KARPATHY-MASTER.md`) con el cuaderno clínico oficial en NotebookLM, saneamiento de 94 fuentes redundantes/bloqueadas vía RPC batch (`tGMBJ`) y control programático estricto de cuota máxima (≤ 300 fuentes).</span>
                 </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-400 font-bold">✓</span>
+                  <span><strong>14 Videos Certificados (7 Estaciones + 7 Tutoriales), Auditoría P0–P3 y Priorización TODO/Roadmap:</strong> Las 7 técnicas cuentan con demostración corta y tutorial paso a paso para principiantes certificados por Quality Gate + ASR, telemetría GA4 sin PII y funcionalidades P1–P3 aisladas tras feature flags, con triage operativo registrado en `TODO.md` y `wiki/roadmap/`.</span>
+                </li>
               </ul>
             </div>
 

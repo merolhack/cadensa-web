@@ -75,29 +75,94 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+/**
+ * Genera una respuesta HTTP 206 Partial Content a partir de una respuesta 200 completa
+ * para compatibilidad con reproducción y búsqueda de `<video>` en Safari iOS (WebKit).
+ */
+async function buildRangeResponse(response, rangeHeader) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec((rangeHeader || '').trim());
+  if (!match) return response;
+
+  const fullBuffer = await response.arrayBuffer();
+  const totalSize = fullBuffer.byteLength;
+  const startRaw = match[1];
+  const endRaw = match[2];
+
+  let start;
+  let end;
+  if (startRaw === '' && endRaw === '') {
+    return response;
+  } else if (startRaw === '') {
+    const suffixLength = Number.parseInt(endRaw, 10);
+    if (!Number.isFinite(suffixLength) || suffixLength <= 0) {
+      return new Response(null, {
+        status: 416,
+        headers: { 'Content-Range': `bytes */${totalSize}` },
+      });
+    }
+    start = Math.max(0, totalSize - suffixLength);
+    end = totalSize - 1;
+  } else {
+    start = Number.parseInt(startRaw, 10);
+    end = endRaw === '' ? totalSize - 1 : Math.min(Number.parseInt(endRaw, 10), totalSize - 1);
+  }
+
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= totalSize || end < start) {
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': `bytes */${totalSize}` },
+    });
+  }
+
+  const chunk = fullBuffer.slice(start, end + 1);
+  return new Response(chunk, {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': response.headers.get('Content-Type') || 'video/mp4',
+      'Content-Range': `bytes ${start}-${end}/${totalSize}`,
+      'Content-Length': String(chunk.byteLength),
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
 
-  // 1. Estrategia Cache-First para Videos y Multimedia de Técnicas
+  // 1. Estrategia Cache-First para Videos y Multimedia de Técnicas (soporte Range 206 para Safari iOS)
   if (url.pathname.startsWith('/media/techniques/')) {
+    const rangeHeader = event.request.headers.get('range');
     event.respondWith(
-      caches.open(CACHE_NAME).then((cache) => {
-        return cache.match(event.request).then((cachedResponse) => {
-          if (cachedResponse) {
-            return cachedResponse;
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cachedResponse =
+          (await cache.match(url.pathname)) || (await cache.match(event.request));
+        if (cachedResponse) {
+          if (rangeHeader && cachedResponse.status === 200) {
+            return buildRangeResponse(cachedResponse, rangeHeader);
           }
-          return fetch(event.request).then((networkResponse) => {
-            if (networkResponse && (networkResponse.status === 200 || networkResponse.status === 206)) {
-              cache.put(event.request, networkResponse.clone());
+          return cachedResponse;
+        }
+        try {
+          const networkResponse = await fetch(event.request);
+          // Per Cache API spec, cache.put() only accepts 200 full responses (206 throws TypeError).
+          if (networkResponse && networkResponse.status === 200) {
+            const cacheKey = rangeHeader ? url.pathname : event.request;
+            await cache.put(cacheKey, networkResponse.clone());
+            if (rangeHeader) {
+              return buildRangeResponse(networkResponse, rangeHeader);
             }
-            return networkResponse;
-          }).catch(() => {
-            // Si está offline y no está en caché, intentar sin query params
-            return cache.match(url.pathname);
-          });
-        });
+          }
+          return networkResponse;
+        } catch {
+          const fallback = await cache.match(url.pathname);
+          if (fallback && rangeHeader && fallback.status === 200) {
+            return buildRangeResponse(fallback, rangeHeader);
+          }
+          return fallback || Response.error();
+        }
       })
     );
     return;

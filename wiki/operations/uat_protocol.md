@@ -208,3 +208,5 @@ Para declarar la versión 2.6.0 formalmente aceptada por el comité clínico, de
    - Iniciar sesión en dispositivo real **iPhone (iOS Safari)** y **Android (Chrome)**: abrir `https://cadensa-web.pages.dev/`, esperar `15 s` para caché `cadensa-v2.6.0`, verificar cuota y reproducir demostración + tutorial de `/techniques/easy-onset` y `/?quick=60s` completo (`60s` o `"Terminar sesión"`). Consumir `<= 25 min` del trial por ronda (iOS + Android).
 3. **Capa 3 (Teléfono físico propio):**
    - Instalar PWA en pantalla de inicio, activar **Modo Avión** real, probar interruptor lateral de silencio en iOS, sentir vibración háptica en `/?quick=60s` y verificar enlace `/privacy` sin scroll horizontal.
+
+> **Estado de ejecución más reciente (2026-12-28):** Ver [browserstack_uat_2026_12_28.md](browserstack_uat_2026_12_28.md) — evidencia pre-flight completa, corrección de Range `206` en `public/sw.js` para Safari iOS, telemetría GA4 (`quick_practice_completed = 0`) y bloqueo operativo de BrowserStack por diálogo `"Allow remote debugging?"`.

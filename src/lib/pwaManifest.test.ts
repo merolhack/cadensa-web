@@ -73,5 +73,56 @@ describe('PWA Manifest & Asset Verification', () => {
       expect(shortcut.icons?.[0]?.purpose).toBe('any');
     }
   });
+
+  it('debe soportar respuestas Range 206 para Safari iOS y evitar cache.put() sobre status 206 en sw.js', () => {
+    const swPath = path.resolve(process.cwd(), 'public/sw.js');
+    const swContent = fs.readFileSync(swPath, 'utf-8');
+
+    expect(swContent).toContain('buildRangeResponse');
+    expect(swContent).toContain('Content-Range');
+    expect(swContent).toContain('Accept-Ranges');
+    expect(swContent).toContain('status: 206');
+    expect(swContent).toContain('status: 416');
+    // Prohibido guardar respuestas 206 directamente en Cache API (lanza TypeError)
+    expect(swContent).not.toContain('networkResponse.status === 206');
+    expect(swContent).toContain('networkResponse.status === 200');
+  });
+
+  it('debe rebanar correctamente bytes con buildRangeResponse para peticiones Safari Range 0-1 y sufijos', async () => {
+    const swPath = path.resolve(process.cwd(), 'public/sw.js');
+    const swContent = fs.readFileSync(swPath, 'utf-8');
+    const fnMatch = swContent.match(/async function buildRangeResponse[\s\S]*?\n\}/);
+    expect(fnMatch).not.toBeNull();
+
+    const buildRangeResponse = new Function(`return (${fnMatch![0]});`)() as (
+      res: Response,
+      range: string
+    ) => Promise<Response>;
+
+    const payload = new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    const fullResp = () =>
+      new Response(payload, { status: 200, headers: { 'Content-Type': 'video/mp4' } });
+
+    const r1 = await buildRangeResponse(fullResp(), 'bytes=0-1');
+    expect(r1.status).toBe(206);
+    expect(r1.headers.get('Content-Range')).toBe('bytes 0-1/10');
+    expect(r1.headers.get('Accept-Ranges')).toBe('bytes');
+    expect(r1.headers.get('Content-Length')).toBe('2');
+    expect(Array.from(new Uint8Array(await r1.arrayBuffer()))).toEqual([0, 1]);
+
+    const r2 = await buildRangeResponse(fullResp(), 'bytes=7-');
+    expect(r2.status).toBe(206);
+    expect(r2.headers.get('Content-Range')).toBe('bytes 7-9/10');
+    expect(Array.from(new Uint8Array(await r2.arrayBuffer()))).toEqual([7, 8, 9]);
+
+    const r3 = await buildRangeResponse(fullResp(), 'bytes=-3');
+    expect(r3.status).toBe(206);
+    expect(r3.headers.get('Content-Range')).toBe('bytes 7-9/10');
+    expect(Array.from(new Uint8Array(await r3.arrayBuffer()))).toEqual([7, 8, 9]);
+
+    const r4 = await buildRangeResponse(fullResp(), 'bytes=99-120');
+    expect(r4.status).toBe(416);
+    expect(r4.headers.get('Content-Range')).toBe('bytes */10');
+  });
 });
 

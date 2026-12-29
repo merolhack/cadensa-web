@@ -156,4 +156,36 @@ describe('EmotionalCheckinService (ACT/CBT + Zero Trust RLS)', () => {
     expect(trend.trendDirection).toBe('improving');
     expect(trend.topFearedSituation).toBe('Llamada telefónica');
   });
+
+  it('clasifica registros cerca de medianoche usando la fecha local (evita desfase UTC vs CST)', () => {
+    const localNow = new Date(2026, 11, 28, 22, 30, 0);
+    const trend = computeWeeklyTensionTrend(
+      [
+        {
+          id: 'tz-1',
+          tensionLevel: 3,
+          fearedSituation: 'Decir mi nombre',
+          defusionPrompt: 'OK',
+          techniqueId: 'sts',
+          createdAt: localNow.toISOString(),
+          synced: false,
+        },
+        {
+          id: 'date-only',
+          tensionLevel: 1,
+          fearedSituation: 'Llamada telefónica',
+          defusionPrompt: 'OK',
+          techniqueId: 'sts',
+          createdAt: '2026-12-28',
+          synced: false,
+        },
+      ],
+      localNow
+    );
+
+    expect(trend.totalCheckins).toBe(2);
+    expect(trend.averageTension).toBe(2);
+    expect(trend.days[6].dateIso).toBe('2026-12-28');
+    expect(trend.days[6].count).toBe(2);
+  });
 });

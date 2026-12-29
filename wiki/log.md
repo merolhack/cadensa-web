@@ -1980,3 +1980,8 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 ## [2026-12-28] ops,uat | Runner determinista Python para pruebas BrowserStack trial
 - **Script:** Creado scripts/browserstack_trial_runner.py con cola priorizada (1. android_quick_practice, 2. iphone_quick_practice_ga4, 3. offline_precache, 4. safari_video_range), credenciales solo desde .env con redaccion [REDACTED], presupuesto por sesion/global (20 min default, techo 30 min), timeout duro, reintentos limitados (1 default, max 2), ledger persistente (reports/browserstack_trial_ledger.json) y parada automatica ante senales de pago/tarjeta/limite.
 - **Plantilla y pruebas:** Agregados placeholders en .env.example y suite unitaria tests/python/test_browserstack_trial_runner.py (9 casos). Documentado en wiki/operations/browserstack_trial_runner.md.
+
+## [2026-12-28] multi-model,fix | Iteracion completa (NIM/Groq/Ollama), Wiki y fix UTC->local en emotionalCheckinService
+- **Consultas reales ai-router:** Nvidia NIM (nemotron-3.5-lightning-30b-a3b), Groq Cloud (openai/gpt-oss-120b) y Ollama local (qwen3:8b-agent) convergieron en corregir el desfase de fecha UTC vs local en emotionalCheckinService.ts. Se descartaron moment.tz (innecesario) y max-width: 100vw (riesgo de scrollbar en escritorio).
+- **Cambio seguro aplicado:** computeWeeklyTensionTrend usa toLocalDateIso(new Date(entry.createdAt)) preservando cadenas YYYY-MM-DD, con prueba unitaria de borde horario en CST.
+- **NotebookLM:** sync y consulta bloqueados por sesion no autenticada (setup_auth requerido). Documentado en wiki/roadmap/iteration_review_2026_12_28.md.

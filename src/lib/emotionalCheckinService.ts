@@ -294,7 +294,15 @@ export function computeWeeklyTensionTrend(
 
   for (const entry of entries) {
     if (!entry || !entry.createdAt) continue;
-    const dateKey = entry.createdAt.slice(0, 10);
+    let dateKey: string;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(entry.createdAt.trim())) {
+      dateKey = entry.createdAt.trim();
+    } else {
+      const parsed = new Date(entry.createdAt);
+      dateKey = Number.isNaN(parsed.getTime())
+        ? entry.createdAt.slice(0, 10)
+        : toLocalDateIso(parsed);
+    }
     const bucket = buckets.get(dateKey);
     if (bucket) {
       bucket.push(entry.tensionLevel);

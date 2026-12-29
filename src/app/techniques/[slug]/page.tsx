@@ -118,7 +118,7 @@ export default async function TechniquePage({ params }: PageProps) {
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100 font-sans p-4 sm:p-8 flex flex-col items-center">
+    <main className="min-h-screen w-full overflow-x-clip bg-zinc-950 text-zinc-100 font-sans p-4 sm:p-8 flex flex-col items-center">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -126,8 +126,8 @@ export default async function TechniquePage({ params }: PageProps) {
 
       <div className="w-full max-w-5xl space-y-8">
         {/* Encabezado y Navegación Superior */}
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-900 pb-4">
-          <div className="flex items-center gap-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-zinc-900 pb-4">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/"
               className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
@@ -139,7 +139,7 @@ export default async function TechniquePage({ params }: PageProps) {
             </span>
           </div>
 
-          <nav className="flex items-center gap-2">
+          <nav className="flex flex-wrap items-center gap-2 max-w-full">
             <Link
               href="/#catalogo"
               className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-semibold transition-all"
@@ -157,11 +157,11 @@ export default async function TechniquePage({ params }: PageProps) {
 
         {/* Hero de la Técnica */}
         <section className="space-y-4">
-          <div className="flex items-start sm:items-center gap-4">
-            <span className="text-4xl p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 shadow-inner">
+          <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
+            <span className="text-3xl sm:text-4xl p-3 sm:p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 shadow-inner shrink-0">
               {technique.icon}
             </span>
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span className="text-xs text-zinc-400 font-medium">{family?.name}</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-bold uppercase font-mono">
@@ -323,7 +323,7 @@ export default async function TechniquePage({ params }: PageProps) {
         )}
 
         {/* Llamado a la Acción (CTA) */}
-        <section className="p-8 rounded-3xl bg-gradient-to-r from-emerald-950/60 to-cyan-950/60 border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
+        <section className="p-5 sm:p-8 rounded-3xl bg-gradient-to-r from-emerald-950/60 to-cyan-950/60 border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
           <div className="space-y-1 text-center sm:text-left">
             <h2 className="text-lg sm:text-xl font-bold text-zinc-100">
               ¿Listo para entrenar {technique.shortName}?

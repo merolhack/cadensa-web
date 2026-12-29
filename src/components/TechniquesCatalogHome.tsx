@@ -94,12 +94,12 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
 
   return (
     <main
-      className="min-h-screen flex flex-col items-center justify-between p-3 sm:p-6 bg-zinc-950 text-zinc-100 font-sans selection:bg-emerald-500 selection:text-zinc-950"
+      className="min-h-screen w-full overflow-x-clip flex flex-col items-center justify-between p-3 sm:p-6 bg-zinc-950 text-zinc-100 font-sans selection:bg-emerald-500 selection:text-zinc-950"
       suppressHydrationWarning
     >
       {/* 1. Barra de Navegación Superior */}
-      <header className="max-w-5xl w-full flex items-center justify-between py-2 sm:py-3 border-b border-zinc-900 mb-6">
-        <div className="flex items-center gap-2 sm:gap-3">
+      <header className="max-w-5xl w-full flex flex-wrap items-center justify-between gap-2 py-2 sm:py-3 border-b border-zinc-900 mb-6">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <span className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent tracking-tight">
             Cadensa
           </span>
@@ -108,7 +108,7 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-3 min-w-0 max-w-full">
           {/* Métricas rápidas / Acceso a Reto Diario (visible en móvil y escritorio) */}
           <button
             onClick={() => {
@@ -138,11 +138,12 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
           {/* Enlace a Acerca de */}
           <Link
             href="/about"
-            className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             title="Conoce el propósito del sitio, futuros pasos y autor"
+            aria-label="Acerca de Cadensa"
           >
             <span>ℹ️</span>
-            <span>Acerca de</span>
+            <span className="hidden sm:inline">Acerca de</span>
           </Link>
 
           {/* Enlace a Estadísticas Globales */}
@@ -180,11 +181,13 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
           ) : (
             <button
               onClick={onOpenAuthModal}
-              className="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+              className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+              aria-label="Iniciar Sesión"
               suppressHydrationWarning
             >
               <span>👤</span>
-              <span>Iniciar Sesión</span>
+              <span className="hidden sm:inline">Iniciar Sesión</span>
+              <span className="sm:hidden">Entrar</span>
             </button>
           )}
         </div>
@@ -193,11 +196,11 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
       {/* 2. Barra de Pestañas Estilo Duolingo (Ruta / Práctica / Logros / Modo Clínico) */}
       <nav
         aria-label="Pestañas Principales de Cadensa"
-        className="w-full max-w-xl mx-auto flex items-center justify-between p-1.5 bg-zinc-900/90 border border-zinc-800 rounded-2xl mb-6 shadow-xl sticky top-2 z-30 backdrop-blur-md"
+        className="w-full max-w-xl mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-1 p-1.5 bg-zinc-900/90 border border-zinc-800 rounded-2xl mb-6 shadow-xl sticky top-2 z-30 backdrop-blur-md"
       >
         <button
           onClick={() => setActiveTab('learn')}
-          className={`flex-1 py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 min-w-0 py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
             activeTab === 'learn'
               ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-zinc-950 shadow-md font-black'
               : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60'
@@ -211,7 +214,7 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
 
         <button
           onClick={() => setActiveTab('practice')}
-          className={`flex-1 py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 min-w-0 py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
             activeTab === 'practice'
               ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-zinc-950 shadow-md font-black'
               : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60'
@@ -225,7 +228,7 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
 
         <button
           onClick={() => setActiveTab('achievements')}
-          className={`flex-1 py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 min-w-0 py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
             activeTab === 'achievements'
               ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-zinc-950 shadow-md font-black'
               : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60'
@@ -239,7 +242,7 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
 
         <button
           onClick={() => setActiveTab('clinical')}
-          className={`flex-1 py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 min-w-0 py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
             activeTab === 'clinical'
               ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-zinc-950 shadow-md font-black'
               : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60'
@@ -249,7 +252,8 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
           id="tab-clinical"
         >
           <span>🧰</span>
-          <span>Laboratorio y Herramientas Clínicas</span>
+          <span className="sm:hidden">Clínico</span>
+          <span className="hidden sm:inline">Laboratorio y Herramientas Clínicas</span>
         </button>
       </nav>
 
@@ -283,14 +287,14 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
           </p>
 
           {/* Botón Principal Duolingo + Quick Practice 60s en 1 Toque */}
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3 w-full">
             {onOpenQuickStart && (
               <button
                 onClick={() => {
                   triggerHapticFeedback(25);
                   onOpenQuickStart();
                 }}
-                className="min-h-[48px] px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-zinc-950 font-black text-sm sm:text-base shadow-[0_5px_0_rgb(6,95,70)] active:shadow-none active:translate-y-1 transition-all cursor-pointer flex items-center gap-2"
+                className="min-h-[48px] max-w-full px-5 sm:px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-zinc-950 font-black text-sm sm:text-base shadow-[0_5px_0_rgb(6,95,70)] active:shadow-none active:translate-y-1 transition-all cursor-pointer flex items-center justify-center gap-2 text-center"
               >
                 <span>⚡</span>
                 <span>Práctica Rápida (60s)</span>
@@ -301,7 +305,7 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
                 triggerHapticFeedback(20);
                 onSelectTechnique(CLINICAL_TECHNIQUES.sts);
               }}
-              className="min-h-[48px] px-7 py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 text-emerald-300 font-extrabold text-sm sm:text-base transition-all cursor-pointer flex items-center gap-2"
+              className="min-h-[48px] max-w-full px-5 sm:px-7 py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 text-emerald-300 font-extrabold text-sm sm:text-base transition-all cursor-pointer flex items-center justify-center gap-2 text-center"
             >
               <span>🎯</span>
               <span>Comenzar Práctica Guiada Directa</span>
@@ -761,7 +765,7 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
                 </div>
 
                 {/* Botones de Acción de la Tarjeta anclados al fondo */}
-                <div className="mt-4 pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 w-full">
+                <div className="mt-4 pt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 w-full">
                   <Link
                     href={`/techniques/${getSlugByTechniqueId(technique.id)}`}
                     className="flex-1 px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-zinc-100 text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1"

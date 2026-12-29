@@ -101,4 +101,35 @@ describe('Design System Consistency & Architectural Rules (Vitest)', () => {
     expect(content).toContain('aria-pressed=');
     expect(content).not.toContain('aria-selected=');
   });
+
+  it('las barras de navegación y vistas principales deben proteger el viewport Android 360px con flex-wrap y overflow-x-clip', () => {
+    const homeCatalog = fs.readFileSync(
+      path.join(srcDir, 'components', 'TechniquesCatalogHome.tsx'),
+      'utf-8'
+    );
+    const homePractice = fs.readFileSync(path.join(srcDir, 'app', 'page.tsx'), 'utf-8');
+    const techniquePage = fs.readFileSync(
+      path.join(srcDir, 'app', 'techniques', '[slug]', 'page.tsx'),
+      'utf-8'
+    );
+    const globalsCss = fs.readFileSync(path.join(srcDir, 'app', 'globals.css'), 'utf-8');
+
+    // Home catalog: header con flex-wrap, tab clínica compacta en móvil, main con overflow-x-clip
+    expect(homeCatalog).toContain('overflow-x-clip');
+    expect(homeCatalog).toContain('flex flex-wrap items-center justify-between gap-2 py-2 sm:py-3');
+    expect(homeCatalog).toContain('<span className="sm:hidden">Clínico</span>');
+    expect(homeCatalog).toContain('aria-label="Laboratorio y Herramientas Clínicas"');
+
+    // Practice/STS view: nav con flex-wrap y main con overflow-x-clip
+    expect(homePractice).toContain('overflow-x-clip');
+    expect(homePractice).toContain('w-full max-w-5xl flex flex-wrap items-center justify-between gap-2');
+
+    // Technique detail page: nav con flex-wrap, main con overflow-x-clip y min-w-0 en hero
+    expect(techniquePage).toContain('overflow-x-clip');
+    expect(techniquePage).toContain('flex flex-wrap items-center gap-2 max-w-full');
+    expect(techniquePage).toContain('min-w-0 flex-1');
+
+    // Defensivo global sin romper position: sticky
+    expect(globalsCss).toContain('overflow-x: clip;');
+  });
 });

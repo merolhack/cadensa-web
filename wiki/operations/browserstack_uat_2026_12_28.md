@@ -1,20 +1,44 @@
 ---
-title: Ejecución Parcial UAT Capa 2 BrowserStack (Bloqueada por Chrome Remote Debugging) y Corrección SW Range 206
+title: Resultados Reales UAT BrowserStack Live (iPhone OK, Fix Overflow Android 360px) y Fix SW Range 206
 category: operations
-tags: [uat, browserstack, pwa, service-worker, safari-ios, ga4, range-206]
+tags: [uat, browserstack, pwa, service-worker, safari-ios, android, responsive, overflow, ga4, range-206]
 date: 2026-12-28
-status: blocked-real-device
+status: android-reverification-pending
 ---
 
-# Ejecución Parcial UAT — Capa 2 BrowserStack (2026-12-28)
+# Resultados Reales UAT — Capa 2 BrowserStack Live (2026-12-28)
 
-## 1. Estado General y Bloqueo
+## 1. Estado General por Dispositivo (Ronda Real BrowserStack Live)
 
-- **Registro de cuenta trial gratuita de BrowserStack:** **BLOQUEADO** (no ejecutado).
-  - Causa exacta: el navegador local solicitó aprobación del diálogo `"Allow remote debugging?"` (`chrome_devtools` → `list_pages` expiró tras 1m0s con `context deadline exceeded`). El usuario no tiene acceso físico a la computadora en este momento para aprobar ese clic.
-  - Política cumplida: no se creó cuenta por otra ruta con datos no autorizados, no se ingresó tarjeta, no se realizó compra ni plan pagado.
-- **Minutos de trial BrowserStack consumidos:** **0 minutos** (cuenta aún no creada).
-- **UAT en dispositivos reales (iPhone Safari y Android Chrome):** **BLOQUEADO** por la misma dependencia del navegador.
+- **BrowserStack Live trial:** **ACTIVO** (sin compras, sin tarjeta, sin cuentas nuevas adicionales).
+- **Resultados reales reportados por dispositivo:**
+
+| Dispositivo | Home | Tutorial / STS | Quick Practice | Observaciones |
+| :--- | :---: | :---: | :---: | :--- |
+| **iPhone 15 (iOS 17.5, Safari)** | ✅ OK | — | ✅ OK | Sin incidencias reportadas. |
+| **iPhone 14 (iOS Safari)** | — | ✅ OK | — | Tutorial STS sin recorte. |
+| **Android Galaxy S23 / S22 (Chrome, ~360 px)** | ⚠️ Recorte derecha | ⚠️ Recorte derecha | ⏳ Pendiente | Texto y botones se recortaban en el borde derecho. Quick Practice no verificado por minuto de trial y prompt de *Translate*. |
+
+### 1.1 Defecto Visual Android (360 px) — Causa Raíz y Corrección
+- **Causa raíz:**
+  1. Las barras de navegación superiores en `TechniquesCatalogHome.tsx` (`<header>`) y en la vista de práctica/STS de `src/app/page.tsx` (`<nav>`), así como el `<nav>` interno en `src/app/techniques/[slug]/page.tsx`, usaban `flex` **sin `flex-wrap`**. En viewports angostos Android Galaxy S22/S23 (`360 px` CSS, frente a `390–393 px` de iPhone 14/15), la suma de marca + insignia + métricas + PWA + Acerca de + Estadísticas + Sesión excedía el ancho disponible y recortaba texto y botones a la derecha.
+  2. La 4.ª pestaña principal de `TechniquesCatalogHome.tsx` mostraba el texto completo `"Laboratorio y Herramientas Clínicas"` sin variante compacta en móvil (`< sm`).
+  3. La fila de 3 botones en tarjetas de técnicas (`Guía & Video`, `Ver Video`, `Entrenar`) no tenía `flex-wrap`.
+  4. El contenedor `<div>` del `<h1>` en `/techniques/[slug]` no tenía `min-w-0` y el CTA usaba `p-8` en móvil.
+  5. Nota sobre prompt *Translate* en Android: no se añadió `translate="no"` global para no impedir la traducción a usuarios que sí la requieran; el aviso aparece cuando el idioma del sistema operativo del dispositivo remoto está en inglés (`en-US`).
+- **Corrección aplicada:**
+  - `src/components/TechniquesCatalogHome.tsx`: `overflow-x-clip` en `<main>`; `flex-wrap gap-2` en `<header>` y grupo de acciones con `min-w-0`; etiqueta compacta `<span className="sm:hidden">Clínico</span>` (preservando `hidden sm:inline` + `aria-label="Laboratorio y Herramientas Clínicas"`); `hidden sm:inline` en `"Acerca de"` y variante corta `"Entrar"` en móvil para sesión; `flex-wrap` en fila de botones de tarjeta; `max-w-full` en CTAs hero.
+  - `src/app/page.tsx`: `overflow-x-clip` en `<main>` y `flex-wrap gap-2` en `<nav>` de Práctica/STS y sus subcontenedores.
+  - `src/app/techniques/[slug]/page.tsx`: `overflow-x-clip` en `<main>`, `flex-wrap` en `<header>`/`<nav>`, `min-w-0 flex-1` en el encabezado hero, y `p-5 sm:p-8` en CTA.
+  - `src/app/globals.css`: `html, body { max-width: 100%; overflow-x: clip; }` (defensivo sin romper `position: sticky`).
+  - Pruebas añadidas: `src/tests/design_system_consistency.test.ts` y BDD `features/android_responsive_overflow.feature` + `features/step_definitions/android_responsive_overflow_steps.ts`.
+
+### 1.2 Pendiente de Reverificación en Android
+- Reverificar en **Galaxy S23 / S22 (Chrome)** tras despliegue:
+  - Home (`/`): cabecera, 4 pestañas (`Ruta`, `Práctica`, `Logros`, `Clínico`) y botones hero sin recorte horizontal.
+  - Vista de práctica STS (`/?view=practice`) y `/techniques/syllable-timed-speech`: barra superior, título y botones sin recorte.
+  - Completar **Quick Practice (`/?quick=60s`)** descartando el prompt *Translate* (o con idioma `es-MX`), verificando audio y cierre.
+  - Confirmar en GA4 propiedad `560646502` si aumenta `quick_practice_completed` (baseline previo: `0`).
 
 ## 2. Evidencia Pre-Flight Recopilada sin Chrome (`https://cadensa-web.pages.dev/`)
 

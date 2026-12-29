@@ -1081,12 +1081,12 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
   // 2. Vista de Estación de Entrenamiento Activo (Práctica)
   return (
     <main
-      className="min-h-screen flex flex-col items-center justify-between p-3 sm:p-6 bg-zinc-950 text-zinc-50 selection:bg-emerald-500 selection:text-zinc-950 animate-fade-in"
+      className="min-h-screen w-full overflow-x-clip flex flex-col items-center justify-between p-3 sm:p-6 bg-zinc-950 text-zinc-50 selection:bg-emerald-500 selection:text-zinc-950 animate-fade-in"
       suppressHydrationWarning
     >
       {/* Barra de Navegación Superior Homogénea (max-w-5xl) */}
-      <nav className="w-full max-w-5xl flex items-center justify-between py-1.5 sm:py-2 border-b border-zinc-900 mb-2">
-        <div className="flex items-center gap-2">
+      <nav className="w-full max-w-5xl flex flex-wrap items-center justify-between gap-2 py-1.5 sm:py-2 border-b border-zinc-900 mb-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           {/* Botón para regresar al Catálogo de Técnicas / Inicio */}
           <button
             onClick={handleBackToHome}
@@ -1106,7 +1106,7 @@ export default function Home({ initialView = 'home' }: { initialView?: 'home' | 
           <LiveAudioVUMeter isActive={isPlaying} />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0 max-w-full">
           {/* Botón Unificado: Avatar IA Fonoaudiológico 1080p */}
           <button
             onClick={() => handleOpenVideoModal(activeTechnique)}

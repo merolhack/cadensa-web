@@ -68,8 +68,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.9,
+      alternates: {
+        languages: {
+          es: `${BASE_URL}/techniques/${slug}`,
+          en: `${BASE_URL}/en/techniques/${slug}`,
+          'x-default': `${BASE_URL}/techniques/${slug}`,
+        },
+      },
     })
   );
+
+  // Versión en inglés de las 7 técnicas (/en/techniques/[slug])
+  const englishTechniqueRoutes: MetadataRoute.Sitemap = Object.values(
+    CANONICAL_TECHNIQUE_SLUGS
+  ).map((slug) => ({
+    url: `${BASE_URL}/en/techniques/${slug}`,
+    lastModified: now,
+    changeFrequency: 'weekly',
+    priority: 0.9,
+    alternates: {
+      languages: {
+        es: `${BASE_URL}/techniques/${slug}`,
+        en: `${BASE_URL}/en/techniques/${slug}`,
+        'x-default': `${BASE_URL}/techniques/${slug}`,
+      },
+    },
+  }));
 
   // Retrocompatibilidad con rutas en español (/tecnicas/[id])
   const legacyTechniqueRoutes: MetadataRoute.Sitemap = Object.keys(CLINICAL_TECHNIQUES).map((id) => ({
@@ -79,5 +103,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...techniqueSeoRoutes, ...legacyTechniqueRoutes];
+  return [...staticRoutes, ...techniqueSeoRoutes, ...englishTechniqueRoutes, ...legacyTechniqueRoutes];
 }

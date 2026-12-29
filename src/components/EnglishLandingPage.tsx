@@ -188,11 +188,11 @@ export function EnglishLandingPage() {
 
                 <div className="mt-4 pt-3 border-t border-zinc-800/80 w-full flex flex-wrap items-center justify-between gap-2">
                   <Link
-                    href={`/techniques/${tech.slug}`}
+                    href={`/en/techniques/${tech.slug}`}
                     className="flex-1 min-h-[40px] px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-zinc-100 text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap"
                   >
                     <span>📖</span>
-                    <span>Guide (ES)</span>
+                    <span>Full Guide</span>
                   </Link>
                   <Link
                     href="/?view=practice"

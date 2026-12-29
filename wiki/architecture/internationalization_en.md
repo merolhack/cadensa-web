@@ -20,6 +20,12 @@ Para ampliar el alcance internacional sin romper la exportación estática (`out
 - Incorpora `ENGLISH_TECHNIQUES` con las `7` técnicas fonoaudiológicas en inglés (`Syllable-Timed Speech`, `Easy Vocal Onset`, `Light Articulatory Contact`, `Prolonged Speech`, `Box Breathing`, `Pull-Out`, `Cancellation`), enlazadas a `/techniques/<slug>` y `/?view=practice` / `/?quick=60s`.
 - Incluye aviso transparente indicando que los videos/frases guiadas siguen en español mientras se prepara la Fase 3 (audio y banco de frases en inglés).
 
-## 3. Cobertura de Pruebas
-- Unitarias: `src/app/en/page.test.tsx` (renderizado de las 7 técnicas, selector `ES`, CTA `Quick Practice`, `max-w-5xl` + `overflow-x-clip`, `hreflang` y `sitemap.ts`).
-- BDD: `features/english_landing_page.feature` + `features/step_definitions/english_landing_page_steps.ts`.
+## 3. Fase 2 y Fase 3 Inicial — Guías `/en/techniques/[slug]` y Frases en Inglés
+- **7 rutas estáticas en inglés:** `src/app/en/techniques/[slug]/page.tsx` (`generateStaticParams` para las 7 técnicas canónicas), con `canonical`, `alternates.languages` (`es`, `en`, `x-default`), JSON-LD `MedicalWebPage` (`inLanguage: 'en'`), selector `🌐 ES` hacia `/techniques/[slug]` y diseño `max-w-5xl` + `overflow-x-clip` (`360 px` safe).
+- **Contenido clínico completo:** `neurobiologicalBasis`, `practicalSteps` (4 pasos por técnica) y `practicePhrases` (banco inicial de 21 frases rítmicas en inglés, 3 por técnica) en `src/lib/i18n.ts`.
+- **Sitemap:** `src/app/sitemap.ts` expone las 7 rutas `/en/techniques/[slug]` (`priority: 0.9`) y `alternates.languages` bidireccionales con `/techniques/[slug]`.
+- **Enlaces en `/en`:** `EnglishLandingPage.tsx` apunta ahora cada tarjeta a `/en/techniques/[slug]` (`Full Guide`).
+
+## 4. Cobertura de Pruebas
+- Unitarias: `src/app/en/page.test.tsx` y `src/app/en/techniques/[slug]/page.test.tsx`.
+- BDD: `features/english_landing_page.feature` y `features/english_technique_pages.feature`.

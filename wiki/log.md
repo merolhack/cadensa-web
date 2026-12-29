@@ -1995,3 +1995,8 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 - **Nueva ruta estatica /en:** Creados src/app/en/page.tsx y src/components/EnglishLandingPage.tsx (max-w-5xl, overflow-x-clip, flex-wrap 360px safe) con las 7 tecnicas en ingles (ENGLISH_TECHNIQUES en src/lib/i18n.ts), CTAs directos a /?quick=60s y /?view=practice, y nota transparente sobre audio de videos en espanol.
 - **SEO y navegacion:** Agregado enlace compacto EN en TechniquesCatalogHome.tsx, alternates.languages (es/en/x-default) en layout.tsx y entrada /en en sitemap.ts (priority 0.95).
 - **Pruebas:** Unitarias en src/app/en/page.test.tsx y BDD en features/english_landing_page.feature. Documentado en wiki/architecture/internationalization_en.md.
+
+## [2026-12-29] i18n,seo | Fase 2 y 3 inicial en Ingles: 7 guias /en/techniques/[slug] y 21 frases ritmicas
+- **Nuevas rutas estaticas:** Creada src/app/en/techniques/[slug]/page.tsx con generateStaticParams (7 slugs), JSON-LD MedicalWebPage (inLanguage en), alternates.languages (es/en/x-default) y selector ES -> /techniques/[slug].
+- **Contenido y frases:** Ampliado ENGLISH_TECHNIQUES en src/lib/i18n.ts con neurobiologicalBasis, practicalSteps y 21 practicePhrases (3 por tecnica). EnglishLandingPage.tsx ahora enlaza a Full Guide (/en/techniques/[slug]).
+- **Sitemap y pruebas:** Actualizado src/app/sitemap.ts con las 7 URLs /en/techniques/[slug] y hreflang bidireccional. Pruebas unitarias en src/app/en/techniques/[slug]/page.test.tsx y BDD en features/english_technique_pages.feature.

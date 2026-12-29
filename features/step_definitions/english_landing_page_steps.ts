@@ -16,7 +16,8 @@ Given('que el catálogo ENGLISH_TECHNIQUES y el sitemap estático están cargado
   );
 });
 
-When('se consulta la entrada {string} en sitemap.ts y los datos de idioma inglés', (_route: string) => {
+When('se consulta la entrada {string} en sitemap.ts y los datos de idioma inglés', (route: string) => {
+  assert.ok(route.startsWith('/'));
   entries = sitemap();
 });
 

@@ -6,6 +6,8 @@
 
 export type TelehealthRole = 'therapist' | 'patient';
 
+export type TelehealthConnectionState = 'disconnected' | 'connected' | 'reconnecting' | 'failed';
+
 export type TelehealthMessageType =
   | 'METRONOME_START'
   | 'METRONOME_STOP'
@@ -141,6 +143,56 @@ export function createDuoMetricsSyncMessage(
       f2Hz: metrics.f2Hz,
       ddkRateSylPerSec: metrics.ddkRateSylPerSec,
     },
+  };
+}
+
+/**
+ * Traduce el estado ICE nativo de WebRTC (`RTCIceConnectionState`) al estado amigable de UI.
+ * Permite degradación empática sin requerir servidores TURN pagos.
+ */
+export function mapIceConnectionState(iceState: string): TelehealthConnectionState {
+  switch ((iceState || '').toLowerCase()) {
+    case 'connected':
+    case 'completed':
+      return 'connected';
+    case 'checking':
+    case 'disconnected':
+      return 'reconnecting';
+    case 'failed':
+      return 'failed';
+    case 'new':
+    case 'closed':
+    default:
+      return 'disconnected';
+  }
+}
+
+export interface TelehealthReconnectSnapshot {
+  roomCode: string;
+  role: TelehealthRole;
+  bpm: number;
+  techniqueId: string;
+  iceRestart: true;
+  createdAt: number;
+}
+
+/**
+ * Genera una instantánea local de renegociación SDP (sin TURN pago ni PII)
+ * preservando el tempo (BPM) y la técnica activa para reanudar la sesión en 1 clic.
+ */
+export function createReconnectOfferSnapshot(
+  roomCode: string,
+  role: TelehealthRole,
+  bpm: number,
+  techniqueId = 'sts'
+): TelehealthReconnectSnapshot {
+  return {
+    roomCode,
+    role,
+    bpm,
+    techniqueId,
+    iceRestart: true,
+    createdAt: Date.now(),
   };
 }
 

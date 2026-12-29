@@ -27,5 +27,23 @@ describe('TelehealthRoom Component', () => {
 
     expect(screen.getByText(/Pulso transmitido a paciente/i)).toBeInTheDocument();
   });
+
+  it('muestra aviso empático y permite regenerar señalización SDP en 1 clic conservando BPM y técnica', () => {
+    render(
+      <TelehealthRoom
+        initialConnectionState="reconnecting"
+        initialTechniqueId="easy_onset"
+      />
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent(/Conexión P2P interrumpida/i);
+    expect(screen.getByRole('status')).toHaveTextContent(/80 BPM/i);
+    expect(screen.getByRole('status')).toHaveTextContent(/easy_onset/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /Reintentar señalización/i }));
+
+    expect(screen.getByText(/Señalización SDP regenerada/i)).toBeInTheDocument();
+    expect(screen.getByText(/Desconectar/i)).toBeInTheDocument();
+  });
 });
 

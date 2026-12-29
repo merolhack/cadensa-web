@@ -7,6 +7,8 @@ import {
   createBeatPulseMessage,
   createAccuracyFeedbackMessage,
   createDuoMetricsSyncMessage,
+  mapIceConnectionState,
+  createReconnectOfferSnapshot,
 } from './telehealthP2P';
 
 describe('telehealthP2P engine', () => {
@@ -59,6 +61,24 @@ describe('telehealthP2P engine', () => {
     expect(duo.payload?.bpm).toBe(80);
     expect(duo.payload?.f1Hz).toBe(620);
     expect(duo.payload?.ddkRateSylPerSec).toBe(5.4);
+  });
+
+  it('debe mapear estados ICE de WebRTC a estados amigables sin requerir TURN pago', () => {
+    expect(mapIceConnectionState('connected')).toBe('connected');
+    expect(mapIceConnectionState('completed')).toBe('connected');
+    expect(mapIceConnectionState('checking')).toBe('reconnecting');
+    expect(mapIceConnectionState('disconnected')).toBe('reconnecting');
+    expect(mapIceConnectionState('failed')).toBe('failed');
+    expect(mapIceConnectionState('closed')).toBe('disconnected');
+  });
+
+  it('debe generar una instantánea SDP local preservando BPM y técnica activa', () => {
+    const snap = createReconnectOfferSnapshot('CAD-1234', 'therapist', 90, 'easy_onset');
+    expect(snap.roomCode).toBe('CAD-1234');
+    expect(snap.role).toBe('therapist');
+    expect(snap.bpm).toBe(90);
+    expect(snap.techniqueId).toBe('easy_onset');
+    expect(snap.iceRestart).toBe(true);
   });
 });
 

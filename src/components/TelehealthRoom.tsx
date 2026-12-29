@@ -3,31 +3,47 @@
 import React, { useState } from 'react';
 import {
   TelehealthRole,
+  TelehealthConnectionState,
   generateTelehealthRoomCode,
   createBeatPulseMessage,
   createAccuracyFeedbackMessage,
+  createReconnectOfferSnapshot,
+  mapIceConnectionState,
   TelehealthMessage,
 } from '../lib/telehealthP2P';
 
-export function TelehealthRoom() {
+export interface TelehealthRoomProps {
+  initialConnectionState?: TelehealthConnectionState;
+  initialTechniqueId?: string;
+}
+
+export function TelehealthRoom({
+  initialConnectionState = 'disconnected',
+  initialTechniqueId = 'sts',
+}: TelehealthRoomProps = {}) {
   const [role, setRole] = useState<TelehealthRole>('therapist');
   const [roomCode, setRoomCode] = useState(generateTelehealthRoomCode);
-  const [isConnected, setIsConnected] = useState(false);
+  const [connectionState, setConnectionState] =
+    useState<TelehealthConnectionState>(initialConnectionState);
+  const [activeTechniqueId] = useState(initialTechniqueId);
   const [bpm, setBpm] = useState(80);
   const [isRemotePlaying, setIsRemotePlaying] = useState(false);
   const [rttMs, setRttMs] = useState(18);
   const [sessionEvents, setSessionEvents] = useState<string[]>([]);
 
+  const isConnected = connectionState === 'connected';
+  const isInterrupted = connectionState === 'reconnecting' || connectionState === 'failed';
+
   const handleToggleConnect = () => {
     if (isConnected) {
-      setIsConnected(false);
+      setConnectionState(mapIceConnectionState('closed'));
       setIsRemotePlaying(false);
       setSessionEvents((prev) => [
         `[${new Date().toLocaleTimeString()}] Sesión P2P finalizada`,
         ...prev,
       ]);
     } else {
-      setIsConnected(true);
+      setConnectionState(mapIceConnectionState('connected'));
       setRttMs(Math.floor(15 + Math.random() * 10)); // Simula latencia WebRTC sub-30ms
       setSessionEvents((prev) => [
         `[${new Date().toLocaleTimeString()}] Conectado a sala ${roomCode} como ${
@@ -36,6 +52,16 @@ export function TelehealthRoom() {
         ...prev,
       ]);
     }
+  };
+
+  const handleReconnectSignaling = () => {
+    const snapshot = createReconnectOfferSnapshot(roomCode, role, bpm, activeTechniqueId);
+    setConnectionState(mapIceConnectionState('connected'));
+    setRttMs(Math.floor(15 + Math.random() * 10));
+    setSessionEvents((prev) => [
+      `[${new Date().toLocaleTimeString()}] 🔄 Señalización SDP regenerada (iceRestart, ${snapshot.bpm} BPM, técnica: ${snapshot.techniqueId})`,
+      ...prev.slice(0, 8),
+    ]);
   };
 
   const handleTherapistTriggerBeat = () => {
@@ -150,6 +176,26 @@ export function TelehealthRoom() {
           </div>
         </div>
       </div>
+
+      {/* Aviso empático de reconexión sin servidor TURN pago */}
+      {isInterrupted && (
+        <div
+          role="status"
+          className="p-3.5 rounded-xl bg-amber-950/35 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        >
+          <p className="text-[11px] text-amber-200 leading-relaxed">
+            <strong>Conexión P2P interrumpida ({connectionState}).</strong>{' '}
+            Tu tempo ({bpm} BPM) y técnica ({activeTechniqueId}) siguen intactos. Reintenta la señalización en un clic sin coste.
+          </p>
+          <button
+            type="button"
+            onClick={handleReconnectSignaling}
+            className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-[11px] cursor-pointer shrink-0"
+          >
+            🔄 Reintentar señalización
+          </button>
+        </div>
+      )}
 
       {/* Controles Activos según el Rol */}
       {isConnected && (

@@ -25,4 +25,14 @@ describe('i18n (P3 Preparación Multilingüe ES/PT/EN)', () => {
     expect(ptKeys).toEqual(esKeys);
     expect(enKeys).toEqual(esKeys);
   });
+
+  it('mantiene etiquetas CTA compactas para evitar desbordamiento en Android 360px', () => {
+    for (const locale of ['es', 'pt', 'en'] as const) {
+      const msgs = CADENSA_DICTIONARY[locale];
+      expect(msgs.quickPracticeCta.length).toBeLessThanOrEqual(28);
+      expect(msgs.demoLabel.length).toBeLessThanOrEqual(28);
+      expect(msgs.tutorialLabel.length).toBeLessThanOrEqual(28);
+      expect(msgs.startPracticeCta.length).toBeLessThanOrEqual(28);
+    }
+  });
 });

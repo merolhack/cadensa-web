@@ -1985,3 +1985,8 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 - **Consultas reales ai-router:** Nvidia NIM (nemotron-3.5-lightning-30b-a3b), Groq Cloud (openai/gpt-oss-120b) y Ollama local (qwen3:8b-agent) convergieron en corregir el desfase de fecha UTC vs local en emotionalCheckinService.ts. Se descartaron moment.tz (innecesario) y max-width: 100vw (riesgo de scrollbar en escritorio).
 - **Cambio seguro aplicado:** computeWeeklyTensionTrend usa toLocalDateIso(new Date(entry.createdAt)) preservando cadenas YYYY-MM-DD, con prueba unitaria de borde horario en CST.
 - **NotebookLM:** sync y consulta bloqueados por sesion no autenticada (setup_auth requerido). Documentado en wiki/roadmap/iteration_review_2026_12_28.md.
+
+## [2026-12-29] p0-p2,webrtc,i18n | Ejecucion de pasos P0-P2 de Gemini Notebook
+- **P0 Telemetria GA4 560646502 (2026-12-29T16:57Z):** page_view=685 (519 usuarios), video_played=56 (28), technique_viewed=27 (27), quick_practice_started=4 (3), voice_tap_recorded=1, quick_practice_completed=0 (pendiente de completar 60s en hardware real/BrowserStack).
+- **P1 WebRTC Modo Duo sin TURN pago:** Implementados mapIceConnectionState y createReconnectOfferSnapshot en src/lib/telehealthP2P.ts y aviso empatico + boton 1-clic Reintentar senalizacion en src/components/TelehealthRoom.tsx preservando BPM, sala y tecnica activa. Pruebas unitarias en telehealthP2P.test.ts/TelehealthRoom.test.tsx y BDD en features/telehealth_reconnection.feature.
+- **P1 WebGL / P2 i18n:** Verificado fallback webglcontextlost en WebGLAvatar3DCanvas.tsx; agregada validacion de ancho compacto <= 28 chars en ES/PT/EN en src/lib/i18n.test.ts (flag i18n beta apagado por defecto).

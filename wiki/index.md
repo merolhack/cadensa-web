@@ -59,6 +59,7 @@ Este catálogo resume e indexa de forma modular todas las páginas del conocimie
 | [production_live_validation.md](architecture/production_live_validation.md) | Validación continua sobre Cloudflare Pages en caliente: GA4, Google OAuth y patrón PostgREST Blind-Drop (return=minimal). | `architecture`, `e2e`, `production`, `playwright`, `supabase` |
 | [comfyui_workflow_validator_and_runner.md](architecture/comfyui_workflow_validator_and_runner.md) | Validador estructural contra /object_info, auto-remediación de tipos (SadTalker vs SaveVideo), WebSockets y auditoría Wiki. | `architecture`, `comfyui`, `automation`, `validation`, `websockets` |
 | [comfyui_production_pipeline.md](architecture/comfyui_production_pipeline.md) | Pipeline secuencial de producción de alta definición (Audio Clínico GCP TTS con SSML IPA + SadTalker 512px + Wav2Lip GAN + GFPGAN 2x + Compositor 1920x1080). | `architecture`, `multimedia`, `comfyui`, `sadtalker`, `wav2lip`, `gfpgan`, `opencv`, `ffmpeg` |
+| [internationalization_en.md](architecture/internationalization_en.md) | Internacionalización Fase 1: ruta estática `/en`, selector `ES/EN`, `hreflang`, `sitemap.ts` y catálogo de 7 técnicas en inglés. | `architecture`, `i18n`, `english`, `seo`, `hreflang` |
 
 ---
 

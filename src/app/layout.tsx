@@ -23,6 +23,11 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   alternates: {
     canonical: "https://cadensa-web.pages.dev/",
+    languages: {
+      es: "https://cadensa-web.pages.dev/",
+      en: "https://cadensa-web.pages.dev/en",
+      "x-default": "https://cadensa-web.pages.dev/",
+    },
   },
   openGraph: {
     title: "Cadensa — Encuentra el ritmo de tu voz",

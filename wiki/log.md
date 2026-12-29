@@ -1990,3 +1990,8 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 - **P0 Telemetria GA4 560646502 (2026-12-29T16:57Z):** page_view=685 (519 usuarios), video_played=56 (28), technique_viewed=27 (27), quick_practice_started=4 (3), voice_tap_recorded=1, quick_practice_completed=0 (pendiente de completar 60s en hardware real/BrowserStack).
 - **P1 WebRTC Modo Duo sin TURN pago:** Implementados mapIceConnectionState y createReconnectOfferSnapshot en src/lib/telehealthP2P.ts y aviso empatico + boton 1-clic Reintentar senalizacion en src/components/TelehealthRoom.tsx preservando BPM, sala y tecnica activa. Pruebas unitarias en telehealthP2P.test.ts/TelehealthRoom.test.tsx y BDD en features/telehealth_reconnection.feature.
 - **P1 WebGL / P2 i18n:** Verificado fallback webglcontextlost en WebGLAvatar3DCanvas.tsx; agregada validacion de ancho compacto <= 28 chars en ES/PT/EN en src/lib/i18n.test.ts (flag i18n beta apagado por defecto).
+
+## [2026-12-29] i18n,seo | Lanzamiento Fase 1 en Ingles (/en) con hreflang y selector ES/EN
+- **Nueva ruta estatica /en:** Creados src/app/en/page.tsx y src/components/EnglishLandingPage.tsx (max-w-5xl, overflow-x-clip, flex-wrap 360px safe) con las 7 tecnicas en ingles (ENGLISH_TECHNIQUES en src/lib/i18n.ts), CTAs directos a /?quick=60s y /?view=practice, y nota transparente sobre audio de videos en espanol.
+- **SEO y navegacion:** Agregado enlace compacto EN en TechniquesCatalogHome.tsx, alternates.languages (es/en/x-default) en layout.tsx y entrada /en en sitemap.ts (priority 0.95).
+- **Pruebas:** Unitarias en src/app/en/page.test.tsx y BDD en features/english_landing_page.feature. Documentado en wiki/architecture/internationalization_en.md.

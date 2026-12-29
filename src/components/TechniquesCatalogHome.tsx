@@ -135,6 +135,18 @@ export const TechniquesCatalogHome: React.FC<TechniquesCatalogHomeProps> = ({
           {/* Botón PWA Instalable */}
           <PwaInstallButton />
 
+          {/* Enlace rápido a versión en Inglés */}
+          <Link
+            href="/en"
+            hrefLang="en"
+            className="px-2 sm:px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-cyan-300 text-xs font-mono font-bold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            title="Switch to English version"
+            aria-label="English version"
+          >
+            <span>🌐</span>
+            <span>EN</span>
+          </Link>
+
           {/* Enlace a Acerca de */}
           <Link
             href="/about"

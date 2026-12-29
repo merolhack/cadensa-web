@@ -5,12 +5,14 @@
  */
 
 import { spawn } from 'child_process';
+import { attachProcessCleanup, killProcessTree } from './lib/killProcessTree.mjs';
 
 const NOTEBOOK_ID = 'cadensa-fluidez-y-terapia-del';
 
 class McpStdioClient {
   constructor() {
     this.proc = null;
+    this.detachCleanup = null;
     this.buffer = '';
     this.pending = new Map();
     this.nextId = 1;
@@ -22,7 +24,10 @@ class McpStdioClient {
     this.proc = spawn(cmd, ['-y', '-p', '@arlinamid/notebooklm-mcp@latest', 'notebooklm-mcp'], {
       stdio: ['pipe', 'pipe', 'pipe'],
       shell: isWin,
+      detached: !isWin,
+      windowsHide: true,
     });
+    this.detachCleanup = attachProcessCleanup(() => this.proc);
 
     this.proc.stdout.on('data', (chunk) => {
       this.buffer += chunk.toString('utf8');
@@ -94,13 +99,13 @@ class McpStdioClient {
   }
 
   close() {
+    if (this.detachCleanup) {
+      this.detachCleanup();
+      this.detachCleanup = null;
+    }
     if (this.proc) {
-      try {
-        this.proc.stdin.end();
-        this.proc.kill('SIGTERM');
-      } catch {
-        // Ignore
-      }
+      killProcessTree(this.proc);
+      this.proc = null;
     }
   }
 }
@@ -161,6 +166,7 @@ async function run() {
   } finally {
     client.close();
   }
+  process.exit(process.exitCode ?? 0);
 }
 
 run();

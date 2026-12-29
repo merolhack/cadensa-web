@@ -2000,3 +2000,8 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 - **Nuevas rutas estaticas:** Creada src/app/en/techniques/[slug]/page.tsx con generateStaticParams (7 slugs), JSON-LD MedicalWebPage (inLanguage en), alternates.languages (es/en/x-default) y selector ES -> /techniques/[slug].
 - **Contenido y frases:** Ampliado ENGLISH_TECHNIQUES en src/lib/i18n.ts con neurobiologicalBasis, practicalSteps y 21 practicePhrases (3 por tecnica). EnglishLandingPage.tsx ahora enlaza a Full Guide (/en/techniques/[slug]).
 - **Sitemap y pruebas:** Actualizado src/app/sitemap.ts con las 7 URLs /en/techniques/[slug] y hreflang bidireccional. Pruebas unitarias en src/app/en/techniques/[slug]/page.test.tsx y BDD en features/english_technique_pages.feature.
+
+## [2026-12-29] ops,reliability | Helper reutilizable killProcessTree.mjs contra procesos huerfanos en background
+- **Causa corregida:** En Windows, spawn(npx.cmd, ..., { shell: true }) dejaba vivo al hijo node (notebooklm-mcp) tras proc.kill() (incidente task-272).
+- **Solucion reutilizable:** Creado scripts/lib/killProcessTree.mjs (cierre de stdin/stdout/stderr, taskkill /T /F en win32, kill(-pid) en POSIX/WSL y attachProcessCleanup para exit/SIGINT/SIGTERM). Integrado en scripts/sync-wiki-to-notebook.mjs y scripts/purge-failed-notebook-sources.mjs.
+- **Pruebas:** src/tests/killProcessTree.test.ts (4 casos).

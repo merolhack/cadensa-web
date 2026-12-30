@@ -2005,3 +2005,8 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 - **Causa corregida:** En Windows, spawn(npx.cmd, ..., { shell: true }) dejaba vivo al hijo node (notebooklm-mcp) tras proc.kill() (incidente task-272).
 - **Solucion reutilizable:** Creado scripts/lib/killProcessTree.mjs (cierre de stdin/stdout/stderr, taskkill /T /F en win32, kill(-pid) en POSIX/WSL y attachProcessCleanup para exit/SIGINT/SIGTERM). Integrado en scripts/sync-wiki-to-notebook.mjs y scripts/purge-failed-notebook-sources.mjs.
 - **Pruebas:** src/tests/killProcessTree.test.ts (4 casos).
+
+## [2026-12-30] ops,docs | Cierre de proceso: verificacion CI 806838e, regla killProcessTree en AGENTS/wiki y auditoria de cambios sin commit
+- **CI/Deploy 806838e:** Cadensa CI (52577837410) y CI & Deploy to Cloudflare Pages (52577837377) completados en success. Rutas en vivo verificadas HTTP 200: /, /en, /en/techniques/easy-onset, /sw.js, /sitemap.xml.
+- **Documentacion:** Regla 8.6 agregada en AGENTS.md y Principio 7 en wiki/operations/zero_hang_unattended_protocol.md (killProcessTree.mjs, taskkill /T /F en win32, kill(-pid) en POSIX/WSL, timeouts duros y manage_task(list) al cierre).
+- **Cambios sin commit auditados y preservados:** 10 archivos wiki/raw/comfyui/history/2026-12-2[5-8]_*.md identificados como artefactos de pytest (MP4 dummy de 13B en Temp/pytest-of-lenin) y reports/deep_telemetry_and_server_audit.json (snapshot multi-plataforma mutable con codigos DNS publicos de otros dominios Bing); ambos preservados sin commit ni borrado.

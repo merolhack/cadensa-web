@@ -2,7 +2,7 @@
 title: "Protocolo de Ejecución Desatendida Zero-Hang y Prevención de Bloqueos"
 category: "operations"
 tags: [operations, zero-hang, unattended, timeouts, watchdog, automation, reliability]
-last_updated: "2026-11-07"
+last_updated: "2026-12-30"
 sources:
   - "wiki/raw/preventing-unattended-hangs-and-process-timeouts.md"
   - "AGENTS.md"
@@ -149,6 +149,16 @@ Cadensa integra múltiples subsistemas susceptibles a bloqueos silenciosos si no
   2. **Verificación de Limpieza Pre-Cierre:** El agente o desarrollador debe auditar `docker ps` antes de ceder el turno o reportar finalización para garantizar que no existan contenedores zombi consumiendo recursos del host (1.8+ GB de RAM).
   3. **Limpieza Defensiva en Scripts:** Todo script que inicie contenedores debe incluir bloques `trap` (Bash) o `try...finally` (Python/Node.js) para garantizar que los contenedores se apaguen aun si el script falla o se interrumpe.
 
+### Principio 7: Terminación de Árbol de Procesos Hijos (`killProcessTree.mjs`) y Cierre con 0 Tareas en Background
+* **Incidente de referencia (`2026-12-28`, `task-272`):** En Windows, `spawn('npx.cmd', ..., { shell: true })` crea `cmd.exe` → `npx` → `node (notebooklm-mcp)`. Llamar únicamente `proc.kill()` terminaba el `cmd.exe` padre y dejaba vivo al hijo `node`, reteniendo abiertos `stdout`/`stderr` (~115 MB RAM) en background.
+* **Regla obligatoria para scripts actuales y futuros:**
+  1. Importar `{ attachProcessCleanup, killProcessTree }` desde `scripts/lib/killProcessTree.mjs` (cubierto por `src/tests/killProcessTree.test.ts`).
+  2. Al hacer `spawn`, usar `detached: !isWin, windowsHide: true` y registrar `attachProcessCleanup(() => proc)` para manejar `exit`, `SIGINT` y `SIGTERM`.
+  3. En `finally`, invocar `killProcessTree(proc)`, que cierra `stdin.end()`, destruye `stdout`/`stderr` y termina el árbol completo:
+     * **Windows (`win32`):** `taskkill /PID <pid> /T /F` (fallback `proc.kill('SIGKILL')`).
+     * **Linux/WSL:** `process.kill(-pid, 'SIGKILL')` sobre el grupo de procesos (fallback `proc.kill('SIGKILL')`).
+  4. **Verificación de cierre:** antes de dar por terminada cualquier tarea, ejecutar `manage_task(list)` y confirmar **0 tareas activas en background**.
+
 ---
 
 ## 4. Instrucciones Operativas para Agentes de IA en Modo Desatendido
@@ -180,6 +190,7 @@ Cuando el usuario deje al agente trabajando en una tarea autónoma de larga dura
 | ComfyUI no responde al script de avatar | Servidor local apagado o WebSocket desconectado | Pre-flight check a `/system_stats` con timeout de 5 segundos antes de encolar. |
 | Contenedores Docker activos tras pruebas | Falta de teardown explícito en pipelines locales | Ejecutar `docker stop $(docker ps -q --filter "name=cadensa-web")` o `docker compose down -v`. |
 | Script en background ejecutándose por horas | Ausencia de timeout envolvente en el comando | Envolver con `timeout --kill-after=10s <Xs> <comando>`. |
+| Subproceso `npx`/`node` sigue vivo tras `proc.kill()` en Windows | `shell: true` dejó vivo al hijo del árbol `cmd.exe → npx → node` | Usar `scripts/lib/killProcessTree.mjs` (`taskkill /PID <pid> /T /F` en `win32`, `kill(-pid)` en POSIX/WSL) y `attachProcessCleanup`. |
 
 ---
 
@@ -193,4 +204,5 @@ Antes de dejar cualquier tarea corriendo sin supervisión humana:
 * [ ] ¿Escribe el script registros sin búfer en disco (`python -u`, logs rotacionales)?
 * [ ] ¿Cuenta la tarea de larga duración con checkpoints y archivo de estado (`reports/.unattended_status.json`) para reanudación ante fallos?
 * [ ] ¿Se verificó con `docker ps` que no queden contenedores en ejecución o huérfanos consumiendo memoria RAM/CPU al finalizar?
+* [ ] ¿Los scripts Node.js que invocan `spawn` / `npx` / MCP usan `scripts/lib/killProcessTree.mjs` y `attachProcessCleanup`, y se confirmó `0` tareas activas con `manage_task(list)`?
 

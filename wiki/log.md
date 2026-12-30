@@ -2020,3 +2020,7 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 - **Paginas /en y /en/techniques/[slug]:** Conectadas a getMessages(en) para avisos YMYL (role=note, aria-label Clinical disclaimer) y nota de idioma; enlaces ES con hrefLang=es, lang=es y aria-label en ingles; mt-auto en botonera Equal Height.
 - **Flags y sign-off:** Los 5 cadensa_flag_* permanecen false por defecto. Sign-off clinico humano final sigue PENDIENTE.
 - **Pruebas:** Ampliados i18n.test.ts, en/page.test.tsx y en/techniques/[slug]/page.test.tsx + BDD features/i18n_audit_and_ymyl.feature. Documentado en wiki/architecture/internationalization_en.md.
+
+## [2026-12-30] iter2,e2e,a11y | Iteracion 2: Playwright Capa 1 (360px, /en, ES<->EN, Range 206/416) y axe-core en /en
+- **Base Notebook (session 64a72651):** Ejecutados P0.2 y P1.5 locales (sin hardware, sin BrowserStack, sin GA4/GSC manual, preservando los 14 items previos sin commit y los 5 flags en false).
+- **Cambios:** Nuevo test [Android 360px] en tests/e2e/mobile_pwa_uat.spec.ts (scrollWidth<=innerWidth, .max-w-5xl, ES<->EN, YMYL, Range 206/416); /en y /en/techniques/[slug] en design_system_consistency.test.ts; vitest-axe WCAG 2.1 AA en accessibility.test.tsx; BDD layer1_e2e_en_and_range_contract.feature. Documentado en wiki/roadmap/iteration_review_2026_12_30_iter2.md.

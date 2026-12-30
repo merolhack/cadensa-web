@@ -123,6 +123,7 @@ Este catálogo resume e indexa de forma modular todas las páginas del conocimie
 | [multi_model_next_steps_review.md](roadmap/multi_model_next_steps_review.md) | Revisión cruzada de siguientes pasos de Nvidia NIM, Groq Cloud y Ollama local (acuerdos, desacuerdos y descartes post P0–P3). | `roadmap`, `multi-model`, `nvidia-nim`, `groq-cloud`, `ollama` |
 | [iteration_review_2026_12_28.md](roadmap/iteration_review_2026_12_28.md) | Validación cruzada 2026-12-28 (Nvidia NIM, Groq, Ollama), bloqueo honesto de NotebookLM y fix seguro UTC→local en `emotionalCheckinService.ts`. | `roadmap`, `multi-model`, `timezone`, `uat` |
 | [iteration_review_2026_12_30.md](roadmap/iteration_review_2026_12_30.md) | Iteración autónoma 2026-12-30: fix `tmp_path` en pytest para `HISTORY_DIR`/`WIKI_LOG_PATH`, validación cruzada NIM/Groq/Ollama y bloqueadores externos. | `roadmap`, `multi-model`, `pytest`, `hygiene` |
+| [iteration_review_2026_12_30_iter2.md](roadmap/iteration_review_2026_12_30_iter2.md) | Iteración 2 (2026-12-30): cobertura Playwright Capa 1 (`360 px`, `/en`, `ES↔EN`, `Range 206/416`), `vitest-axe` y `design_system_consistency` en `/en`. | `roadmap`, `playwright`, `e2e`, `a11y`, `range-206` |
 
 ---
 

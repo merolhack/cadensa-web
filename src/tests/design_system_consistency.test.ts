@@ -45,6 +45,8 @@ describe('Design System Consistency & Architectural Rules (Vitest)', () => {
       'src/app/terms/page.tsx',
       'src/app/techniques/[slug]/page.tsx',
       'src/app/tecnicas/[id]/page.tsx',
+      'src/app/en/techniques/[slug]/page.tsx',
+      'src/components/EnglishLandingPage.tsx',
       'src/components/TechniquesCatalogHome.tsx',
       'src/components/FaqAndMethodology.tsx',
     ];

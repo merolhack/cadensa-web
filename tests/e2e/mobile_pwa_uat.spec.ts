@@ -120,4 +120,95 @@ test.describe('UAT Móvil & Caché PWA v2.6.0', () => {
       await context.close();
     });
   }
+
+  test('[Android 360px] verifica cero overflow horizontal en /, /en y /en/techniques/*, navegación ES<->EN y Range 206/416 en sw.js', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 360, height: 780 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem('cadensa_ftue_completed', 'true');
+    });
+
+    const routesToCheck = [
+      '/',
+      '/en',
+      '/en/techniques/easy-onset',
+      '/en/techniques/syllable-timed-speech',
+    ];
+
+    for (const route of routesToCheck) {
+      await page.goto(route);
+      await page.waitForLoadState('networkidle');
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        hasMaxW5xl: Boolean(document.querySelector('.max-w-5xl')),
+      }));
+      expect(
+        overflow.scrollWidth,
+        `Horizontal overflow detected on ${route} at 360px (${overflow.scrollWidth} > ${overflow.innerWidth})`
+      ).toBeLessThanOrEqual(overflow.innerWidth + 1);
+      expect(overflow.hasMaxW5xl, `Missing max-w-5xl container on ${route}`).toBe(true);
+    }
+
+    // Navegación bidireccional ES <-> EN
+    await page.goto('/');
+    await page.locator('a[href="/en"]').first().click();
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page.getByRole('note', { name: /Clinical disclaimer/i })).toBeVisible();
+
+    await page.locator('a[href="/"]').first().click();
+    await expect(page).toHaveURL(/\/$/);
+
+    // Verificar contrato Range 206 / 416 en public/sw.js servido en caliente
+    const swResp = await page.request.get('/sw.js');
+    expect(swResp.status()).toBe(200);
+    const swSource = await swResp.text();
+    expect(swSource).not.toContain('networkResponse.status === 206');
+
+    const rangeCheck = await page.evaluate(async (source) => {
+      const match = source.match(/async function buildRangeResponse[\s\S]*?\n\}/);
+      if (!match) return { found: false };
+      const fn = new Function(`return (${match[0]});`)() as (
+        res: Response,
+        range: string
+      ) => Promise<Response>;
+      const payload = new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const r206 = await fn(
+        new Response(payload, { status: 200, headers: { 'Content-Type': 'video/mp4' } }),
+        'bytes=0-1'
+      );
+      const r416 = await fn(
+        new Response(payload, { status: 200, headers: { 'Content-Type': 'video/mp4' } }),
+        'bytes=99-120'
+      );
+      return {
+        found: true,
+        s206: r206.status,
+        cr206: r206.headers.get('Content-Range'),
+        ar206: r206.headers.get('Accept-Ranges'),
+        len206: (await r206.arrayBuffer()).byteLength,
+        s416: r416.status,
+        cr416: r416.headers.get('Content-Range'),
+      };
+    }, swSource);
+
+    expect(rangeCheck).toEqual({
+      found: true,
+      s206: 206,
+      cr206: 'bytes 0-1/10',
+      ar206: 'bytes',
+      len206: 2,
+      s416: 416,
+      cr416: 'bytes */10',
+    });
+
+    await context.close();
+  });
 });

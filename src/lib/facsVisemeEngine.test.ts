@@ -63,4 +63,27 @@ describe('facsVisemeEngine (FACS + AudioWorklet + Feature Flag)', () => {
     const activeCalibrated = calibrateVisemeWeights(open, 0.75);
     expect(activeCalibrated.au25LipsPart).toBeGreaterThan(restCalibrated.au25LipsPart);
   });
+
+  it('verifica ratio real iBUG 60-67 (12.11 / 2.29 >= 3.5x), clamping de BPM (50-180) y límites RMS (0..1)', () => {
+    const ratio =
+      CERTIFIED_MP4_CALIBRATION.meanPhonationAperturePx /
+      CERTIFIED_MP4_CALIBRATION.meanRestAperturePx;
+    expect(ratio).toBeGreaterThanOrEqual(CERTIFIED_MP4_CALIBRATION.minPhonationRestRatio);
+    expect(CERTIFIED_MP4_CALIBRATION.meanRestAperturePx).toBeLessThanOrEqual(
+      CERTIFIED_MP4_CALIBRATION.maxRestAperturePx
+    );
+
+    expect(buildPhraseVisemeTimeline('', 80)).toEqual([]);
+    const tooSlow = buildPhraseVisemeTimeline('Ca', 30);
+    const tooFast = buildPhraseVisemeTimeline('Ca', 240);
+    expect(tooSlow[0].durationMs).toBe(1200);
+    expect(tooFast[0].durationMs).toBe(333);
+
+    const base = phonemeToFacsViseme('e').weights;
+    const negRms = modulateVisemeWithAudioRms(base, -0.5);
+    const highRms = modulateVisemeWithAudioRms(base, 2.5);
+    expect(negRms.au25LipsPart).toBe(base.au25LipsPart);
+    expect(highRms.au25LipsPart).toBeLessThanOrEqual(1);
+    expect(highRms.au26JawDrop).toBeLessThanOrEqual(1);
+  });
 });

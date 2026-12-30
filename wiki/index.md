@@ -125,6 +125,7 @@ Este catálogo resume e indexa de forma modular todas las páginas del conocimie
 | [iteration_review_2026_12_30.md](roadmap/iteration_review_2026_12_30.md) | Iteración autónoma 2026-12-30: fix `tmp_path` en pytest para `HISTORY_DIR`/`WIKI_LOG_PATH`, validación cruzada NIM/Groq/Ollama y bloqueadores externos. | `roadmap`, `multi-model`, `pytest`, `hygiene` |
 | [iteration_review_2026_12_30_iter2.md](roadmap/iteration_review_2026_12_30_iter2.md) | Iteración 2 (2026-12-30): cobertura Playwright Capa 1 (`360 px`, `/en`, `ES↔EN`, `Range 206/416`), `vitest-axe` y `design_system_consistency` en `/en`. | `roadmap`, `playwright`, `e2e`, `a11y`, `range-206` |
 | [iteration_review_2026_12_30_iter3.md](roadmap/iteration_review_2026_12_30_iter3.md) | Iteración 3 (2026-12-30): evidencia read-only GA4 (`page_view=1353`, `quick_practice_completed=0`), GSC (`HTTP 403` `siteRestrictedUser`), Bing (`En cola`) y blindaje P1.3 (`WeeklyTensionChart` + `TelehealthRoom`). | `roadmap`, `ga4`, `gsc`, `p1-3`, `webrtc` |
+| [iteration_review_2026_12_30_iter4.md](roadmap/iteration_review_2026_12_30_iter4.md) | Iteración 4 (2026-12-30): calibración FACS offline `iBUG 60-67`, resiliencia `webglcontextlost`/cleanup GPU en `WebGLAvatar3DCanvas.tsx` (`P1.4`, flag `false`). | `roadmap`, `p1-4`, `webgl`, `facs`, `resilience` |
 
 ---
 

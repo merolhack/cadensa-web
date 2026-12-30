@@ -2029,3 +2029,7 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 - **Evidencia GA4 560646502 (solo lectura):** page_view=1353 (948 usuarios), video_played=88 (44), quick_practice_started=4 (3), quick_practice_completed=0.
 - **Evidencia GSC/Bing:** las 7 rutas /techniques/<slug> devuelven HTTP 403 en URL Inspection API (rol siteRestrictedUser) y En cola en Bing.
 - **P1.3 implementado:** WeeklyTensionChart.test.tsx (reloj nocturno 22:30 simulado), caso failed en TelehealthRoom.test.tsx y BDD p1_evening_chart_and_telehealth_resilience.feature. Documentado en wiki/roadmap/iteration_review_2026_12_30_iter3.md.
+
+## [2026-12-30] iter4,p1-4,webgl,facs | Iteracion 4: calibracion FACS offline iBUG 60-67 y resiliencia webglcontextlost (flag false)
+- **Base Notebook (session b30261b4):** Ejecutado P1.4 (unico P1 local pendiente), manteniendo los 5 cadensa_flag_* en false y preservando los 14 items previos sin commit.
+- **Cambios:** Ampliado src/lib/facsVisemeEngine.test.ts (ratio iBUG 12.11/2.29>=3.5x, clamping BPM 50-180 y RMS 0..1), creado src/components/WebGLAvatar3DCanvas.test.tsx (fallback Canvas 2D, webglcontextlost preventDefault y cleanup deleteBuffer/Program/Shader) y BDD features/p1_webgl_facs_resilience.feature. Documentado en wiki/roadmap/iteration_review_2026_12_30_iter4.md.

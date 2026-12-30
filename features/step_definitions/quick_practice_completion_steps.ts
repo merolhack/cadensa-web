@@ -37,7 +37,7 @@ let savedGlobals: {
   hasDocument: boolean;
   document: unknown;
   hasNavigator: boolean;
-  navigator: unknown;
+  navigatorDescriptor: PropertyDescriptor | undefined;
   hasHTMLElement: boolean;
   HTMLElement: unknown;
   setTimeout: typeof setTimeout;
@@ -84,8 +84,11 @@ After(function () {
       else delete g.window;
       if (savedGlobals.hasDocument) g.document = savedGlobals.document;
       else delete g.document;
-      if (savedGlobals.hasNavigator) g.navigator = savedGlobals.navigator;
-      else delete g.navigator;
+      if (savedGlobals.hasNavigator && savedGlobals.navigatorDescriptor) {
+        Object.defineProperty(globalThis, 'navigator', savedGlobals.navigatorDescriptor);
+      } else {
+        delete g.navigator;
+      }
       if (savedGlobals.hasHTMLElement) g.HTMLElement = savedGlobals.HTMLElement;
       else delete g.HTMLElement;
       globalThis.setTimeout = savedGlobals.setTimeout;
@@ -110,7 +113,7 @@ Given('que el usuario abre el modal de Práctica Rápida de 60 segundos con relo
     hasDocument: 'document' in g,
     document: g.document,
     hasNavigator: 'navigator' in g,
-    navigator: g.navigator,
+    navigatorDescriptor: Object.getOwnPropertyDescriptor(globalThis, 'navigator'),
     hasHTMLElement: 'HTMLElement' in g,
     HTMLElement: g.HTMLElement,
     setTimeout: globalThis.setTimeout,
@@ -134,7 +137,11 @@ Given('que el usuario abre el modal de Práctica Rápida de 60 segundos con relo
 
   g.window = domInstance.window;
   g.document = domInstance.window.document;
-  g.navigator = domInstance.window.navigator;
+  Object.defineProperty(globalThis, 'navigator', {
+    value: domInstance.window.navigator,
+    configurable: true,
+    writable: true,
+  });
   g.HTMLElement = domInstance.window.HTMLElement;
 
   globalThis.setTimeout = ((fn: () => void, ms = 0) => {

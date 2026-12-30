@@ -5,6 +5,7 @@ import {
   ENGLISH_TECHNIQUES,
   SITE_BASE_URL,
   getEnglishTechniqueBySlug,
+  getMessages,
 } from '@/lib/i18n';
 import { Footer } from '@/components/Footer';
 
@@ -60,6 +61,7 @@ export default async function EnglishTechniquePage({ params }: PageProps) {
     return null;
   }
 
+  const t = getMessages('en');
   const canonicalUrl = `${SITE_BASE_URL}/en/techniques/${slug}`;
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -105,8 +107,9 @@ export default async function EnglishTechniquePage({ params }: PageProps) {
             <Link
               href={`/techniques/${tech.slug}`}
               hrefLang="es"
+              lang="es"
               className="px-2.5 py-1.5 min-h-[40px] rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap"
-              aria-label="Ver guía en Español"
+              aria-label="Switch to Spanish guide"
             >
               <span>🌐</span>
               <span>ES</span>
@@ -115,13 +118,13 @@ export default async function EnglishTechniquePage({ params }: PageProps) {
               href="/en#techniques"
               className="px-3 py-1.5 min-h-[40px] rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-semibold flex items-center whitespace-nowrap"
             >
-              All 7 Techniques
+              {t.allTechniquesLabel}
             </Link>
             <Link
               href="/?quick=60s"
               className="px-3.5 py-1.5 min-h-[40px] rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-zinc-950 font-bold text-xs flex items-center whitespace-nowrap shadow-md"
             >
-              ⚡ Quick Practice (60s)
+              ⚡ {t.quickPracticeCta}
             </Link>
           </nav>
         </header>
@@ -236,7 +239,7 @@ export default async function EnglishTechniquePage({ params }: PageProps) {
               href="/?view=practice"
               className="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-zinc-950 font-black text-sm shadow-md whitespace-nowrap"
             >
-              🚀 Open Practice Station
+              🚀 {t.openPracticeCta}
             </Link>
             <Link
               href={`/techniques/${tech.slug}`}
@@ -246,6 +249,15 @@ export default async function EnglishTechniquePage({ params }: PageProps) {
             </Link>
           </div>
         </section>
+
+        {/* Clinical YMYL Disclaimer */}
+        <div
+          role="note"
+          aria-label="Clinical disclaimer"
+          className="p-4 rounded-2xl bg-zinc-900/50 border border-zinc-800 text-xs text-zinc-400 leading-relaxed"
+        >
+          <strong className="text-amber-300">{t.ymylTitle}</strong> {t.ymylNotice}
+        </div>
 
         <Footer showCommunityBanner={false} />
       </div>

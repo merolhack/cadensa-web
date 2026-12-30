@@ -26,6 +26,13 @@ Para ampliar el alcance internacional sin romper la exportación estática (`out
 - **Sitemap:** `src/app/sitemap.ts` expone las 7 rutas `/en/techniques/[slug]` (`priority: 0.9`) y `alternates.languages` bidireccionales con `/techniques/[slug]`.
 - **Enlaces en `/en`:** `EnglishLandingPage.tsx` apunta ahora cada tarjeta a `/en/techniques/[slug]` (`Full Guide`).
 
-## 4. Cobertura de Pruebas
-- Unitarias: `src/app/en/page.test.tsx` y `src/app/en/techniques/[slug]/page.test.tsx`.
-- BDD: `features/english_landing_page.feature` y `features/english_technique_pages.feature`.
+## 4. Auditoría Lingüística i18n ES/PT/EN y YMYL (2026-12-30)
+- **Paridad 100% (`12/12` claves × `3` idiomas = `36` cadenas no vacías):** añadidos `openPracticeCta`, `allTechniquesLabel`, `ymylTitle`, `ymylNotice`, `languageNote` y `switchLangAria` en `src/lib/i18n.ts`.
+- **Etiquetas compactas `360 px` (`<= 28 chars`):** verificadas las 6 claves de CTA/navegación en `es`, `pt` y `en` sin desbordamiento en tarjetas *Equal Height* (`items-stretch`, `h-full`, `mt-auto`, `overflow-x-clip`).
+- **Avisos clínicos YMYL y `aria-label`:** `EnglishLandingPage.tsx` y `src/app/en/techniques/[slug]/page.tsx` ahora renderizan `role="note"` (`aria-label="Clinical disclaimer"`) desde `getMessages('en')`, y los enlaces `ES` incluyen `hrefLang="es"`, `lang="es"` y `aria-label` en inglés (`Switch to Spanish` / `Switch to Spanish guide`).
+- **Feature flags apagados por defecto (`false`):** `cadensa_flag_i18n_beta`, `cadensa_flag_webgl_avatar`, `cadensa_flag_webxr_exposure`, `cadensa_flag_rppg_webcam` y `cadensa_flag_ble_emg` permanecen en `false`.
+- **Revisión clínica humana final:** **PENDIENTE** (esta auditoría es técnica/lingüística; no sustituye la validación final de un fonoaudiólogo certificado).
+
+## 5. Cobertura de Pruebas
+- Unitarias: `src/lib/i18n.test.ts`, `src/app/en/page.test.tsx` y `src/app/en/techniques/[slug]/page.test.tsx`.
+- BDD: `features/english_landing_page.feature`, `features/english_technique_pages.feature` y `features/i18n_audit_and_ymyl.feature`.

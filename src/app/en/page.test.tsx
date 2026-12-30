@@ -17,20 +17,31 @@ describe('English Landing Page (/en) — Phase 1 i18n & SEO', () => {
       expect(screen.getByText(tech.name)).toBeInTheDocument();
     }
 
-    const esLink = screen.getByRole('link', { name: /Cambiar a Español/i });
+    const esLink = screen.getByRole('link', { name: /Switch to Spanish/i });
     expect(esLink).toHaveAttribute('href', '/');
+    expect(esLink).toHaveAttribute('hreflang', 'es');
+    expect(esLink).toHaveAttribute('lang', 'es');
+
+    expect(screen.getByRole('note', { name: /Clinical disclaimer/i })).toHaveTextContent(
+      /does not replace evaluation or therapy/i
+    );
+    expect(screen.getByRole('note', { name: /Language note/i })).toHaveTextContent(
+      /currently voiced in Spanish/i
+    );
 
     const quickLinks = screen.getAllByRole('link', { name: /Quick Practice \(60s\)/i });
     expect(quickLinks.length).toBeGreaterThanOrEqual(1);
     expect(quickLinks[0]).toHaveAttribute('href', '/?quick=60s');
   });
 
-  it('cumple con contenedor maestro max-w-5xl, overflow-x-clip y cabecera flex-wrap (360px safe)', () => {
+  it('cumple con contenedor maestro max-w-5xl, overflow-x-clip, cabecera flex-wrap y tarjetas Equal Height (360px safe)', () => {
     const { container } = render(<EnglishHomePage />);
     const main = container.querySelector('main');
     expect(main?.className).toContain('overflow-x-clip');
     expect(container.innerHTML).toContain('max-w-5xl');
     expect(container.querySelector('header')?.className).toContain('flex-wrap');
+    expect(container.innerHTML).toContain('items-stretch');
+    expect(container.innerHTML).toContain('mt-auto');
   });
 
   it('expone metadatos hreflang y entrada /en en sitemap.ts', () => {

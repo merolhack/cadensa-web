@@ -11,7 +11,13 @@ export interface CadensaMessages {
   demoLabel: string;
   tutorialLabel: string;
   startPracticeCta: string;
+  openPracticeCta: string;
+  allTechniquesLabel: string;
   nonPunitiveReminder: string;
+  ymylTitle: string;
+  ymylNotice: string;
+  languageNote: string;
+  switchLangAria: string;
 }
 
 export const CADENSA_DICTIONARY: Record<SupportedLocale, CadensaMessages> = {
@@ -21,7 +27,15 @@ export const CADENSA_DICTIONARY: Record<SupportedLocale, CadensaMessages> = {
     demoLabel: 'Demostración rápida',
     tutorialLabel: 'Tutorial principiantes',
     startPracticeCta: 'Comenzar Práctica',
+    openPracticeCta: 'Abrir Práctica',
+    allTechniquesLabel: 'Ver las 7 Técnicas',
     nonPunitiveReminder: 'Si te bloqueas, pausa y respira suave, sin castigo.',
+    ymylTitle: 'Aviso clínico:',
+    ymylNotice:
+      'Cadensa es una herramienta complementaria de práctica del ritmo y relajación motora del habla. No sustituye la evaluación ni la terapia con un fonoaudiólogo certificado.',
+    languageNote:
+      'Esta interfaz está disponible en español, con guías y videos de demostración narrados en español.',
+    switchLangAria: 'Cambiar idioma a Español',
   },
   pt: {
     brandTagline: 'Encontre o ritmo da sua voz.',
@@ -29,7 +43,15 @@ export const CADENSA_DICTIONARY: Record<SupportedLocale, CadensaMessages> = {
     demoLabel: 'Demonstração rápida',
     tutorialLabel: 'Tutorial para iniciantes',
     startPracticeCta: 'Iniciar Prática',
+    openPracticeCta: 'Abrir Prática',
+    allTechniquesLabel: 'Ver as 7 Técnicas',
     nonPunitiveReminder: 'Se travar, faça uma pausa e respire suave, sem punição.',
+    ymylTitle: 'Aviso clínico:',
+    ymylNotice:
+      'Cadensa é uma ferramenta complementar de prática de ritmo e relaxamento motor da fala. Não substitui a avaliação nem a terapia com fonoaudiólogo habilitado.',
+    languageNote:
+      'As demonstrações em vídeo e frases guiadas ainda estão em espanhol enquanto o áudio em português é preparado.',
+    switchLangAria: 'Mudar idioma para Português',
   },
   en: {
     brandTagline: 'Find the rhythm of your voice.',
@@ -37,7 +59,15 @@ export const CADENSA_DICTIONARY: Record<SupportedLocale, CadensaMessages> = {
     demoLabel: 'Quick demo',
     tutorialLabel: 'Beginner tutorial',
     startPracticeCta: 'Start Practice',
+    openPracticeCta: 'Open Practice Station',
+    allTechniquesLabel: 'All 7 Techniques',
     nonPunitiveReminder: 'If you block, pause and breathe gently, with no penalty.',
+    ymylTitle: 'Clinical note:',
+    ymylNotice:
+      'Cadensa is a complementary self-practice tool for speech rhythm and motor relaxation. It does not replace evaluation or therapy with a licensed speech-language pathologist (SLP).',
+    languageNote:
+      'This English gateway introduces Cadensa and all 7 techniques so English speakers can start practicing immediately. Video demonstrations and interactive practice phrases are currently voiced in Spanish while full English audio and phrases are prepared.',
+    switchLangAria: 'Switch to Spanish',
   },
 };
 

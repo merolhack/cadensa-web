@@ -2014,3 +2014,9 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 ## [2026-12-30] pytest,multi-model | Iteracion autonoma: aislamiento tmp_path para HISTORY_DIR/WIKI_LOG_PATH y validacion cruzada NIM/Groq/Ollama
 - **P0 ejecutado:** Parcheados test_orchestrator_resilience_on_phase_failure y test_orchestrator_blocks_publish_when_gate_fails en tests/python/test_pipeline_integration.py para mockear HISTORY_DIR y WIKI_LOG_PATH hacia tmp_path, evitando fugas futuras a wiki/raw/comfyui/history/ y wiki/log.md.
 - **Validacion cruzada:** Ollama local acerto con P0 (tmp_path); Nvidia NIM repitio cambios ya desplegados (364e7e9/9a78ba2/a0d397d); propuestas de Groq descartadas (borrar artefactos, stub de telemetria, guard JS en scripts Python). Documentado en wiki/roadmap/iteration_review_2026_12_30.md.
+
+## [2026-12-30] i18n,a11y,ymyl | Auditoria linguistica ES/PT/EN (item 6 Notebook), paridad 12/12, YMYL y flags en false
+- **Diccionario src/lib/i18n.ts:** Ampliado de 6 a 12 claves con paridad 100% (36 cadenas no vacias) en es/pt/en: openPracticeCta, allTechniquesLabel, ymylTitle, ymylNotice, languageNote y switchLangAria. Las 6 etiquetas compactas cumplen <= 28 chars.
+- **Paginas /en y /en/techniques/[slug]:** Conectadas a getMessages(en) para avisos YMYL (role=note, aria-label Clinical disclaimer) y nota de idioma; enlaces ES con hrefLang=es, lang=es y aria-label en ingles; mt-auto en botonera Equal Height.
+- **Flags y sign-off:** Los 5 cadensa_flag_* permanecen false por defecto. Sign-off clinico humano final sigue PENDIENTE.
+- **Pruebas:** Ampliados i18n.test.ts, en/page.test.tsx y en/techniques/[slug]/page.test.tsx + BDD features/i18n_audit_and_ymyl.feature. Documentado en wiki/architecture/internationalization_en.md.

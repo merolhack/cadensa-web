@@ -28,8 +28,13 @@ describe('English Technique Pages (/en/techniques/[slug]) — Phase 2 & 3', () =
     expect(screen.getByText(/English Practice Phrases/i)).toBeInTheDocument();
     expect(screen.getByText(/Al-ways start with gen-tle air/i)).toBeInTheDocument();
 
-    const esSwitch = screen.getByRole('link', { name: /Ver guía en Español/i });
+    const esSwitch = screen.getByRole('link', { name: /Switch to Spanish guide/i });
     expect(esSwitch).toHaveAttribute('href', '/techniques/easy-onset');
+    expect(esSwitch).toHaveAttribute('hreflang', 'es');
+    expect(esSwitch).toHaveAttribute('lang', 'es');
+    expect(screen.getByRole('note', { name: /Clinical disclaimer/i })).toHaveTextContent(
+      /does not replace evaluation or therapy/i
+    );
   });
 
   it('expone metadatos hreflang y las 7 URLs /en/techniques/* en sitemap.ts', async () => {

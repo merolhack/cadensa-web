@@ -32,8 +32,9 @@ export function EnglishLandingPage() {
             <Link
               href="/"
               hrefLang="es"
+              lang="es"
               className="px-2.5 py-1.5 min-h-[40px] rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap"
-              aria-label="Cambiar a Español"
+              aria-label={t.switchLangAria}
             >
               <span>🌐</span>
               <span>ES</span>
@@ -130,12 +131,10 @@ export function EnglishLandingPage() {
         {/* Notice about Video Audio Language */}
         <div
           role="note"
+          aria-label="Language note"
           className="p-3.5 rounded-2xl bg-cyan-950/25 border border-cyan-500/30 text-xs text-cyan-200 leading-relaxed"
         >
-          <strong>Language note:</strong> This English gateway introduces Cadensa and all 7
-          techniques so English speakers can start practicing immediately. Video demonstrations and
-          interactive practice phrases are currently voiced in Spanish while full English audio and
-          phrases are prepared.
+          <strong>Language note:</strong> {t.languageNote}
         </div>
 
         {/* 7 Speech Therapy Techniques Grid (Equal Height Cards) */}
@@ -186,7 +185,7 @@ export function EnglishLandingPage() {
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-zinc-800/80 w-full flex flex-wrap items-center justify-between gap-2">
+                <div className="mt-auto pt-3 border-t border-zinc-800/80 w-full flex flex-wrap items-center justify-between gap-2">
                   <Link
                     href={`/en/techniques/${tech.slug}`}
                     className="flex-1 min-h-[40px] px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-zinc-100 text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap"
@@ -208,10 +207,12 @@ export function EnglishLandingPage() {
         </section>
 
         {/* Disclaimer */}
-        <div className="p-4 rounded-2xl bg-zinc-900/50 border border-zinc-800 text-xs text-zinc-400 leading-relaxed">
-          <strong className="text-amber-300">Clinical note:</strong> Cadensa is a complementary
-          self-practice tool for speech rhythm and motor relaxation. It does not replace evaluation
-          or therapy with a licensed speech-language pathologist (SLP).
+        <div
+          role="note"
+          aria-label="Clinical disclaimer"
+          className="p-4 rounded-2xl bg-zinc-900/50 border border-zinc-800 text-xs text-zinc-400 leading-relaxed"
+        >
+          <strong className="text-amber-300">{t.ymylTitle}</strong> {t.ymylNotice}
         </div>
       </div>
 

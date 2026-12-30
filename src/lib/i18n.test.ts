@@ -18,21 +18,55 @@ describe('i18n (P3 Preparación Multilingüe ES/PT/EN)', () => {
     expect(getMessages('es').brandTagline).toBe('Encuentra el ritmo de tu voz.');
   });
 
-  it('garantiza paridad exacta de claves entre es, pt y en', () => {
+  it('garantiza paridad exacta de claves (12/12) y valores no vacíos entre es, pt y en', () => {
     const esKeys = Object.keys(CADENSA_DICTIONARY.es).sort();
     const ptKeys = Object.keys(CADENSA_DICTIONARY.pt).sort();
     const enKeys = Object.keys(CADENSA_DICTIONARY.en).sort();
+    expect(esKeys).toHaveLength(12);
     expect(ptKeys).toEqual(esKeys);
     expect(enKeys).toEqual(esKeys);
+
+    for (const locale of ['es', 'pt', 'en'] as const) {
+      for (const key of esKeys) {
+        const val = CADENSA_DICTIONARY[locale][key as keyof typeof CADENSA_DICTIONARY.es];
+        expect(typeof val).toBe('string');
+        expect(val.trim().length, `Empty value for ${locale}.${key}`).toBeGreaterThan(0);
+      }
+    }
   });
 
-  it('mantiene etiquetas CTA compactas para evitar desbordamiento en Android 360px', () => {
+  it('mantiene etiquetas CTA y navegación compactas (<= 28 chars) para evitar desbordamiento en Android 360px', () => {
     for (const locale of ['es', 'pt', 'en'] as const) {
       const msgs = CADENSA_DICTIONARY[locale];
       expect(msgs.quickPracticeCta.length).toBeLessThanOrEqual(28);
       expect(msgs.demoLabel.length).toBeLessThanOrEqual(28);
       expect(msgs.tutorialLabel.length).toBeLessThanOrEqual(28);
       expect(msgs.startPracticeCta.length).toBeLessThanOrEqual(28);
+      expect(msgs.openPracticeCta.length).toBeLessThanOrEqual(28);
+      expect(msgs.allTechniquesLabel.length).toBeLessThanOrEqual(28);
     }
+  });
+
+  it('incluye aviso clínico YMYL y nota de idioma en es, pt y en sin activar flags experimentales', async () => {
+    for (const locale of ['es', 'pt', 'en'] as const) {
+      const msgs = CADENSA_DICTIONARY[locale];
+      expect(msgs.ymylTitle.length).toBeGreaterThan(3);
+      expect(msgs.ymylNotice.length).toBeGreaterThan(40);
+      expect(msgs.languageNote.length).toBeGreaterThan(20);
+      expect(msgs.switchLangAria.length).toBeGreaterThan(5);
+    }
+
+    const { isWebGLAvatarFeatureEnabled } = await import('./facsVisemeEngine');
+    const {
+      isExperimentalFlagEnabled,
+      WEBXR_EXPOSURE_FLAG_KEY,
+      RPPG_WEBCAM_FLAG_KEY,
+      BLE_EMG_FLAG_KEY,
+    } = await import('./experimentalBiofeedback');
+    expect(isI18nBetaEnabled()).toBe(false);
+    expect(isWebGLAvatarFeatureEnabled()).toBe(false);
+    expect(isExperimentalFlagEnabled(WEBXR_EXPOSURE_FLAG_KEY)).toBe(false);
+    expect(isExperimentalFlagEnabled(RPPG_WEBCAM_FLAG_KEY)).toBe(false);
+    expect(isExperimentalFlagEnabled(BLE_EMG_FLAG_KEY)).toBe(false);
   });
 });

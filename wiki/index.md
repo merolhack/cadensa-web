@@ -122,6 +122,7 @@ Este catálogo resume e indexa de forma modular todas las páginas del conocimie
 | [gemini_notebook_prioritized_roadmap.md](roadmap/gemini_notebook_prioritized_roadmap.md) | Hoja de ruta priorizada (P0–P3) sintetizada con Gemini Notebook: Core Loop móvil ético, dominio TLD diferido, ACT/CBT, WebXR, Modo Dúo WebRTC, Lidcombe/RESTART-DCM, SMART on FHIR y Capacitor. | `roadmap`, `gemini-notebook`, `p0-p3`, `clinical` |
 | [multi_model_next_steps_review.md](roadmap/multi_model_next_steps_review.md) | Revisión cruzada de siguientes pasos de Nvidia NIM, Groq Cloud y Ollama local (acuerdos, desacuerdos y descartes post P0–P3). | `roadmap`, `multi-model`, `nvidia-nim`, `groq-cloud`, `ollama` |
 | [iteration_review_2026_12_28.md](roadmap/iteration_review_2026_12_28.md) | Validación cruzada 2026-12-28 (Nvidia NIM, Groq, Ollama), bloqueo honesto de NotebookLM y fix seguro UTC→local en `emotionalCheckinService.ts`. | `roadmap`, `multi-model`, `timezone`, `uat` |
+| [iteration_review_2026_12_30.md](roadmap/iteration_review_2026_12_30.md) | Iteración autónoma 2026-12-30: fix `tmp_path` en pytest para `HISTORY_DIR`/`WIKI_LOG_PATH`, validación cruzada NIM/Groq/Ollama y bloqueadores externos. | `roadmap`, `multi-model`, `pytest`, `hygiene` |
 
 ---
 

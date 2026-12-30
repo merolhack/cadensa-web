@@ -251,14 +251,19 @@ def test_orchestrator_resilience_on_phase_failure(tmp_path, mocker):
     tmp_staging = str(tmp_path / "staging")
     tmp_interm = str(tmp_path / "intermediates")
     tmp_audio = str(tmp_path / "audio")
+    tmp_history = str(tmp_path / "wiki_history")
+    tmp_wiki_log = str(tmp_path / "wiki_log.md")
     os.makedirs(tmp_out, exist_ok=True)
     os.makedirs(tmp_staging, exist_ok=True)
     os.makedirs(tmp_interm, exist_ok=True)
     os.makedirs(tmp_audio, exist_ok=True)
+    os.makedirs(tmp_history, exist_ok=True)
     mocker.patch("scripts.generate_all_techniques.OUTPUT_DIR", tmp_out)
     mocker.patch("scripts.generate_all_techniques.STAGING_DIR", tmp_staging)
     mocker.patch("scripts.generate_all_techniques.INTERMEDIATE_DIR", tmp_interm)
     mocker.patch("scripts.generate_all_techniques.AUDIO_DIR", tmp_audio)
+    mocker.patch("scripts.generate_all_techniques.HISTORY_DIR", tmp_history)
+    mocker.patch("scripts.generate_all_techniques.WIKI_LOG_PATH", tmp_wiki_log)
 
     # Crear un archivo previo preexistente para simular video anterior intacto
     prior_video = os.path.join(tmp_out, "easy-onset_avatar_final.mp4")
@@ -644,6 +649,8 @@ def test_orchestrator_blocks_publish_when_gate_fails(tmp_path, mocker):
     mocker.patch("scripts.generate_all_techniques.STAGING_DIR", tmp_staging)
     mocker.patch("scripts.generate_all_techniques.INTERMEDIATE_DIR", tmp_interm)
     mocker.patch("scripts.generate_all_techniques.AUDIO_DIR", tmp_audio)
+    mocker.patch("scripts.generate_all_techniques.HISTORY_DIR", str(tmp_path / "wiki_history"))
+    mocker.patch("scripts.generate_all_techniques.WIKI_LOG_PATH", str(tmp_path / "wiki_log.md"))
 
     prior_video = os.path.join(tmp_out, "easy-onset_avatar_final.mp4")
     with open(prior_video, "wb") as f:

@@ -45,5 +45,22 @@ describe('TelehealthRoom Component', () => {
     expect(screen.getByText(/Señalización SDP regenerada/i)).toBeInTheDocument();
     expect(screen.getByText(/Desconectar/i)).toBeInTheDocument();
   });
+
+  it('maneja estado failed con aviso empático y preserva técnica y BPM en reconexión iceRestart sin TURN pago', () => {
+    render(
+      <TelehealthRoom
+        initialConnectionState="failed"
+        initialTechniqueId="pull_out"
+      />
+    );
+
+    const notice = screen.getByRole('status');
+    expect(notice).toHaveTextContent(/Conexión P2P interrumpida \(failed\)/i);
+    expect(notice).toHaveTextContent(/pull_out/i);
+    expect(notice).toHaveTextContent(/sin coste/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /Reintentar señalización/i }));
+    expect(screen.getByText(/iceRestart, 80 BPM, técnica: pull_out/i)).toBeInTheDocument();
+  });
 });
 

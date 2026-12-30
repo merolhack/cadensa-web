@@ -2024,3 +2024,8 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 ## [2026-12-30] iter2,e2e,a11y | Iteracion 2: Playwright Capa 1 (360px, /en, ES<->EN, Range 206/416) y axe-core en /en
 - **Base Notebook (session 64a72651):** Ejecutados P0.2 y P1.5 locales (sin hardware, sin BrowserStack, sin GA4/GSC manual, preservando los 14 items previos sin commit y los 5 flags en false).
 - **Cambios:** Nuevo test [Android 360px] en tests/e2e/mobile_pwa_uat.spec.ts (scrollWidth<=innerWidth, .max-w-5xl, ES<->EN, YMYL, Range 206/416); /en y /en/techniques/[slug] en design_system_consistency.test.ts; vitest-axe WCAG 2.1 AA en accessibility.test.tsx; BDD layer1_e2e_en_and_range_contract.feature. Documentado en wiki/roadmap/iteration_review_2026_12_30_iter2.md.
+
+## [2026-12-30] iter3,ga4,gsc,p1-3 | Iteracion 3: evidencia read-only GA4/GSC/Bing y blindaje P1.3 (WeeklyTensionChart + TelehealthRoom)
+- **Evidencia GA4 560646502 (solo lectura):** page_view=1353 (948 usuarios), video_played=88 (44), quick_practice_started=4 (3), quick_practice_completed=0.
+- **Evidencia GSC/Bing:** las 7 rutas /techniques/<slug> devuelven HTTP 403 en URL Inspection API (rol siteRestrictedUser) y En cola en Bing.
+- **P1.3 implementado:** WeeklyTensionChart.test.tsx (reloj nocturno 22:30 simulado), caso failed en TelehealthRoom.test.tsx y BDD p1_evening_chart_and_telehealth_resilience.feature. Documentado en wiki/roadmap/iteration_review_2026_12_30_iter3.md.

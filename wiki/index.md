@@ -137,3 +137,7 @@ Este catálogo resume e indexa de forma modular todas las páginas del conocimie
 | [poc_specifications.md](raw/poc_specifications.md) | Requisitos originales de ingeniería, decisiones de stack y restricciones del PoC. | `engineering-spec` |
 | [Plan_Estratgico_y_Hoja_de_Ruta_de_Evolucin.md](raw/Plan_Estratgico_y_Hoja_de_Ruta_de_Evolucin.md) | Plan estratégico mensual detallado de 12 meses basado en el análisis maestro y Virtual SLP Agent. | `strategic-analysis` |
 | [comfyui/video-avatar.json](raw/comfyui/video-avatar.json) | Grafo API JSON de ComfyUI para la animación del Avatar Maestro con SadTalker. | `workflow-spec` |
+
+## Income Automation & Passive-Income Validation
+- [passive-income-validation-prompt.md](passive-income-validation-prompt.md) — Validation prompt (`2026-12-31`)
+- [passive-income-validation-response.md](passive-income-validation-response.md) — Grounded Gemini Notebook validation response (`2026-12-31`)

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   CADENSA_DICTIONARY,
+  ENGLISH_TECHNIQUES,
   getMessages,
   I18N_BETA_FLAG_KEY,
   isI18nBetaEnabled,
@@ -68,5 +69,21 @@ describe('i18n (P3 Preparación Multilingüe ES/PT/EN)', () => {
     expect(isExperimentalFlagEnabled(WEBXR_EXPOSURE_FLAG_KEY)).toBe(false);
     expect(isExperimentalFlagEnabled(RPPG_WEBCAM_FLAG_KEY)).toBe(false);
     expect(isExperimentalFlagEnabled(BLE_EMG_FLAG_KEY)).toBe(false);
+  });
+
+  it('expande Fase 3 EN con >= 6 frases únicas y no punitivas por cada una de las 7 técnicas (42+ totales)', () => {
+    expect(ENGLISH_TECHNIQUES).toHaveLength(7);
+    let totalPhrases = 0;
+    for (const tech of ENGLISH_TECHNIQUES) {
+      expect(tech.practicePhrases.length, tech.slug).toBeGreaterThanOrEqual(6);
+      const unique = new Set(tech.practicePhrases.map((p) => p.trim().toLowerCase()));
+      expect(unique.size, `duplicate phrases in ${tech.slug}`).toBe(tech.practicePhrases.length);
+      for (const phrase of tech.practicePhrases) {
+        expect(phrase.trim().length).toBeGreaterThan(8);
+        expect(phrase.toLowerCase()).not.toMatch(/penalty|fail|punish|wrong/);
+      }
+      totalPhrases += tech.practicePhrases.length;
+    }
+    expect(totalPhrases).toBeGreaterThanOrEqual(42);
   });
 });

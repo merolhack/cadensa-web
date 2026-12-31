@@ -127,6 +127,9 @@ export const ENGLISH_TECHNIQUES: ReadonlyArray<EnglishTechniqueSummary> = [
       'I walk slow-ly ev-ery morn-ing',
       'My voice moves in calm and stea-dy beats',
       'One soft syl-la-ble at a time',
+      'Could you please re-peat the ad-dress',
+      'I am hap-py to share my i-de-a',
+      'We can take this step by step to-day',
     ],
   },
   {
@@ -154,6 +157,9 @@ export const ENGLISH_TECHNIQUES: ReadonlyArray<EnglishTechniqueSummary> = [
       'All eyes are calm and o-pen',
       'Al-ways start with gen-tle air',
       'Each word flows out soft and clear',
+      'Hel-lo, I have an ap-point-ment at nine',
+      'O-pen doors lead to e-ven calm-er days',
+      'I en-joy our qui-et morn-ing chats',
     ],
   },
   {
@@ -181,6 +187,9 @@ export const ENGLISH_TECHNIQUES: ReadonlyArray<EnglishTechniqueSummary> = [
       'Please take two calm breaths to-day',
       'Good morn-ing, I would like cof-fee',
       'Pa-per planes drift past the park',
+      'Could I book a ta-ble for two guests',
+      'Keep both lips soft like a feath-er',
+      'Be-fore we start, let us grab some wa-ter',
     ],
   },
   {
@@ -208,6 +217,9 @@ export const ENGLISH_TECHNIQUES: ReadonlyArray<EnglishTechniqueSummary> = [
       'We are mov-ing through the day with calm',
       'Slow and stea-dy air links ev-ery word',
       'I can speak with ease and time',
+      'My name is read-y and my breath is light',
+      'Let me know when you are read-y to be-gin',
+      'Soft vow-els keep the en-tire phrase linked',
     ],
   },
   {
@@ -235,6 +247,9 @@ export const ENGLISH_TECHNIQUES: ReadonlyArray<EnglishTechniqueSummary> = [
       'In four, hold four, out four, rest four',
       'My shoul-ders drop with ev-ery breath',
       'Calm breath leads to calm speech',
+      'There is no rush be-fore I an-swer',
+      'My breath sup-ports each word I choose',
+      'Qui-et air gives me room to start',
     ],
   },
   {
@@ -262,6 +277,9 @@ export const ENGLISH_TECHNIQUES: ReadonlyArray<EnglishTechniqueSummary> = [
       'I can pause, soft-en, and glide on',
       'Less push means a smooth-er re-lease',
       'Thank you for tak-ing time with me',
+      'Drop the pres-sure and let the air move',
+      'My jaw stays loose through the hard sound',
+      'I am in charge of my own pace',
     ],
   },
   {
@@ -289,6 +307,9 @@ export const ENGLISH_TECHNIQUES: ReadonlyArray<EnglishTechniqueSummary> = [
       'Pause three sec-onds, then start soft',
       'I give my-self room to try a-gain',
       'Calm re-peats build last-ing trust',
+      'That word can be spo-ken gent-ly now',
+      'Stop-ping to re-set is a strength',
+      'I fin-ish clear-ly at my own speed',
     ],
   },
 ];

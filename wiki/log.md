@@ -2033,3 +2033,12 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 ## [2026-12-30] iter4,p1-4,webgl,facs | Iteracion 4: calibracion FACS offline iBUG 60-67 y resiliencia webglcontextlost (flag false)
 - **Base Notebook (session b30261b4):** Ejecutado P1.4 (unico P1 local pendiente), manteniendo los 5 cadensa_flag_* en false y preservando los 14 items previos sin commit.
 - **Cambios:** Ampliado src/lib/facsVisemeEngine.test.ts (ratio iBUG 12.11/2.29>=3.5x, clamping BPM 50-180 y RMS 0..1), creado src/components/WebGLAvatar3DCanvas.test.tsx (fallback Canvas 2D, webglcontextlost preventDefault y cleanup deleteBuffer/Program/Shader) y BDD features/p1_webgl_facs_resilience.feature. Documentado en wiki/roadmap/iteration_review_2026_12_30_iter4.md.
+
+## 2026-12-31 — Iteration 1 & 2 Audit (Local Only)
+- **Iter 1:** Audited Dockerfile (node:20-slim EOL), preserved 14 pre-existing uncommitted files.
+- **Iter 2:** Upgraded Dockerfile to node:22-slim + Nginx HEALTHCHECK; verified Vitest 97 files / 466 tests PASS. No publish/push.
+
+## 2026-12-31 — Passive-Income Validation (Gemini Notebook, Local Only)
+- Prompt saved: `wiki/passive-income-validation-prompt.md`
+- Actual Notebook response saved: `wiki/passive-income-validation-response.md` (19440 chars, Notebook ID `cadensa-fluidez-y-terapia-del`).
+- Private Notebook only; no purchases, publishing, pushing, or submissions.

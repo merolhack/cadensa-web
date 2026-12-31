@@ -1,17 +1,17 @@
 # ==============================================================================
 # Cadensa Web - Multi-stage Production Dockerfile
-# Base: Node 20 Slim (Debian glibc compatible con Next.js Turbopack) + Nginx Alpine
+# Base: Node 22 Slim LTS (Debian glibc compatible con Next.js Turbopack) + Nginx Alpine
 # ==============================================================================
 
 # Etapa 1: Instalación de dependencias
-FROM node:20-slim AS deps
+FROM node:22-slim AS deps
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci --legacy-peer-deps
 
 # Etapa 2: Compilación de la aplicación estática
-FROM node:20-slim AS builder
+FROM node:22-slim AS builder
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
@@ -38,5 +38,7 @@ COPY nginx.conf /etc/nginx/conf.d/cadensa.conf
 COPY --from=builder /app/out ./
 
 EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD wget -qO- http://127.0.0.1/ >/dev/null || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

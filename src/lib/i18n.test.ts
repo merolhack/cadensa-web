@@ -75,6 +75,11 @@ describe('i18n (P3 Preparación Multilingüe ES/PT/EN)', () => {
     expect(ENGLISH_TECHNIQUES).toHaveLength(7);
     let totalPhrases = 0;
     for (const tech of ENGLISH_TECHNIQUES) {
+      expect(tech.neurobiologicalBasis.trim().length, `${tech.slug} neurobiologicalBasis`).toBeGreaterThan(20);
+      expect(tech.practicalSteps.length, `${tech.slug} practicalSteps`).toBe(4);
+      for (const step of tech.practicalSteps) {
+        expect(step.trim().length, `${tech.slug} step`).toBeGreaterThan(8);
+      }
       expect(tech.practicePhrases.length, tech.slug).toBeGreaterThanOrEqual(6);
       const unique = new Set(tech.practicePhrases.map((p) => p.trim().toLowerCase()));
       expect(unique.size, `duplicate phrases in ${tech.slug}`).toBe(tech.practicePhrases.length);

@@ -2047,3 +2047,7 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 - Verified 611458c (feat(i18n): expand English phase 3 practice phrases to 6 per technique, 42 total, P2.7): CI 53029562838 (success, 3m13s) and Cloudflare Pages deploy 53029562920 (success, 6m43s).
 - Verified npx vitest run src/lib/i18n.test.ts (5/5 PASS) and live HTTP 200 on /, /ads.txt, /en, and /en/techniques/easy-onset.
 - Pre-existing uncommitted files (11 items) preserved untouched.
+
+## 2026-12-31 — Notebook Iteration: i18n Clinical Guards & Doc Drift Sync
+- Strengthened src/lib/i18n.test.ts to assert neurobiologicalBasis (>20 chars) and practicalSteps (4 steps) across all 7 ENGLISH_TECHNIQUES (5/5 PASS).
+- Updated wiki/architecture/containerization.md (node:20-slim -> node:22-slim + Nginx HEALTHCHECK) and wiki/architecture/internationalization_en.md (21 -> 42 phrases P2.7 / 611458c).

@@ -2042,3 +2042,8 @@ eatures/gemini_notebook_integration.feature\ verificando cuota máxima de 300 fu
 - Prompt saved: `wiki/passive-income-validation-prompt.md`
 - Actual Notebook response saved: `wiki/passive-income-validation-response.md` (19440 chars, Notebook ID `cadensa-fluidez-y-terapia-del`).
 - Private Notebook only; no purchases, publishing, pushing, or submissions.
+
+## 2026-12-31 — P2.7 Verification (611458c) & Live /en Route Check
+- Verified 611458c (feat(i18n): expand English phase 3 practice phrases to 6 per technique, 42 total, P2.7): CI 53029562838 (success, 3m13s) and Cloudflare Pages deploy 53029562920 (success, 6m43s).
+- Verified npx vitest run src/lib/i18n.test.ts (5/5 PASS) and live HTTP 200 on /, /ads.txt, /en, and /en/techniques/easy-onset.
+- Pre-existing uncommitted files (11 items) preserved untouched.
